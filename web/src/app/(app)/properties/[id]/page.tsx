@@ -1,0 +1,363 @@
+"use client";
+import clsx from "clsx";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import {
+  AlertOctagon, Bot, CheckCircle2, Download, Eye, EyeOff, FileText, GitBranch, Landmark, Loader2, RefreshCw, Scale, ShieldCheck, Upload, UserCheck, XCircle,
+} from "lucide-react";
+import { api, fmtDate, inr, sqmToSqft } from "@/lib/api";
+import type { Assessment, LandRecord, Property, TitleChain } from "@/lib/types";
+import { useAuth } from "@/components/auth";
+import { Empty, ErrorNote, GradeBadge, MockBadge, MockBanner, RiskGauge, SEVERITY_STYLE, Spinner } from "@/components/ui";
+import PropertyMap from "@/components/MapLazy";
+import ChatPanel from "@/components/ChatPanel";
+import DocumentUploader from "@/components/DocumentUploader";
+
+const TABS = [
+  ["overview", "Overview", ShieldCheck], ["records", "Records", FileText], ["chain", "Title chain", GitBranch], ["encumbrances", "Encumbrances & litigation", Landmark],
+  ["verify", "Verify owner", UserCheck], ["documents", "Documents", Upload], ["ask", "Ask Atlas", Bot],
+] as const;
+
+const VERDICT: Record<string, { label: string; cls: string; icon: any }> = {
+  CLEAR: { label: "Clear title", cls: "text-green-800 bg-green-50", icon: CheckCircle2 },
+  CONDITIONAL: { label: "Proceed with conditions", cls: "text-amber-800 bg-amber-50", icon: AlertOctagon },
+  NOT_RECOMMENDED: { label: "Not recommended", cls: "text-red-800 bg-red-50", icon: XCircle },
+};
+
+export default function PropertyPage() {
+  const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const [tab, setTab] = useState<string>("overview");
+  const [data, setData] = useState<{ property: Property; assessment: Assessment | null; watching: boolean; state_info: any } | null>(null);
+  const [records, setRecords] = useState<LandRecord[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const [d, r] = await Promise.all([api(`/properties/${id}`), api(`/properties/${id}/records`)]);
+    setData(d);
+    setRecords(r.records);
+  }, [id]);
+  useEffect(() => {
+    load().catch((e) => setError(e.message));
+  }, [load]);
+
+  async function action(name: string, fn: () => Promise<any>) {
+    setBusy(name);
+    setError(null);
+    setNotice(null);
+    try {
+      await fn();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (error && !data) return <ErrorNote error={error} />;
+  if (!data) return <Spinner />;
+  const { property: p, assessment: a, state_info } = data;
+
+  const assess = () => action("assess", async () => { await api(`/properties/${id}/assess`, { method: "POST" }); await load(); });
+  const refresh = () => action("refresh", async () => { await api(`/properties/${id}/refresh`, { method: "POST" }); await api(`/properties/${id}/assess`, { method: "POST" }); await load(); });
+  const toggleWatch = () => action("watch", async () => { await api(`/watchlist/${id}`, { method: data.watching ? "DELETE" : "POST" }); await load(); });
+  const report = () => action("report", async () => {
+    const r = await api(`/properties/${id}/reports`, { method: "POST" });
+    window.open(`/api/reports/${r.id}/pdf`, "_blank");
+    setNotice("Report generated. It's also saved under Reports.");
+  });
+  const addCase = () => action("case", async () => {
+    const name = window.prompt("Applicant / client name", p.current_owner || "");
+    if (!name) return;
+    const amt = window.prompt("Loan amount in INR (optional)", "");
+    await api("/org/cases", { method: "POST", body: { property_id: id, applicant_name: name, amount_inr: amt ? Number(amt.replace(/[^0-9]/g, "")) : null } });
+    setNotice("Added to your workspace cases.");
+  });
+
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">Sy. No. {p.survey_no}, {p.village}</h1>
+            {p.is_mock && <MockBadge />}
+          </div>
+          <p className="mt-1 text-sm text-slate-500">{p.taluk}, {p.district}, {p.state} · ULPIN {p.ulpin || "-"} · Khata {p.khata_no || "-"}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button className="btn-secondary" onClick={toggleWatch} disabled={!!busy}>{data.watching ? <><EyeOff className="h-4 w-4" /> Unwatch</> : <><Eye className="h-4 w-4" /> Watch</>}</button>
+          <button className="btn-secondary" onClick={refresh} disabled={!!busy}>{busy === "refresh" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Refresh records</button>
+          {user?.organization && <button className="btn-secondary" onClick={addCase} disabled={!!busy}><Scale className="h-4 w-4" /> Add to case</button>}
+          <button className="btn-primary" onClick={report} disabled={!!busy}>{busy === "report" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Verification report</button>
+        </div>
+      </div>
+      {p.is_mock && <div className="mb-4"><MockBanner /></div>}
+      <ErrorNote error={error} />
+      {notice && <div className="mb-4 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">{notice} <Link href="/reports" className="underline">View reports</Link></div>}
+
+      <div className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200">
+        {TABS.map(([key, label, Icon]) => (
+          <button key={key} onClick={() => setTab(key)} className={clsx("flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium",
+            tab === key ? "border-brand-700 text-brand-800" : "border-transparent text-slate-500 hover:text-slate-800")}>
+            <Icon className="h-4 w-4" /> {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "overview" && <Overview p={p} a={a} assess={assess} busy={busy === "assess"} stateInfo={state_info} />}
+      {tab === "records" && <Records records={records} />}
+      {tab === "chain" && <ChainTab id={id} />}
+      {tab === "encumbrances" && <EncLit id={id} />}
+      {tab === "verify" && <Verify id={id} owner={p.current_owner} />}
+      {tab === "documents" && <DocumentUploader propertyId={id} onProcessed={() => setNotice("Document processed. Re-run the assessment to include its cross-checks.")} />}
+      {tab === "ask" && <ChatPanel propertyId={id} />}
+    </div>
+  );
+}
+
+function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessment | null; assess: () => void; busy: boolean; stateInfo: any }) {
+  const V = a ? VERDICT[a.verdict] : null;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="space-y-6">
+        <div className="card p-5">
+          {!a ? (
+            <Empty title="Not assessed yet"><button className="btn-primary mt-2" onClick={assess} disabled={busy}>Run risk assessment</button></Empty>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-6">
+                <RiskGauge score={a.score} grade={a.grade} />
+                <div className="flex-1 space-y-2">
+                  {V && <span className={clsx("inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold", V.cls)}><V.icon className="h-4 w-4" /> {V.label}</span>}
+                  <div className="flex flex-wrap gap-3 text-xs text-slate-500">
+                    <GradeBadge grade={a.grade} />
+                    <span>Data completeness {Math.round(a.confidence * 100)}%</span>
+                    <span>Method: {a.method}</span>
+                    <span>{fmtDate(a.created_at)}</span>
+                  </div>
+                  <button className="btn-ghost -ml-3 text-xs" onClick={assess} disabled={busy}>{busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />} Re-run assessment</button>
+                </div>
+              </div>
+              <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">{a.summary}</p>
+            </>
+          )}
+        </div>
+        {a && (
+          <div className="card">
+            <div className="border-b border-slate-100 px-5 py-3 font-semibold">Risk factors ({a.factors.length})</div>
+            {a.factors.length === 0 ? <p className="p-5 text-sm text-slate-500">No risk factors found in the available records.</p> : (
+              <ul className="divide-y divide-slate-100">
+                {a.factors.map((f, i) => (
+                  <li key={i} className="flex gap-3 px-5 py-3">
+                    <span className={clsx("h-fit shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold uppercase", SEVERITY_STYLE[f.severity])}>{f.severity}</span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">{f.title} <span className="text-xs font-normal text-slate-400">+{f.points}</span></p>
+                      <p className="text-sm text-slate-600">{f.detail}</p>
+                      {f.evidence?.filter((e: any) => e && e.reference).length > 0 && (
+                        <p className="mt-1 text-xs text-slate-400">Source: {f.evidence.filter((e: any) => e && e.reference).map((e: any) => `${e.local_name || e.record_type} ${e.reference}`).join("; ")}</p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="space-y-6">
+        <PropertyMap properties={[p]} height={300} />
+        <div className="card p-5">
+          <h3 className="mb-3 font-semibold">Property</h3>
+          <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
+            {[["Owner of record", p.current_owner], ["Address", p.address], ["Land use", p.land_use], ["Area", `${p.area_sqm?.toLocaleString("en-IN")} sq.m (${sqmToSqft(p.area_sqm)} sq.ft)`],
+              ["Pincode", p.pincode], ["Record of rights", stateInfo?.ror_name], ["Revenue portal", stateInfo?.revenue_portal], ["Registration", stateInfo?.registration_portal],
+              ["Source", `${p.data_source}${p.is_mock ? " (sample)" : ""}`], ["Refreshed", fmtDate(p.last_refreshed_at)]].map(([k, v]) => (
+              <div key={k as string} className="contents"><dt className="text-slate-500">{k}</dt><dd className="text-slate-800">{v || "-"}</dd></div>
+            ))}
+          </dl>
+        </div>
+        {a && a.fraud_signals.length > 0 && (
+          <div className="card border-red-200 p-5">
+            <h3 className="mb-2 flex items-center gap-2 font-semibold text-red-800"><AlertOctagon className="h-4 w-4" /> Fraud signals</h3>
+            <ul className="space-y-2 text-sm">{a.fraud_signals.map((f, i) => <li key={i}><b className="text-xs">{f.code.replaceAll("_", " ")}</b>: {f.detail}</li>)}</ul>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Records({ records }: { records: LandRecord[] }) {
+  const [open, setOpen] = useState<string | null>(records[0]?.id || null);
+  return (
+    <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
+      <ul className="card divide-y divide-slate-100 self-start">
+        {records.map((r) => (
+          <li key={r.id}>
+            <button onClick={() => setOpen(r.id)} className={clsx("w-full px-4 py-3 text-left", open === r.id ? "bg-brand-50" : "hover:bg-slate-50")}>
+              <p className="text-sm font-medium">{r.local_name}</p>
+              <p className="text-xs text-slate-500">{r.source_reference} · <span className="text-green-700">{r.status}</span></p>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {records.filter((r) => r.id === open).map((r) => (
+        <div key={r.id} className="card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold">{r.local_name}</h3>
+            {r.is_mock && <MockBadge />}
+          </div>
+          <p className="mt-1 text-xs text-slate-500">Issuing office: {r.source_office} · Ref {r.source_reference} · Retrieved {fmtDate(r.retrieved_at)}{r.period_from && ` · Period ${r.period_from} to ${r.period_to}`}</p>
+          <div className="mt-4"><RecordData data={r.data} /></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RecordData({ data }: { data: Record<string, any> }) {
+  const entries = Object.entries(data).filter(([k]) => k !== "disclaimer" && k !== "polygon");
+  return (
+    <div className="space-y-4">
+      {entries.map(([k, v]) => Array.isArray(v) && v.length && typeof v[0] === "object" ? (
+        <div key={k} className="overflow-x-auto">
+          <p className="mb-1 text-xs font-semibold uppercase text-slate-500">{k.replaceAll("_", " ")}</p>
+          <table className="w-full rounded border border-slate-200">
+            <thead className="bg-slate-50"><tr>{Object.keys(v[0]).map((h) => <th key={h} className="th">{h.replaceAll("_", " ")}</th>)}</tr></thead>
+            <tbody className="divide-y divide-slate-100">{v.map((row: any, i: number) => <tr key={i}>{Object.entries(row).map(([c, x]) => <td key={c} className="td">{typeof x === "number" && c.includes("inr") ? inr(x) : String(x ?? "-")}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      ) : null)}
+      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_1fr]">
+        {entries.filter(([, v]) => !(Array.isArray(v) && v.length && typeof v[0] === "object")).map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-slate-500">{k.replaceAll("_", " ")}</dt>
+            <dd className="text-slate-800">{typeof v === "object" && v !== null ? (Array.isArray(v) ? v.join(", ") || "None" : Object.entries(v).map(([a, b]) => `${a}: ${b}`).join(" · ")) : typeof v === "number" && k.includes("inr") ? inr(v) : String(v)}</dd>
+          </div>
+        ))}
+      </dl>
+      {data.disclaimer && <p className="rounded bg-orange-50 p-2 text-xs text-orange-800">{data.disclaimer}</p>}
+    </div>
+  );
+}
+
+function ChainTab({ id }: { id: string }) {
+  const [years, setYears] = useState(30);
+  const [c, setC] = useState<TitleChain | null>(null);
+  useEffect(() => {
+    api(`/properties/${id}/title-chain?years=${years}`).then(setC);
+  }, [id, years]);
+  if (!c) return <Spinner />;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="card p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold">Ownership timeline</h3>
+          <select className="input w-auto" value={years} onChange={(e) => setYears(Number(e.target.value))}>
+            {[13, 30, 40].map((y) => <option key={y} value={y}>{y}-year search</option>)}
+          </select>
+        </div>
+        <ol className="relative ml-3 border-l-2 border-slate-200">
+          {[...c.links].reverse().map((l) => (
+            <li key={l.seq} className="mb-6 ml-6">
+              <span className={clsx("absolute -left-[9px] mt-1 h-4 w-4 rounded-full ring-4 ring-white", l.continuous ? "bg-brand-600" : "bg-red-600")} />
+              <p className="text-xs text-slate-500">{fmtDate(l.date)} · {l.type}</p>
+              <p className="text-sm font-medium">{l.from} → {l.to}</p>
+              <p className="text-xs text-slate-500">Deed {l.deed_no} · {l.office}{l.consideration_inr ? ` · ${inr(l.consideration_inr)}` : ""}{l.guideline_value_inr ? ` (guideline ${inr(l.guideline_value_inr)})` : ""}</p>
+              <div className="mt-1 flex gap-2">
+                {!l.continuous && <span className="rounded bg-red-100 px-1.5 text-[11px] font-semibold text-red-800">CHAIN BREAK: seller is not the prior owner</span>}
+                {!l.mutated && <span className="rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">Mutation pending</span>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="card space-y-3 self-start p-5 text-sm">
+        <h3 className="font-semibold">Chain summary</h3>
+        <p>Completeness <b>{c.completeness_score}/100</b></p>
+        <p>{c.total_transfers} transfers since {fmtDate(c.covered_from)}</p>
+        <p>{c.covers_window ? "✓ Covers" : "✗ Does not cover"} the {c.years_requested}-year window (from {fmtDate(c.window_start)})</p>
+        <p>{c.breaks.length === 0 ? "✓ No breaks in the chain" : `✗ ${c.breaks.length} break(s)`}</p>
+        <p>{c.owner_consistent === false ? `✗ RoR shows ${c.current_owner_per_ror}, last deed conveys to ${c.current_owner_per_chain}` : "✓ RoR owner matches last purchaser"}</p>
+        {c.long_gaps.length > 0 && <p>{c.long_gaps.length} long gap(s) between transfers</p>}
+        {c.is_mock && <MockBadge />}
+      </div>
+    </div>
+  );
+}
+
+function EncLit({ id }: { id: string }) {
+  const [e, setE] = useState<any[] | null>(null);
+  const [l, setL] = useState<any[] | null>(null);
+  useEffect(() => {
+    api(`/properties/${id}/encumbrances`).then((r) => setE(r.items));
+    api(`/properties/${id}/litigation`).then((r) => setL(r.items));
+  }, [id]);
+  if (!e || !l) return <Spinner />;
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="card overflow-x-auto">
+        <div className="border-b border-slate-100 px-5 py-3 font-semibold">Encumbrances (from EC)</div>
+        {e.length === 0 ? <p className="p-5 text-sm text-slate-500">Nil encumbrance in the EC period.</p> : (
+          <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">Charge</th><th className="th">Amount</th><th className="th">Period</th><th className="th">Status</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">{e.map((x) => (
+              <tr key={x.id}><td className="td">{x.kind} · {x.holder}<div className="text-xs text-slate-400">{x.deed_no}</div></td><td className="td">{inr(x.amount_inr)}</td>
+                <td className="td text-xs">{x.created_on} → {x.released_on || "-"}</td>
+                <td className="td"><span className={clsx("rounded px-1.5 py-0.5 text-xs font-semibold", x.status === "active" ? "bg-orange-100 text-orange-800" : "bg-slate-100 text-slate-600")}>{x.status}</span></td></tr>
+            ))}</tbody></table>
+        )}
+      </div>
+      <div className="card overflow-x-auto">
+        <div className="border-b border-slate-100 px-5 py-3 font-semibold">Litigation</div>
+        {l.length === 0 ? <p className="p-5 text-sm text-slate-500">No cases found in the courts checked.</p> : (
+          <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">Case</th><th className="th">Parties</th><th className="th">Status</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">{l.map((x) => (
+              <tr key={x.id}><td className="td">{x.case_no}<div className="text-xs text-slate-500">{x.case_type}<br />{x.court}</div></td><td className="td">{x.parties}</td>
+                <td className="td"><span className={clsx("rounded px-1.5 py-0.5 text-xs font-semibold", x.status === "pending" ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-600")}>{x.status}</span>
+                  {x.next_hearing && <div className="mt-1 text-xs text-slate-500">Next: {x.next_hearing}</div>}</td></tr>
+            ))}</tbody></table>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Verify({ id, owner }: { id: string; owner?: string }) {
+  const [name, setName] = useState("");
+  const [r, setR] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  async function go(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      setR(await api(`/properties/${id}/verify-owner`, { method: "POST", body: { claimed_owner: name } }));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const color = r?.result === "MATCH" ? "text-green-800 bg-green-50" : r?.result === "PARTIAL" ? "text-amber-800 bg-amber-50" : "text-red-800 bg-red-50";
+  return (
+    <div className="card max-w-2xl p-5">
+      <h3 className="font-semibold">Ownership verification</h3>
+      <p className="mt-1 text-sm text-slate-500">Check the seller&apos;s or borrower&apos;s name against the RoR, the municipal record and the latest deed.</p>
+      <form onSubmit={go} className="mt-4 flex gap-2">
+        <input className="input" required minLength={2} placeholder={`e.g. ${owner}`} value={name} onChange={(e) => setName(e.target.value)} />
+        <button className="btn-primary" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />} Verify</button>
+      </form>
+      {r && (
+        <div className="mt-5">
+          <p className={clsx("inline-block rounded-lg px-3 py-1.5 text-sm font-semibold", color)}>{r.result.replace("_", " ")} · best similarity {Math.round(r.match_score * 100)}%</p>
+          <table className="mt-3 w-full"><thead className="bg-slate-50"><tr><th className="th">Source</th><th className="th">Owner of record</th><th className="th">Similarity</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">{r.checks.map((c: any) => (
+              <tr key={c.source}><td className="td">{c.source}</td><td className="td">{c.owner_of_record}</td><td className="td">{c.match ? "✓" : "✗"} {Math.round(c.similarity * 100)}%</td></tr>
+            ))}</tbody></table>
+          {r.is_mock && <p className="mt-2 text-xs text-orange-700">Based on sample data.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+

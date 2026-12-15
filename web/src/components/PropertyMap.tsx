@@ -1,0 +1,47 @@
+"use client";
+import "leaflet/dist/leaflet.css";
+import { useEffect } from "react";
+import { CircleMarker, GeoJSON, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import type { Property } from "@/lib/types";
+import L from "leaflet";
+
+function Fit({ props }: { props: Property[] }) {
+  const map = useMap();
+  useEffect(() => {
+    const pts = props.filter((p) => p.centroid).map((p) => [p.centroid![1], p.centroid![0]] as [number, number]);
+    if (props.length === 1 && props[0].geometry) {
+      map.fitBounds(L.geoJSON(props[0].geometry as any).getBounds(), { padding: [40, 40], maxZoom: 18 });
+    } else if (pts.length) {
+      map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 13 });
+    }
+  }, [props, map]);
+  return null;
+}
+
+export default function PropertyMap({ properties, height = 360, onSelect }: { properties: Property[]; height?: number; onSelect?: (id: string) => void }) {
+  const center: [number, number] = properties[0]?.centroid ? [properties[0].centroid[1], properties[0].centroid[0]] : [22.5, 79];
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200" style={{ height }}>
+      <MapContainer center={center} zoom={5} style={{ height: "100%", width: "100%" }} scrollWheelZoom>
+        <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <Fit props={properties} />
+        {properties.map((p) =>
+          p.geometry && properties.length <= 5 ? (
+            <GeoJSON key={p.id} data={p.geometry as any} style={{ color: "#0f766e", weight: 2, fillOpacity: 0.25 }}>
+              <Popup>Sy. No. {p.survey_no}, {p.village}{p.is_mock ? " (sample data)" : ""}</Popup>
+            </GeoJSON>
+          ) : p.centroid ? (
+            <CircleMarker key={p.id} center={[p.centroid[1], p.centroid[0]]} radius={7}
+              pathOptions={{ color: "#fff", weight: 2, fillColor: "#0f766e", fillOpacity: 0.9 }}
+              eventHandlers={{ click: () => onSelect?.(p.id) }}>
+              <Popup>
+                <b>Sy. No. {p.survey_no}</b><br />{p.village}, {p.district}<br />{p.current_owner}
+                {p.is_mock && <><br /><i>Sample data</i></>}
+              </Popup>
+            </CircleMarker>
+          ) : null,
+        )}
+      </MapContainer>
+    </div>
+  );
+}
