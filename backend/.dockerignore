@@ -1,10 +1,5 @@
-venv/
-.venv/
-__pycache__/
-*.pyc
+.venv
+storage
+__pycache__
+.pytest_cache
 .env
-.pytest_cache/
-tests/
-uploads/
-reports/
-property_documents/
