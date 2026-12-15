@@ -116,6 +116,8 @@ class Property(Base):
     centroid = mapped_column(Geometry("POINT", srid=4326), nullable=True)
     data_source: Mapped[str] = mapped_column(String(40), default="mock")
     is_mock: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Which datasets the source checked (ROR, EC, LITIGATION). Missing ones are "not checked", not "clean".
+    datasets_checked: Mapped[list | None] = mapped_column(JSONB)
     last_refreshed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

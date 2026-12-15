@@ -5,7 +5,7 @@ export type User = {
 export type Property = {
   id: string; ulpin?: string; state_code: string; state: string; district: string; taluk?: string; village: string; survey_no: string;
   khata_no?: string; address?: string; pincode?: string; land_use?: string; area_sqm?: number; current_owner?: string; data_source: string;
-  is_mock: boolean; last_refreshed_at?: string; centroid?: [number, number]; geometry?: { type: "Polygon"; coordinates: number[][][] } | null;
+  is_mock: boolean; datasets_checked?: string[] | null; last_refreshed_at?: string; centroid?: [number, number]; geometry?: { type: "Polygon"; coordinates: number[][][] } | null;
   risk?: { score: number; grade: string; verdict?: string } | null;
 };
 export type LandRecord = {

@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { ErrorNote } from "./ui";
 
-type Cov = { state_code: string; state: string; districts: string[]; ror_name: string; live: boolean };
+type Cov = { state_code: string; state: string; districts: string[]; ror_name: string; live: boolean; available: boolean };
 
 export default function QuickLookup({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
@@ -53,9 +53,10 @@ export default function QuickLookup({ compact = false }: { compact?: boolean }) 
       <div><label className="label">Village / locality</label><input className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder="e.g. Hebbal" /></div>
       <div><label className="label">Survey / gut / khasra no.</label><input className="input" required value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} placeholder="e.g. 42/1" /></div>
       <div className={compact ? "" : "sm:col-span-2"}>
-        <button className="btn-primary w-full" disabled={busy || !f.district}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Retrieving records…</> : `Retrieve EC, ${st?.ror_name || "RoR"} & more`}</button>
+        <button className="btn-primary w-full" disabled={busy || !f.district || (st && !st.available)}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Retrieving records…</> : `Retrieve EC, ${st?.ror_name || "RoR"} & more`}</button>
       </div>
-      {st && !st.live && <p className={`text-xs text-orange-700 ${compact ? "sm:col-span-5" : "sm:col-span-2"}`}>No live source is configured for {st.state}, so results will be labelled sample data.</p>}
+      {st && !st.available && <p className={`text-xs text-red-700 ${compact ? "sm:col-span-5" : "sm:col-span-2"}`}>No live land-record source is connected for {st.state} yet.</p>}
+      {st && st.available && !st.live && <p className={`text-xs text-orange-700 ${compact ? "sm:col-span-5" : "sm:col-span-2"}`}>No live source is configured for {st.state}, so results will be labelled sample data.</p>}
       <div className={compact ? "sm:col-span-5" : "sm:col-span-2"}><ErrorNote error={error} /></div>
     </form>
   );

@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.connectors.base import ConnectorError
+from app.connectors.base import ConnectorError, NoLiveSourceError
 from app.connectors.states import STATES
 from app.core.deps import get_current_user
 from app.db import get_db
@@ -44,6 +44,8 @@ def retrieve(body: RetrieveIn, request: Request, user: User = Depends(get_curren
         prop = rs.retrieve_property(db, q, user.id, body.force_refresh)
     except rs.RetrievalError as e:
         raise HTTPException(400, str(e))
+    except NoLiveSourceError as e:
+        raise HTTPException(422, str(e))
     except (ConnectorError, LookupError) as e:
         raise HTTPException(502, f"Record source unavailable: {e}")
     audit(db, "property.retrieve", user.id, user.org_id, prop.id, request.client.host if request.client else None, survey_no=prop.survey_no, state=prop.state_code)
@@ -103,7 +105,12 @@ def get_records(property_id: str, types: str | None = None, user: User = Depends
 
 @router.post("/{property_id}/refresh")
 def refresh(property_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    prop = rs.refresh_property(db, get_property_or_404(db, property_id), user.id)
+    try:
+        prop = rs.refresh_property(db, get_property_or_404(db, property_id), user.id)
+    except NoLiveSourceError as e:
+        raise HTTPException(422, str(e))
+    except ConnectorError as e:
+        raise HTTPException(502, f"Record source unavailable: {e}")
     return {"property": rs.serialize_property(prop)}
 
 

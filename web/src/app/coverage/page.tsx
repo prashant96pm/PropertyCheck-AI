@@ -14,7 +14,7 @@ export default function CoveragePage() {
       <h1 className="text-2xl font-semibold">State-wise coverage</h1>
       <p className="mt-1 max-w-3xl text-sm text-slate-600">
         Each state keeps land records in its own system. A state is <b>live</b> only when an authorised integration (a state partner API, an API Setu issuer
-        integration or a licensed provider) is configured. Otherwise the platform serves clearly labelled <b>sample data</b>.
+        integration or a licensed provider) is configured. Otherwise it is <b>not connected</b>, or, on demo deployments, serves clearly labelled <b>sample data</b>.
       </p>
       {d && (
         <>
@@ -32,7 +32,7 @@ export default function CoveragePage() {
                     <td className="td font-medium">{s.state}</td><td className="td">{s.ror_name}</td><td className="td">{s.urban_record}</td>
                     <td className="td text-xs">{s.revenue_portal}<br />{s.registration_portal}</td>
                     <td className="td text-xs">{s.districts.join(", ")}</td>
-                    <td className="td">{s.live ? <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">Live</span> : <span className="rounded bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">Sample data</span>}</td>
+                    <td className="td">{s.live ? <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">Live</span> : s.available ? <span className="rounded bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">Sample data</span> : <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">Not connected</span>}</td>
                   </tr>
                 ))}
               </tbody>

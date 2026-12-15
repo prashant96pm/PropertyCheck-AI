@@ -66,7 +66,10 @@ class MockConnector(LandRecordConnector):
         return state_code in STATES
 
     def status(self) -> dict:
-        return {**super().status(), "note": "Synthetic data for development and demos. Not a government source."}
+        from app.core.config import get_settings
+        on = get_settings().sample_data
+        return {**super().status(), "configured": on,
+                "note": "Synthetic data for development and demos. Not a government source." + ("" if on else " Turned off (SAMPLE_DATA_ENABLED=false).")}
 
     # ------------------------------------------------------------------
     def fetch_parcel(self, query: ParcelQuery) -> ParcelBundle:

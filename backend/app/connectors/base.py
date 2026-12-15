@@ -11,6 +11,11 @@ from dataclasses import dataclass, field
 from datetime import date
 
 
+# Kinds of data a connector can cover: revenue record, encumbrance certificate (transfers and
+# charges), court cases.
+ALL_DATASETS = ("ROR", "EC", "LITIGATION")
+
+
 @dataclass
 class ParcelQuery:
     state_code: str
@@ -88,6 +93,9 @@ class ParcelBundle:
     transfers: list[TransferPayload] = field(default_factory=list)
     encumbrances: list[EncumbrancePayload] = field(default_factory=list)
     litigation: list[LitigationPayload] = field(default_factory=list)
+    # Which kinds of data the source actually checked. An empty list of encumbrances means
+    # "none found" only if "EC" is here; otherwise it means "not checked".
+    datasets_checked: set[str] = field(default_factory=lambda: set(ALL_DATASETS))
 
 
 class ConnectorError(Exception):
@@ -96,6 +104,10 @@ class ConnectorError(Exception):
 
 class NotConfiguredError(ConnectorError):
     pass
+
+
+class NoLiveSourceError(ConnectorError):
+    """No authorised live source covers this state, and sample data is turned off."""
 
 
 class LandRecordConnector(ABC):

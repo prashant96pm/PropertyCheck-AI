@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.connectors.states import STATES
+from app.connectors.base import ALL_DATASETS
 from app.models import Document, LandRecord, OwnershipTransfer, Property, RiskAssessment, Verification
 from app.services import records as rs
 
@@ -95,13 +96,24 @@ def compute_risk(db: Session, prop: Property) -> dict:
 
     factors: list[dict] = []
     fraud: list[dict] = []
+    checked = set(prop.datasets_checked) if prop.datasets_checked is not None else set(ALL_DATASETS)
+    not_checked = sorted(set(ALL_DATASETS) - checked)
+
+    # Data the source did not cover. Absence of evidence is never treated as a clean result.
+    if "EC" not in checked:
+        factors.append(_factor("EC_NOT_CHECKED", "Encumbrance certificate not checked", "high",
+                               "The live source returned no encumbrance certificate or deed history, so mortgages, charges and the 30-year "
+                               "title chain could not be verified. Obtain a certified EC from the Sub-Registrar.", [_ev(ror)]))
+    if "LITIGATION" not in checked:
+        factors.append(_factor("LITIGATION_NOT_CHECKED", "Court cases not checked", "medium",
+                               "No court-case search was run for the owners of record. Search eCourts before relying on this report.", [_ev(ror)]))
 
     # Title chain
     for b in chain["breaks"]:
         factors.append(_factor("CHAIN_BREAK", "Break in title chain", "critical",
                                f"Deed {b['deed_no']} was executed by '{b['actual_seller']}', but the previous recorded owner is '{b['expected_seller']}'.", [_ev(ec)]))
         fraud.append({"code": "SELLER_NOT_OWNER", "severity": "critical", "detail": f"Seller in deed {b['deed_no']} does not match the prior owner of record. Possible impersonation or forged link.", "evidence": [_ev(ec)]})
-    if not chain["covers_window"]:
+    if "EC" in checked and not chain["covers_window"]:
         factors.append(_factor("SHORT_CHAIN", "Title chain shorter than 30 years", "medium", f"Records start {chain['covered_from'] or 'nowhere'}; 30-year search window begins {chain['window_start']}.", [_ev(ec)]))
     for g in chain["long_gaps"]:
         factors.append(_factor("LONG_GAP", "Long gap between transfers", "low", f"{g['years']} years with no recorded transfer after deed #{g['after_seq']}.", [_ev(ec)]))
@@ -160,13 +172,15 @@ def compute_risk(db: Session, prop: Property) -> dict:
 
     score = min(100, sum(f["points"] for f in factors))
     grade, verdict = grade_for(score)
+    if not_checked and verdict == "CLEAR":
+        verdict = "CONDITIONAL"
     expected = {"EC", state.ror_type, "KHATA", "SALE_DEED", "MUTATION"}
     available = {k for k, r in recs.items() if r.status == "ready"}
-    confidence = round(0.5 + 0.5 * len(expected & available) / len(expected), 2)
+    confidence = round((0.5 + 0.5 * len(expected & available) / len(expected)) * (1 - 0.15 * len(not_checked)), 2)
     return {
         "score": score, "grade": grade, "verdict": verdict, "confidence": confidence,
         "factors": sorted(factors, key=lambda f: -f["points"]), "fraud_signals": fraud, "title_chain": chain,
-        "based_on_mock_data": prop.is_mock, "records_missing": sorted(expected - available),
+        "based_on_mock_data": prop.is_mock, "records_missing": sorted(expected - available), "datasets_not_checked": not_checked,
     }
 
 
@@ -175,8 +189,12 @@ def template_summary(prop: Property, risk: dict) -> str:
          "NOT_RECOMMENDED": "Material defects were found; do not proceed until they are cured"}[risk["verdict"]]
     top = "; ".join(f["title"] for f in risk["factors"][:4]) or "none"
     chain = risk["title_chain"]
-    s = (f"{v}. Risk score {risk['score']}/100 ({risk['grade']}). Title chain: {chain['total_transfers']} transfers traced from "
-         f"{chain['covered_from']}, {'continuous' if not chain['breaks'] else str(len(chain['breaks'])) + ' break(s)'}. Key issues: {top}.")
+    if "EC" in risk.get("datasets_not_checked", []):
+        chain_text = "not checked (no encumbrance certificate from a live source)"
+    else:
+        chain_text = (f"{chain['total_transfers']} transfers traced from {chain['covered_from']}, "
+                      f"{'continuous' if not chain['breaks'] else str(len(chain['breaks'])) + ' break(s)'}")
+    s = f"{v}. Risk score {risk['score']}/100 ({risk['grade']}). Title chain: {chain_text}. Key issues: {top}."
     if prop.is_mock:
         s += " This assessment is based on SAMPLE (mock) data and is not a legal opinion."
     return s

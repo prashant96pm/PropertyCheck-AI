@@ -95,6 +95,7 @@ export default function PropertyPage() {
         </div>
       </div>
       {p.is_mock && <div className="mb-4"><MockBanner /></div>}
+      {!p.is_mock && <CoverageNote checked={p.datasets_checked} source={p.data_source} />}
       <ErrorNote error={error} />
       {notice && <div className="mb-4 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">{notice} <Link href="/reports" className="underline">View reports</Link></div>}
 
@@ -361,3 +362,17 @@ function Verify({ id, owner }: { id: string; owner?: string }) {
   );
 }
 
+
+const DATASET_LABEL: Record<string, string> = { EC: "encumbrance certificate and deed history", LITIGATION: "court cases" };
+
+function CoverageNote({ checked, source }: { checked?: string[] | null; source: string }) {
+  if (!checked) return null;
+  const missing = ["EC", "LITIGATION"].filter((d) => !checked.includes(d));
+  if (!missing.length) return null;
+  return (
+    <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <b>Live data from {source}.</b> This source did not check the {missing.map((m) => DATASET_LABEL[m]).join(" or the ")}, so
+      those sections are not verified. An empty list there means "not checked", not "clear".
+    </div>
+  );
+}
