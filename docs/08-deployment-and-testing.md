@@ -22,7 +22,7 @@ cd ../web && npm install && npm run dev   # API_URL defaults to http://localhost
 2. Secret Manager: `pc-database-url` (`postgresql+psycopg://USER:PASS@/propertycheck?host=/cloudsql/PROJECT:REGION:INSTANCE`), `pc-jwt-secret`.
 3. Service account for the backend with `roles/cloudsql.client`, `roles/aiplatform.user`, `roles/secretmanager.secretAccessor`.
 4. `gcloud builds submit --config deploy/cloudbuild.yaml --substitutions=_REGION=asia-south1,_SQL_INSTANCE=PROJECT:asia-south1:pc-db`
-5. Map a domain to the `propertycheck-web` service. Set `COOKIE_SECURE=true` (done in cloudbuild.yaml).
+5. Map a domain to the `propertycheck-web` service. `ENVIRONMENT=production` (set in cloudbuild.yaml) refuses to start without a 32+ character `JWT_SECRET` and `COOKIE_SECURE=true`, disables demo seeding and first-user-admin; set `BOOTSTRAP_ADMIN_EMAILS` to the email(s) that should become platform admins on sign-up.
 6. Storage: `STORAGE_DIR` is local disk by default; for multiple instances mount a Cloud Storage bucket (Cloud Run volume mount) at the same path.
 7. For heavy bulk volume, move `bulk.run_job` to Cloud Tasks / a worker service (the function is already self-contained).
 
@@ -33,4 +33,4 @@ cd ../web && npm install && npm run dev   # API_URL defaults to http://localhost
 | Frontend type-check & build | `cd web && npx tsc --noEmit && npm run build` | All routes compile and prerender |
 | CI | `.github/workflows/ci.yml` | Both of the above on every push / PR |
 
-Results at hand-off: **27 backend tests passing**; Next.js production build passing; browser walkthrough (landing, demo login, bank workspace, search + retrieve, property tabs, Atlas, bulk, developers, coverage, admin, government workspace, mobile) completed with no runtime errors. The Dockerfiles and Cloud Build pipeline were written but not built in the development sandbox (its network blocks Debian package mirrors), so run `docker compose up --build` once locally to confirm.
+Results at hand-off: **36 backend tests passing** (incl. security: webhook SSRF blocking, login throttling, production secret guard); Next.js production build passing; browser walkthrough (landing, demo login, bank workspace, search + retrieve, property tabs, Atlas, bulk, developers, coverage, admin, government workspace, mobile) completed with no runtime errors. The Dockerfiles and Cloud Build pipeline were written but not built in the development sandbox (its network blocks Debian package mirrors), so run `docker compose up --build` once locally to confirm.

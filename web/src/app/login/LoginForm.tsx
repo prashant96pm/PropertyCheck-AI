@@ -28,7 +28,9 @@ export default function LoginForm() {
     try {
       const r = await api("/auth/login", { method: "POST", body: { email: creds?.[0] ?? email, password: creds?.[1] ?? password } });
       setUser(r.user);
-      router.push(params.get("next") || "/dashboard");
+      const next = params.get("next") || "";
+      // Only allow same-site relative paths (prevents open redirects like ?next=https://evil.example)
+      router.push(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard");
     } catch (err: any) {
       setError(err.message);
     } finally {

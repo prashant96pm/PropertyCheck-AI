@@ -15,6 +15,7 @@ from app.models import ApiKey, ApiUsage, BulkJob, CaseFile, Organization, Proper
 from app.services import analysis, bulk
 from app.services import records as rs
 from app.services.audit import audit
+from app.services.webhooks import UnsafeWebhookUrl, validate_webhook_url
 
 router = APIRouter(prefix="/org", tags=["organisation"])
 API_SCOPES = ("records:read", "risk:read", "verify:write", "bulk:write", "reports:write")
@@ -194,6 +195,10 @@ def list_webhooks(user: User = Depends(require_org_user), db: Session = Depends(
 
 @router.post("/webhooks")
 def create_webhook(body: WebhookIn, user: User = Depends(require_org_admin), db: Session = Depends(get_db)):
+    try:
+        validate_webhook_url(str(body.url))
+    except UnsafeWebhookUrl as e:
+        raise HTTPException(400, str(e))
     h = Webhook(org_id=user.org_id, url=str(body.url), events=body.events, secret=secrets.token_hex(24))
     db.add(h)
     db.commit()

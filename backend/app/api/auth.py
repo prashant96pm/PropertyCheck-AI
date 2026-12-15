@@ -1,3 +1,5 @@
+import time
+from collections import defaultdict, deque
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -63,8 +65,10 @@ def register(body: RegisterIn, response: Response, request: Request, db: Session
         db.add(org)
         db.flush()
         role = "org_admin"
-    first_user = db.scalar(select(func.count(User.id))) == 0
-    user = User(name=body.name, email=body.email.lower(), password_hash=hash_password(body.password), role="admin" if first_user else role,
+    admins = {e.strip().lower() for e in settings.bootstrap_admin_emails.split(",") if e.strip()}
+    first_user = settings.environment != "production" and db.scalar(select(func.count(User.id))) == 0
+    make_admin = first_user or body.email.lower() in admins
+    user = User(name=body.name, email=body.email.lower(), password_hash=hash_password(body.password), role="admin" if make_admin else role,
                 org_id=org.id if org else None)
     db.add(user)
     db.commit()
@@ -73,11 +77,27 @@ def register(body: RegisterIn, response: Response, request: Request, db: Session
     return _session_response(response, user)
 
 
+_failed_logins: dict[str, deque] = defaultdict(deque)
+
+
+def _throttle_key(request: Request, email: str) -> str:
+    return f"{request.client.host if request.client else '-'}|{email.lower()}"
+
+
 @router.post("/login")
 def login(body: LoginIn, response: Response, request: Request, db: Session = Depends(get_db)):
+    key = _throttle_key(request, body.email)
+    window = _failed_logins[key]
+    now = time.monotonic()
+    while window and now - window[0] > 900:
+        window.popleft()
+    if len(window) >= settings.login_attempts_per_15min:
+        raise HTTPException(429, "Too many failed sign-in attempts. Try again in 15 minutes.", headers={"Retry-After": "900"})
     user = db.scalar(select(User).where(func.lower(User.email) == body.email.lower()))
     if not user or not verify_password(body.password, user.password_hash):
+        window.append(now)
         raise HTTPException(401, "Invalid email or password")
+    _failed_logins.pop(key, None)
     if not user.is_active:
         raise HTTPException(403, "Account disabled")
     user.last_login_at = datetime.now(timezone.utc)

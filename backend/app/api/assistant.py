@@ -96,6 +96,8 @@ def list_memory(property_id: str | None = None, user: User = Depends(get_current
 
 @router.post("/memory")
 def add_memory(body: MemoryIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if body.property_id and not db.get(Property, body.property_id):
+        raise HTTPException(404, "Property not found")
     f = MemoryFact(user_id=user.id, property_id=body.property_id, fact=body.fact)
     db.add(f)
     db.commit()

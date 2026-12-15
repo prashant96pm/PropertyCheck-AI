@@ -33,6 +33,7 @@ flowchart LR
 | PostGIS geometry (SRID 4326) + geography casts | Accurate metre-based radius search; GiST-indexed bbox. |
 | Deterministic risk engine, AI only for narrative and extraction | Explainability and auditability for lenders; works with AI disabled. |
 | Connector abstraction with mock fallback | Live integrations can be added per state without touching the product; mock never masquerades as real. |
+| Security controls | bcrypt passwords; SHA-256-hashed, scoped API keys; per-key rate limit; login throttling; webhook SSRF guard (https + public IPs only, re-checked at send, no redirects); production config guards; audit log. |
 | Background tasks for bulk jobs | No extra infra for MVP; swap for Cloud Tasks / Pub/Sub workers when volume requires (see deployment doc). |
 
 ## Request flow: "check a property"

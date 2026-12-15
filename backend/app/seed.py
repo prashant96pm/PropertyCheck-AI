@@ -23,6 +23,11 @@ VILLAGES = {
 
 
 def seed(n_parcels: int = 60) -> None:
+    from app.core.config import get_settings
+
+    if get_settings().environment == "production":
+        print("Refusing to seed demo accounts in production.")
+        return
     ensure_extensions()
     db = SessionLocal()
     try:

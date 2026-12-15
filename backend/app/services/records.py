@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 from geoalchemy2.shape import to_shape
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.connectors.base import ParcelBundle, ParcelQuery
@@ -99,7 +100,14 @@ def retrieve_property(db: Session, q: ParcelQuery, user_id: str | None = None, f
         state = STATES[q.state_code]
         prop = Property(state_code=q.state_code, state=state.name, district=q.district, village=q.village, survey_no=q.survey_no, created_by=user_id)
         db.add(prop)
-        db.flush()
+        try:
+            db.flush()
+        except IntegrityError:  # another request created it concurrently
+            db.rollback()
+            existing = find_property(db, q)
+            if existing:
+                return existing
+            raise
     _apply_bundle(db, prop, bundle, user_id)
     db.commit()
     db.refresh(prop)

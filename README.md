@@ -40,7 +40,7 @@ legacy/    PropertyCheck v2 (React CRA + MongoDB), kept for reference
 
 ## Tests
 ```bash
-cd backend && .venv/bin/pytest -q        # 27 tests against a real PostGIS database
+cd backend && .venv/bin/pytest -q        # 36 tests against a real PostGIS database
 cd web && npx tsc --noEmit && npm run build
 ```
 

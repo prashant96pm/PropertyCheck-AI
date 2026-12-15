@@ -39,7 +39,10 @@ class Settings(BaseSettings):
     partner_api_states: str = ""  # comma separated state codes served by the partner API
 
     public_api_rate_per_minute: int = 120
-    seed_demo_data: bool = True
+    login_attempts_per_15min: int = 10
+    # Emails that become platform admins on registration. Outside production the first user is also made admin.
+    bootstrap_admin_emails: str = ""
+    allow_private_webhook_urls: bool = False  # only for local testing of webhooks
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -49,5 +52,10 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     s = Settings()
+    if s.environment == "production":
+        if s.jwt_secret == "change-me-in-production" or len(s.jwt_secret) < 32:
+            raise RuntimeError("JWT_SECRET must be set to a random value of at least 32 characters in production")
+        if not s.cookie_secure:
+            raise RuntimeError("COOKIE_SECURE must be true in production")
     s.storage_dir.mkdir(parents=True, exist_ok=True)
     return s
