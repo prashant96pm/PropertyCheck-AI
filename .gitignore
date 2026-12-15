@@ -105,3 +105,13 @@ frontend/node_modules/.cache/default-development/5.pack
 # Environment files
 *.env
 *.env.*
+
+# PropertyCheck AI v3
+backend/.venv/
+backend/storage/
+__pycache__/
+*.pyc
+.pytest_cache/
+web/.next/
+web/node_modules/
+.env
