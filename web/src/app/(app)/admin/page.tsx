@@ -79,11 +79,13 @@ export default function AdminPage() {
               <p className="font-semibold">{c.name}</p>
               <p className="mt-1 text-slate-600">{c.configured ? "Configured" : "Not configured"}{c.is_mock ? " · serves synthetic sample data" : ""}</p>
               {c.note && <p className="mt-1 text-xs text-slate-500">{c.note}</p>}
+              {c.missing_settings?.length > 0 && <p className="mt-1 text-xs text-orange-700">Missing: {c.missing_settings.join(", ")}</p>}
+              {c.datasets && <p className="mt-1 text-xs text-slate-500">Covers: {c.datasets.join(", ")}</p>}
               {c.states && <p className="mt-1 text-xs text-slate-500">States: {c.states.join(", ") || "none"}</p>}
             </div>
           ))}
           <div className="card p-5 text-sm text-slate-600 md:col-span-2">
-            To go live for a state, configure PARTNER_API_BASE_URL, PARTNER_API_KEY and PARTNER_API_STATES for an authorised provider. See docs/integrations.md.
+            To go live for a state, configure Surepass (SUREPASS_API_TOKEN, SUREPASS_LAND_RECORD_PATH, SUREPASS_LAND_STATES, optionally SUREPASS_ECOURTS_PATH) or a partner API (PARTNER_API_BASE_URL, PARTNER_API_KEY, PARTNER_API_STATES). Set SAMPLE_DATA_ENABLED=false to stop serving sample data. See docs/07-integrations.md.
           </div>
         </div>
       )}

@@ -57,6 +57,7 @@ def _apply_bundle(db: Session, prop: Property, b: ParcelBundle, user_id: str | N
     prop.current_owner = b.current_owner
     prop.data_source = b.source
     prop.is_mock = b.is_mock
+    prop.datasets_checked = sorted(b.datasets_checked)
     prop.last_refreshed_at = datetime.now(timezone.utc)
     wkt = _polygon_wkt(b.polygon)
     prop.geom = wkt
@@ -141,7 +142,7 @@ def serialize_property(prop: Property, brief: bool = False) -> dict:
         "id": prop.id, "ulpin": prop.ulpin, "state_code": prop.state_code, "state": prop.state, "district": prop.district, "taluk": prop.taluk,
         "village": prop.village, "survey_no": prop.survey_no, "khata_no": prop.khata_no, "address": prop.address, "pincode": prop.pincode,
         "land_use": prop.land_use, "area_sqm": prop.area_sqm, "current_owner": prop.current_owner, "data_source": prop.data_source,
-        "is_mock": prop.is_mock, "last_refreshed_at": prop.last_refreshed_at.isoformat() if prop.last_refreshed_at else None,
+        "is_mock": prop.is_mock, "datasets_checked": prop.datasets_checked, "last_refreshed_at": prop.last_refreshed_at.isoformat() if prop.last_refreshed_at else None,
         "centroid": property_centroid(prop),
     }
     if not brief:

@@ -2,7 +2,7 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.connectors.base import ConnectorError
+from app.connectors.base import ConnectorError, NoLiveSourceError
 from app.connectors.registry import coverage
 from app.core.deps import ApiClient, require_scope
 from app.db import get_db
@@ -38,6 +38,8 @@ def _get(db, client, body: ParcelIn) -> Property:
         return rs.retrieve_property(db, rs.normalise_query(body.state, body.district, body.village, body.survey_no, body.taluk))
     except rs.RetrievalError as e:
         raise HTTPException(400, str(e))
+    except NoLiveSourceError as e:
+        raise HTTPException(422, str(e))
     except (ConnectorError, LookupError) as e:
         raise HTTPException(502, str(e))
 

@@ -38,11 +38,30 @@ class Settings(BaseSettings):
     partner_api_key: str | None = None
     partner_api_states: str = ""  # comma separated state codes served by the partner API
 
+    # Synthetic sample data. Off in production unless explicitly enabled; when off, a state with
+    # no live connector returns "no live source" instead of sample records.
+    sample_data_enabled: bool | None = None
+
+    # Surepass (licensed aggregator). Endpoint paths come from the Surepass docs for the APIs on
+    # your plan; the connector stays disabled until the token and land-record path are set.
+    surepass_api_token: str | None = None
+    surepass_base_url: str = "https://kyc-api.surepass.io/api/v1"
+    surepass_land_record_path: str | None = None
+    surepass_land_states: str = ""  # comma separated state codes enabled on your plan, e.g. KA,TG,GJ,MP,UK
+    surepass_ecourts_path: str | None = None
+    surepass_timeout_seconds: float = 45
+
     public_api_rate_per_minute: int = 120
     login_attempts_per_15min: int = 10
     # Emails that become platform admins on registration. Outside production the first user is also made admin.
     bootstrap_admin_emails: str = ""
     allow_private_webhook_urls: bool = False  # only for local testing of webhooks
+
+    @property
+    def sample_data(self) -> bool:
+        if self.sample_data_enabled is None:
+            return self.environment != "production"
+        return self.sample_data_enabled
 
     @property
     def cors_origin_list(self) -> list[str]:
