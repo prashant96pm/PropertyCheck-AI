@@ -60,3 +60,30 @@ def test_admin(client, admin_headers, user_headers):
     target = next(u for u in users if u["email"] == "alice@test.dev")
     assert client.patch(f"/api/admin/users/{target['id']}", headers=admin_headers, json={"role": "analyst"}).json()["role"] == "analyst"
     assert any(a["action"] == "user.register" for a in client.get("/api/admin/audit", headers=admin_headers).json())
+
+
+def test_admin_usage_and_export(client, admin_headers, user_headers, bank_headers, prop):
+    assert client.get("/api/admin/usage", headers=user_headers).status_code == 403
+    assert client.get("/api/admin/users.csv", headers=bank_headers).status_code == 403
+    client.post(f"/api/properties/{prop['id']}/reports", headers=user_headers)
+    u = client.get("/api/admin/usage?days=7", headers=admin_headers).json()
+    assert u["days"] == 7 and len(u["daily"]) == 7 and u["daily"][-1]["date"]
+    assert u["totals"]["reports"] >= 1 and u["totals"]["lookups"] >= 1
+    assert u["active_users"]["total"] >= 3 and sum(u["languages"].values()) == u["active_users"]["total"]
+    assert u["top_users"] and all(set(t) >= {"name", "email", "lookups", "reports"} for t in u["top_users"])
+    assert u["organizations"] and all(o["used"] == o["api_calls"] + o["lookups"] for o in u["organizations"])
+    assert any(o["api_calls"] > 0 and o["pct"] is not None for o in u["organizations"])  # the bank's public-API calls above
+    assert client.get("/api/admin/usage?days=0", headers=admin_headers).status_code == 422
+
+    users = client.get("/api/admin/users", headers=admin_headers).json()
+    assert all("usage_30d" in x and "preferred_language" in x for x in users)
+
+    r = client.get("/api/admin/users.csv", headers=admin_headers)
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    header, *rows = r.text.strip().splitlines()
+    assert header.startswith("name,email,role,organisation,language") and "reports_30d" in header and len(rows) == len(users)
+
+
+def test_csv_formula_guard():
+    from app.api.admin import _csv_safe
+    assert _csv_safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and _csv_safe("Anita") == "Anita" and _csv_safe("") == ""

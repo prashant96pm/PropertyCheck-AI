@@ -19,7 +19,7 @@ export const SEVERITY_STYLE: Record<string, string> = {
 export function MockBadge({ className }: { className?: string }) {
   const { t } = useT();
   return (
-    <span title="Synthetic sample data. Not a government record." className={clsx("inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-semibold text-orange-800", className)}>
+    <span title={t("Synthetic sample data. Not a government record.")} className={clsx("inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-semibold text-orange-800", className)}>
       <FlaskConical className="h-3 w-3" /> {t("SAMPLE DATA")}
     </span>
   );
@@ -39,12 +39,12 @@ export function MockBanner() {
 }
 
 export function GradeBadge({ grade, score }: { grade?: string; score?: number }) {
-  const { tx } = useT();
-  if (!grade) return <span className="text-xs text-slate-400">Not assessed</span>;
+  const { t, tx } = useT();
+  if (!grade) return <span className="text-xs text-slate-500">{t("Not assessed")}</span>;
   return (
     <span className={clsx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", GRADE_STYLE[grade])}>
       {tx(`grade.${grade}`, undefined, grade)}
-      {score != null && <span className="font-normal opacity-80">· {score}</span>}
+      {score != null && <span className="font-normal">· {score}</span>}
     </span>
   );
 }
@@ -76,11 +76,12 @@ export function Stat({ label, value, hint, icon: Icon }: { label: string; value:
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
+  const { t } = useT();
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{t(title)}</h1>
+        {subtitle && <p className="mt-1 text-sm text-slate-500">{t(subtitle)}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}
     </div>
@@ -88,9 +89,10 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 }
 
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
+  const { t } = useT();
   return (
     <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center">
-      <p className="text-sm font-medium text-slate-700">{title}</p>
+      <p className="text-sm font-medium text-slate-700">{t(title)}</p>
       {children && <div className="mt-2 text-sm text-slate-500">{children}</div>}
     </div>
   );
@@ -113,7 +115,7 @@ export function RiskGauge({ score, grade }: { score: number; grade: string }) {
 /** Single-series bar chart (one hue; values in text ink; per-bar hover tooltip). */
 export function Bars({ data, format = (v: number) => String(v) }: { data: { label: string; value: number }[]; format?: (v: number) => string }) {
   const max = Math.max(1, ...data.map((d) => d.value));
-  if (!data.length) return <p className="text-sm text-slate-400">No data yet.</p>;
+  if (!data.length) return <p className="text-sm text-slate-500">No data yet.</p>;
   return (
     <div className="space-y-2">
       {data.map((d) => (

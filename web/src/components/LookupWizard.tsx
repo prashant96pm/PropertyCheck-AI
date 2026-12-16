@@ -69,7 +69,7 @@ export default function LookupWizard({ initial }: { initial?: { survey_no?: stri
       {/* Stepper */}
       <ol className="flex border-b border-slate-100 text-xs font-medium">
         {STEPS.map((s, i) => (
-          <li key={s} className={clsx("flex flex-1 items-center gap-2 px-3 py-3 sm:px-4", i === step ? "text-brand-800" : i < step ? "text-slate-600" : "text-slate-400")}>
+          <li key={s} className={clsx("flex flex-1 items-center gap-2 px-3 py-3 sm:px-4", i === step ? "text-brand-800" : i < step ? "text-slate-600" : "text-slate-500")}>
             <span className={clsx("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px]", i < step ? "bg-brand-700 text-white" : i === step ? "bg-brand-100 text-brand-800 ring-1 ring-brand-300" : "bg-slate-100")}>
               {i < step ? <Check className="h-3.5 w-3.5" /> : i + 1}
             </span>
@@ -115,7 +115,7 @@ export default function LookupWizard({ initial }: { initial?: { survey_no?: stri
                 <button key={s.state_code} disabled={!s.available} onClick={() => { setState(s.state_code); setDistrict(""); setStep(2); }}
                   className="rounded-lg border border-slate-200 px-3 py-2.5 text-left text-sm hover:border-brand-400 hover:bg-brand-50/50 disabled:cursor-not-allowed disabled:opacity-50">
                   <span className="block font-medium">{s.state}</span>
-                  <span className={clsx("text-[11px]", s.live ? "text-green-700" : s.available ? "text-orange-700" : "text-slate-400")}>
+                  <span className={clsx("text-[11px]", s.live ? "text-green-700" : s.available ? "text-orange-700" : "text-slate-500")}>
                     {s.live ? t("Live") : s.available ? t("SAMPLE DATA") : t("Not connected")}
                   </span>
                 </button>
@@ -139,10 +139,10 @@ export default function LookupWizard({ initial }: { initial?: { survey_no?: stri
         {step === 3 && st && (
           <form onSubmit={retrieve} className="grid gap-4 sm:grid-cols-2">
             <h2 className="text-lg font-semibold sm:col-span-2">{t("Enter land details")}</h2>
-            <div><label className="label">{t("Taluk / hobli / mandal (optional)")}</label><input className="input" value={f.taluk} onChange={(e) => setF({ ...f, taluk: e.target.value })} /></div>
-            <div><label className="label">{t("Village / locality")}</label><input className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder="e.g. Hebbal" /></div>
-            <div><label className="label">{t("Survey / gut / khasra no.")}</label><input className="input" required value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} placeholder="e.g. 42/1" /></div>
-            <div><label className="label">{t("Khata / patta no. (optional)")}</label><input className="input" value={f.khata_no} onChange={(e) => setF({ ...f, khata_no: e.target.value })} /></div>
+            <div><label className="label" htmlFor="lw-1">{t("Taluk / hobli / mandal (optional)")}</label><input id="lw-1" className="input" value={f.taluk} onChange={(e) => setF({ ...f, taluk: e.target.value })} /></div>
+            <div><label className="label" htmlFor="lw-2">{t("Village / locality")}</label><input id="lw-2" className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder="e.g. Hebbal" /></div>
+            <div><label className="label" htmlFor="lw-3">{t("Survey / gut / khasra no.")}</label><input id="lw-3" className="input" required value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} placeholder="e.g. 42/1" /></div>
+            <div><label className="label" htmlFor="lw-4">{t("Khata / patta no. (optional)")}</label><input id="lw-4" className="input" value={f.khata_no} onChange={(e) => setF({ ...f, khata_no: e.target.value })} /></div>
             <div className="sm:col-span-2">
               <button className="btn-primary w-full py-3" disabled={busy}>
                 {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("Retrieving records…")}</> : <><FileSearch className="h-4 w-4" /> {t("Get {doc}", { doc: docLabel(doc) })}</>}

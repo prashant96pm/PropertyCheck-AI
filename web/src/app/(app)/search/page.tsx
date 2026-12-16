@@ -56,7 +56,7 @@ export default function SearchPage() {
         setRadius(near);
         run(f, near);
       },
-      () => setError("Location permission denied"),
+      () => setError(t("Location permission denied")),
     );
   }
 
@@ -64,20 +64,20 @@ export default function SearchPage() {
     <>
       <PageHeader title="Property search" subtitle="Search indexed parcels across India, or retrieve a new parcel by its survey details." />
       <div className="card mb-6 p-5">
-        <h2 className="mb-3 text-sm font-semibold text-slate-700">Retrieve records for a parcel</h2>
+        <h2 className="mb-3 text-sm font-semibold text-slate-700">{t("Retrieve records for a parcel")}</h2>
         <QuickLookup compact />
       </div>
       <form className="card mb-4 grid gap-3 p-4 sm:grid-cols-6" onSubmit={(e) => { e.preventDefault(); setRadius(null); run(f, null); router.replace(f.q ? `/search?q=${encodeURIComponent(f.q)}` : "/search"); }}>
-        <input className="input sm:col-span-2" placeholder="Address, village, owner, survey no…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
-        <select className="input" value={f.state} onChange={(e) => setF({ ...f, state: e.target.value })}>
-          <option value="">All states</option>
+        <input className="input sm:col-span-2" placeholder={t("Address, village, owner, survey no…")} aria-label={t("Search text")} value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
+        <select className="input" aria-label={t("State")} value={f.state} onChange={(e) => setF({ ...f, state: e.target.value })}>
+          <option value="">{t("All states")}</option>
           {states.map((s) => <option key={s.state_code} value={s.state_code}>{s.state}</option>)}
         </select>
-        <input className="input" placeholder="Owner name (fuzzy)" value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })} />
-        <input className="input" placeholder="Survey no." value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} />
+        <input className="input" placeholder={t("Owner name (fuzzy)")} aria-label={t("Owner name")} value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })} />
+        <input className="input" placeholder={t("Survey no.")} aria-label={t("Survey no.")} value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} />
         <div className="flex gap-2">
-          <button className="btn-primary flex-1"><SearchIcon className="h-4 w-4" /> Search</button>
-          <button type="button" className="btn-secondary px-3" title="Parcels within 20 km of you" onClick={nearMe}><MapPin className="h-4 w-4" /></button>
+          <button className="btn-primary flex-1"><SearchIcon className="h-4 w-4" /> {t("Search")}</button>
+          <button type="button" className="btn-secondary px-3" title={t("Parcels within 20 km of you")} aria-label={t("Parcels within 20 km of you")} onClick={nearMe}><MapPin className="h-4 w-4" /></button>
         </div>
       </form>
       <ErrorNote error={error} />
@@ -85,10 +85,10 @@ export default function SearchPage() {
       {res && !loading && (
         <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
           <div className="card overflow-x-auto">
-            <div className="border-b border-slate-100 px-4 py-2 text-xs text-slate-500">{res.total} result{res.total === 1 ? "" : "s"}{radius ? " within 20 km" : ""}</div>
-            {res.items.length === 0 ? <div className="p-4"><Empty title="No indexed parcels match">Retrieve the parcel above using its survey details.</Empty></div> : (
+            <div className="border-b border-slate-100 px-4 py-2 text-xs text-slate-500">{radius ? t("{n} results within 20 km", { n: res.total }) : t("{n} results", { n: res.total })}</div>
+            {res.items.length === 0 ? <div className="p-4"><Empty title="No indexed parcels match">{t("Retrieve the parcel above using its survey details.")}</Empty></div> : (
               <table className="w-full">
-                <thead className="bg-slate-50"><tr><th className="th">Parcel</th><th className="th">Owner of record</th><th className="th">Area</th><th className="th">Risk</th></tr></thead>
+                <thead className="bg-slate-50"><tr><th className="th">{t("Parcel")}</th><th className="th">{t("Owner of record")}</th><th className="th">{t("Area")}</th><th className="th">{t("Risk")}</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {res.items.map((p) => (
                     <tr key={p.id} className="cursor-pointer hover:bg-slate-50" onClick={() => router.push(`/properties/${p.id}`)}>

@@ -7,6 +7,7 @@ import { useAuth } from "@/components/auth";
 import { ErrorNote } from "@/components/ui";
 import { Logo } from "@/components/Logo";
 import GoogleButton from "@/components/GoogleButton";
+import { useT } from "@/lib/i18n";
 
 const TYPES = [
   ["individual", "Individual (buyer / owner)"], ["bank", "Bank"], ["nbfc", "NBFC / HFC"], ["legal", "Law firm / advocate"],
@@ -15,6 +16,7 @@ const TYPES = [
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { t } = useT();
   const { setUser } = useAuth();
   const [f, setF] = useState({ name: "", email: "", password: "", account_type: "individual", organization_name: "" });
   const [error, setError] = useState<string | null>(null);
@@ -46,23 +48,23 @@ export default function RegisterPage() {
       <div className="w-full max-w-md">
         <Link href="/" className="mb-6 flex justify-center"><Logo /></Link>
         <form onSubmit={submit} className="card space-y-4 p-6">
-          <h1 className="text-lg font-semibold">Create your account</h1>
+          <h1 className="text-lg font-semibold">{t("Create your account")}</h1>
           <ErrorNote error={error} />
-          <div><label className="label">Full name</label><input className="input" required value={f.name} onChange={set("name")} /></div>
-          <div><label className="label">Email</label><input className="input" type="email" required value={f.email} onChange={set("email")} /></div>
-          <div><label className="label">Password (8+ characters)</label><input className="input" type="password" minLength={8} required value={f.password} onChange={set("password")} /></div>
+          <div><label className="label" htmlFor="reg-name">{t("Full name")}</label><input id="reg-name" autoComplete="name" className="input" required value={f.name} onChange={set("name")} /></div>
+          <div><label className="label" htmlFor="reg-email">{t("Email")}</label><input id="reg-email" autoComplete="email" className="input" type="email" required value={f.email} onChange={set("email")} /></div>
+          <div><label className="label" htmlFor="reg-password">{t("Password (8+ characters)")}</label><input id="reg-password" autoComplete="new-password" className="input" type="password" minLength={8} required value={f.password} onChange={set("password")} /></div>
           <div>
-            <label className="label">Account type</label>
-            <select className="input" value={f.account_type} onChange={set("account_type")}>
-              {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            <label className="label" htmlFor="reg-type">{t("Account type")}</label>
+            <select id="reg-type" className="input" value={f.account_type} onChange={set("account_type")}>
+              {TYPES.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
             </select>
           </div>
           {f.account_type !== "individual" && (
-            <div><label className="label">Organisation name</label><input className="input" required value={f.organization_name} onChange={set("organization_name")} /></div>
+            <div><label className="label" htmlFor="reg-org">{t("Organisation name")}</label><input id="reg-org" autoComplete="organization" className="input" required value={f.organization_name} onChange={set("organization_name")} /></div>
           )}
-          <button className="btn-primary w-full" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
+          <button className="btn-primary w-full" disabled={busy}>{busy ? t("Creating…") : t("Create account")}</button>
           <GoogleButton text="signup_with" accountType={f.account_type} organizationName={f.organization_name} onSignedIn={onGoogle} onError={setError} />
-          <p className="text-center text-sm text-slate-500">Have an account? <Link className="font-medium text-brand-700" href="/login">Sign in</Link></p>
+          <p className="text-center text-sm text-slate-500">{t("Have an account?")} <Link className="font-medium text-brand-700" href="/login">{t("Sign in")}</Link></p>
         </form>
       </div>
     </div>

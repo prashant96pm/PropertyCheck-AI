@@ -41,6 +41,9 @@ const strings: Record<string, string> = {
   "kind.mortgage": "Mortgage",
   "kind.charge": "Charge",
   "kind.lease": "Lease",
-  "kind.attachment": "Court attachment"
+  "kind.attachment": "Court attachment",
+  "verify.MATCH": "Match",
+  "verify.PARTIAL": "Partial match",
+  "verify.NO_MATCH": "No match"
 };
 export default strings;

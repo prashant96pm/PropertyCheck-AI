@@ -52,8 +52,8 @@ export default function LoginForm() {
         <form onSubmit={submit} className="card space-y-4 p-6">
           <h1 className="text-lg font-semibold">{t("Sign in")}</h1>
           <ErrorNote error={error} />
-          <div><label className="label">{t("Email")}</label><input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-          <div><label className="label">{t("Password")}</label><input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+          <div><label className="label" htmlFor="login-1">{t("Email")}</label><input id="login-1" autoComplete="email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+          <div><label className="label" htmlFor="login-2">{t("Password")}</label><input id="login-2" autoComplete="current-password" className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
           <button className="btn-primary w-full" disabled={busy}>{busy ? t("Signing in…") : t("Sign in")}</button>
           <GoogleButton onSignedIn={go} onError={setError} />
           <p className="text-center text-sm text-slate-500">{t("New here?")} <Link className="font-medium text-brand-700" href="/register">{t("Create an account")}</Link></p>
