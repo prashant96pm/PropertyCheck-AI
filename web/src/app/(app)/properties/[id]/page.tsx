@@ -132,7 +132,11 @@ export default function PropertyPage() {
 
 function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessment | null; assess: () => void; busy: boolean; stateInfo: any }) {
   const V = a ? VERDICT[a.verdict] : null;
-  const { t, tf } = useT();
+  const { t, tf, tx, has } = useT();
+  // Assessments made before params existed keep their English text until re-run.
+  const detail = (code: string, params: Record<string, any> | undefined, fallback: string) =>
+    params === undefined ? fallback : tx(`detail.${code}`, { ...params, kind: params.kind ? tx(`kind.${params.kind}`, undefined, params.kind) : undefined }, fallback);
+  const summary = a ? localSummary(a, tx, tf, has) : null;
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-6">
@@ -154,7 +158,7 @@ function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessmen
                   <button className="btn-ghost -ml-3 text-xs" onClick={assess} disabled={busy}>{busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />} {t("Re-run assessment")}</button>
                 </div>
               </div>
-              <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">{a.summary}</p>
+              <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">{summary}</p>
             </>
           )}
         </div>
@@ -165,10 +169,10 @@ function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessmen
               <ul className="divide-y divide-slate-100">
                 {a.factors.map((f, i) => (
                   <li key={i} className="flex gap-3 px-5 py-3">
-                    <span className={clsx("h-fit shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold uppercase", SEVERITY_STYLE[f.severity])}>{f.severity}</span>
+                    <span className={clsx("h-fit shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold uppercase", SEVERITY_STYLE[f.severity])}>{tx(`severity.${f.severity}`, undefined, f.severity)}</span>
                     <div className="min-w-0">
                       <p className="text-sm font-medium">{tf(f.code, f.title)} <span className="text-xs font-normal text-slate-400">+{f.points}</span></p>
-                      <p className="text-sm text-slate-600">{f.detail}</p>
+                      <p className="text-sm text-slate-600">{detail(f.code, f.params, f.detail)}</p>
                       {f.evidence?.filter((e: any) => e && e.reference).length > 0 && (
                         <p className="mt-1 text-xs text-slate-400">{t("Source")}: {f.evidence.filter((e: any) => e && e.reference).map((e: any) => `${e.local_name || e.record_type} ${e.reference}`).join("; ")}</p>
                       )}
@@ -195,7 +199,7 @@ function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessmen
         {a && a.fraud_signals.length > 0 && (
           <div className="card border-red-200 p-5">
             <h3 className="mb-2 flex items-center gap-2 font-semibold text-red-800"><AlertOctagon className="h-4 w-4" /> {t("Fraud signals")}</h3>
-            <ul className="space-y-2 text-sm">{a.fraud_signals.map((f, i) => <li key={i}><b className="text-xs">{f.code.replaceAll("_", " ")}</b>: {f.detail}</li>)}</ul>
+            <ul className="space-y-2 text-sm">{a.fraud_signals.map((f, i) => <li key={i}><b className="text-xs">{tf(`FRAUD_${f.code}`, f.code.replaceAll("_", " "))}</b>: {detail(`FRAUD_${f.code}`, f.params, f.detail)}</li>)}</ul>
           </div>
         )}
       </div>
@@ -387,4 +391,21 @@ function CoverageNote({ checked, source }: { checked?: string[] | null; source: 
       those sections are not verified. An empty list there means "not checked", not "clear".
     </div>
   );
+}
+
+type Tx = (key: string, vars: Record<string, any> | undefined, fallback: string) => string;
+
+/** The rules-based summary, phrased in the user's language from the assessment's facts. English (and any
+ * language without the summary templates) shows the server's text, which may be Gemini-written. */
+function localSummary(a: Assessment, tx: Tx, tf: (code: string, fallback: string) => string, has: (k: string) => boolean): string {
+  if (!has("summary.score")) return a.summary || "";
+  const chain = (a.title_chain || {}) as any;
+  const parts = [tx(`summary.${a.verdict}`, undefined, ""), tx("summary.score", { score: a.score, grade: tx(`grade.${a.grade}`, undefined, a.grade) }, "")];
+  if (a.factors.some((f) => f.code === "EC_NOT_CHECKED")) parts.push(tx("summary.chain_not_checked", undefined, ""));
+  else if (chain.breaks?.length) parts.push(tx("summary.chain_breaks", { n: chain.total_transfers, from: chain.covered_from, breaks: chain.breaks.length }, ""));
+  else parts.push(tx("summary.chain_ok", { n: chain.total_transfers, from: chain.covered_from }, ""));
+  const issues = Array.from(new Set(a.factors.map((f) => tf(f.code, f.title)))).slice(0, 4).join("; ");
+  if (issues) parts.push(tx("summary.issues", { issues }, ""));
+  if (a.based_on_mock_data) parts.push(tx("summary.mock", undefined, ""));
+  return parts.filter(Boolean).join(" ");
 }

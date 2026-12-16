@@ -67,8 +67,11 @@ def analyse_title_chain(transfers: list[OwnershipTransfer], ror_owner: str | Non
 SEVERITY_POINTS = {"critical": 40, "high": 22, "medium": 10, "low": 4}
 
 
-def _factor(code, title, severity, detail, evidence=None):
-    return {"code": code, "title": title, "severity": severity, "points": SEVERITY_POINTS[severity], "detail": detail, "evidence": evidence or []}
+def _factor(code, title, severity, detail, evidence=None, params=None):
+    """A risk factor. `detail` is the English text; `params` carries the same facts so the UI can phrase
+    the detail in the user's language (template key: detail.<code>)."""
+    return {"code": code, "title": title, "severity": severity, "points": SEVERITY_POINTS[severity], "detail": detail,
+            "params": params or {}, "evidence": evidence or []}
 
 
 def grade_for(score: int) -> tuple[str, str]:
@@ -111,52 +114,63 @@ def compute_risk(db: Session, prop: Property) -> dict:
     # Title chain
     for b in chain["breaks"]:
         factors.append(_factor("CHAIN_BREAK", "Break in title chain", "critical",
-                               f"Deed {b['deed_no']} was executed by '{b['actual_seller']}', but the previous recorded owner is '{b['expected_seller']}'.", [_ev(ec)]))
-        fraud.append({"code": "SELLER_NOT_OWNER", "severity": "critical", "detail": f"Seller in deed {b['deed_no']} does not match the prior owner of record. Possible impersonation or forged link.", "evidence": [_ev(ec)]})
+                               f"Deed {b['deed_no']} was executed by '{b['actual_seller']}', but the previous recorded owner is '{b['expected_seller']}'.", [_ev(ec)],
+                               {"deed_no": b["deed_no"], "seller": b["actual_seller"], "owner": b["expected_seller"]}))
+        fraud.append({"code": "SELLER_NOT_OWNER", "severity": "critical", "detail": f"Seller in deed {b['deed_no']} does not match the prior owner of record. Possible impersonation or forged link.",
+                      "params": {"deed_no": b["deed_no"]}, "evidence": [_ev(ec)]})
     if "EC" in checked and not chain["covers_window"]:
-        factors.append(_factor("SHORT_CHAIN", "Title chain shorter than 30 years", "medium", f"Records start {chain['covered_from'] or 'nowhere'}; 30-year search window begins {chain['window_start']}.", [_ev(ec)]))
+        factors.append(_factor("SHORT_CHAIN", "Title chain shorter than 30 years", "medium", f"Records start {chain['covered_from'] or 'nowhere'}; 30-year search window begins {chain['window_start']}.", [_ev(ec)],
+                               {"from": chain["covered_from"] or "-", "window": chain["window_start"]}))
     for g in chain["long_gaps"]:
-        factors.append(_factor("LONG_GAP", "Long gap between transfers", "low", f"{g['years']} years with no recorded transfer after deed #{g['after_seq']}.", [_ev(ec)]))
+        factors.append(_factor("LONG_GAP", "Long gap between transfers", "low", f"{g['years']} years with no recorded transfer after deed #{g['after_seq']}.", [_ev(ec)], {"years": g["years"], "seq": g["after_seq"]}))
     if chain["owner_consistent"] is False:
         factors.append(_factor("OWNER_MISMATCH", "Revenue record owner differs from last purchaser", "high",
-                               f"{state.ror_name} shows '{ror_owner}' but the latest deed conveys to '{chain['current_owner_per_chain']}'. Mutation may be pending.", [_ev(ror), _ev(recs.get('SALE_DEED'))]))
+                               f"{state.ror_name} shows '{ror_owner}' but the latest deed conveys to '{chain['current_owner_per_chain']}'. Mutation may be pending.", [_ev(ror), _ev(recs.get('SALE_DEED'))],
+                               {"record": state.ror_name, "owner": ror_owner, "buyer": chain["current_owner_per_chain"]}))
     if transfers and not transfers[-1].mutated:
-        factors.append(_factor("MUTATION_PENDING", "Mutation not certified", "medium", f"Mutation for deed {transfers[-1].deed_no} is pending.", [_ev(recs.get('MUTATION'))]))
+        factors.append(_factor("MUTATION_PENDING", "Mutation not certified", "medium", f"Mutation for deed {transfers[-1].deed_no} is pending.", [_ev(recs.get('MUTATION'))], {"deed_no": transfers[-1].deed_no}))
     if khata and ror_owner and names_match((khata.data or {}).get("owner"), ror_owner) < 0.85:
-        factors.append(_factor("KHATA_MISMATCH", "Municipal record owner mismatch", "medium", f"{khata.local_name} owner '{khata.data.get('owner')}' differs from {state.ror_name} owner.", [_ev(khata), _ev(ror)]))
+        factors.append(_factor("KHATA_MISMATCH", "Municipal record owner mismatch", "medium", f"{khata.local_name} owner '{khata.data.get('owner')}' differs from {state.ror_name} owner.", [_ev(khata), _ev(ror)],
+                               {"record": khata.local_name, "owner": (khata.data or {}).get("owner"), "ror": state.ror_name}))
 
     # Encumbrances
     active = [e for e in encs if e.status == "active"]
     for e in active:
-        factors.append(_factor("ACTIVE_MORTGAGE", "Active mortgage / charge", "high", f"{e.kind.title()} in favour of {e.holder} for INR {e.amount_inr:,} since {e.created_on.isoformat()} (deed {e.deed_no}) is not released.", [_ev(ec)]))
+        factors.append(_factor("ACTIVE_MORTGAGE", "Active mortgage / charge", "high", f"{e.kind.title()} in favour of {e.holder} for INR {e.amount_inr:,} since {e.created_on.isoformat()} (deed {e.deed_no}) is not released.", [_ev(ec)],
+                               {"kind": e.kind, "holder": e.holder, "amount": e.amount_inr, "date": e.created_on.isoformat(), "deed_no": e.deed_no}))
     for t in transfers[1:]:
         for e in encs:
             if e.created_on < t.transfer_date and (e.released_on is None or e.released_on > t.transfer_date):
-                fraud.append({"code": "SOLD_WHILE_MORTGAGED", "severity": "high", "detail": f"Deed {t.deed_no} on {t.transfer_date} was registered while mortgage {e.deed_no} to {e.holder} was outstanding.", "evidence": [_ev(ec)]})
+                fraud.append({"code": "SOLD_WHILE_MORTGAGED", "severity": "high", "detail": f"Deed {t.deed_no} on {t.transfer_date} was registered while mortgage {e.deed_no} to {e.holder} was outstanding.",
+                              "params": {"deed_no": t.deed_no, "date": t.transfer_date.isoformat(), "mortgage": e.deed_no, "holder": e.holder}, "evidence": [_ev(ec)]})
 
     # Litigation
     for c in lits:
         if c.status == "pending":
-            factors.append(_factor("PENDING_LITIGATION", "Pending litigation", "critical", f"{c.case_type} {c.case_no} at {c.court}; parties: {c.parties}. Next hearing {c.next_hearing}.", [{"record_type": "COURT", "reference": c.case_no, "office": c.court, "is_mock": c.is_mock}]))
+            factors.append(_factor("PENDING_LITIGATION", "Pending litigation", "critical", f"{c.case_type} {c.case_no} at {c.court}; parties: {c.parties}. Next hearing {c.next_hearing}.", [{"record_type": "COURT", "reference": c.case_no, "office": c.court, "is_mock": c.is_mock}],
+                                   {"case_type": c.case_type, "case_no": c.case_no, "court": c.court, "parties": c.parties, "next": c.next_hearing.isoformat() if c.next_hearing else "-"}))
         else:
-            factors.append(_factor("PAST_LITIGATION", "Disposed litigation on record", "low", f"{c.case_type} {c.case_no} (disposed).", [{"record_type": "COURT", "reference": c.case_no, "office": c.court, "is_mock": c.is_mock}]))
+            factors.append(_factor("PAST_LITIGATION", "Disposed litigation on record", "low", f"{c.case_type} {c.case_no} (disposed).", [{"record_type": "COURT", "reference": c.case_no, "office": c.court, "is_mock": c.is_mock}],
+                                   {"case_type": c.case_type, "case_no": c.case_no}))
 
     # Revenue / tax
     if ror and (ror.data or {}).get("government_land"):
         factors.append(_factor("GOVT_LAND", "Classified as government land", "critical", "Revenue record marks this parcel as government land.", [_ev(ror)]))
     if khata and (khata.data or {}).get("property_tax_due_inr"):
-        factors.append(_factor("TAX_DUES", "Property tax arrears", "low", f"INR {khata.data['property_tax_due_inr']:,} property tax outstanding.", [_ev(khata)]))
+        factors.append(_factor("TAX_DUES", "Property tax arrears", "low", f"INR {khata.data['property_tax_due_inr']:,} property tax outstanding.", [_ev(khata)], {"amount": khata.data["property_tax_due_inr"]}))
     if prop.land_use and "Agricultural" in prop.land_use:
         factors.append(_factor("AGRI_LAND", "Agricultural land", "low", "Purchase may be restricted for non-agriculturists in some states; conversion needed for non-agricultural use.", [_ev(ror)]))
 
     # Fraud: valuation & transaction pattern
     for i, t in enumerate(transfers):
         if t.consideration_inr and t.guideline_value_inr and t.consideration_inr < 0.7 * t.guideline_value_inr:
-            fraud.append({"code": "UNDERVALUED", "severity": "high", "detail": f"Deed {t.deed_no}: consideration INR {t.consideration_inr:,} is {t.consideration_inr / t.guideline_value_inr:.0%} of guideline value INR {t.guideline_value_inr:,}.", "evidence": [_ev(ec)]})
+            fraud.append({"code": "UNDERVALUED", "severity": "high", "detail": f"Deed {t.deed_no}: consideration INR {t.consideration_inr:,} is {t.consideration_inr / t.guideline_value_inr:.0%} of guideline value INR {t.guideline_value_inr:,}.", "evidence": [_ev(ec)],
+                          "params": {"deed_no": t.deed_no, "consideration": t.consideration_inr, "pct": f"{t.consideration_inr / t.guideline_value_inr:.0%}", "guideline": t.guideline_value_inr}})
         if i > 0 and (t.transfer_date - transfers[i - 1].transfer_date).days < 365 and "Sale" in t.transfer_type:
-            fraud.append({"code": "RAPID_RESALE", "severity": "medium", "detail": f"Resold within {(t.transfer_date - transfers[i - 1].transfer_date).days} days (deed {t.deed_no}).", "evidence": [_ev(ec)]})
+            fraud.append({"code": "RAPID_RESALE", "severity": "medium", "detail": f"Resold within {(t.transfer_date - transfers[i - 1].transfer_date).days} days (deed {t.deed_no}).", "evidence": [_ev(ec)],
+                          "params": {"days": (t.transfer_date - transfers[i - 1].transfer_date).days, "deed_no": t.deed_no}})
         if "GPA" in t.transfer_type or "Power of Attorney" in t.transfer_type:
-            fraud.append({"code": "GPA_SALE", "severity": "medium", "detail": f"Deed {t.deed_no} executed through a GPA holder. Verify the power of attorney is registered and was valid.", "evidence": [_ev(ec)]})
+            fraud.append({"code": "GPA_SALE", "severity": "medium", "detail": f"Deed {t.deed_no} executed through a GPA holder. Verify the power of attorney is registered and was valid.", "evidence": [_ev(ec)], "params": {"deed_no": t.deed_no}})
     deed_nos = [t.deed_no for t in transfers if t.deed_no]
     if len(deed_nos) != len(set(deed_nos)):
         fraud.append({"code": "DUPLICATE_DEED", "severity": "critical", "detail": "The same deed number appears more than once in the chain.", "evidence": [_ev(ec)]})
@@ -165,10 +179,11 @@ def compute_risk(db: Session, prop: Property) -> dict:
     for d in docs:
         for chk in d.cross_checks or []:
             if chk.get("status") == "mismatch":
-                fraud.append({"code": "DOC_MISMATCH", "severity": "high", "detail": f"Uploaded {d.doc_type} '{d.filename}': {chk['field']} '{chk.get('document_value')}' does not match records ('{chk.get('record_value')}').", "evidence": [{"record_type": "UPLOAD", "reference": d.id}]})
+                fraud.append({"code": "DOC_MISMATCH", "severity": "high", "detail": f"Uploaded {d.doc_type} '{d.filename}': {chk['field']} '{chk.get('document_value')}' does not match records ('{chk.get('record_value')}').", "evidence": [{"record_type": "UPLOAD", "reference": d.id}],
+                              "params": {"doc_type": d.doc_type, "filename": d.filename, "field": chk["field"], "doc_value": chk.get("document_value"), "rec_value": chk.get("record_value")}})
 
     for f in fraud:
-        factors.append(_factor(f"FRAUD_{f['code']}", "Fraud signal: " + f["code"].replace("_", " ").title(), f["severity"], f["detail"], f["evidence"]))
+        factors.append(_factor(f"FRAUD_{f['code']}", "Fraud signal: " + f["code"].replace("_", " ").title(), f["severity"], f["detail"], f["evidence"], f.get("params")))
 
     score = min(100, sum(f["points"] for f in factors))
     grade, verdict = grade_for(score)

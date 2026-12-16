@@ -39,10 +39,11 @@ export function MockBanner() {
 }
 
 export function GradeBadge({ grade, score }: { grade?: string; score?: number }) {
+  const { tx } = useT();
   if (!grade) return <span className="text-xs text-slate-400">Not assessed</span>;
   return (
     <span className={clsx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", GRADE_STYLE[grade])}>
-      {grade}
+      {tx(`grade.${grade}`, undefined, grade)}
       {score != null && <span className="font-normal opacity-80">· {score}</span>}
     </span>
   );

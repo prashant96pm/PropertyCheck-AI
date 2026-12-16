@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import EN_TEMPLATES from "./locales/en-templates";
 
 /**
  * UI translations for English and the official languages of every state PropertyCheck AI covers.
@@ -32,13 +33,30 @@ const LOADERS: Record<Exclude<Lang, "en">, () => Promise<{ default: Record<strin
   or: () => import("./locales/or"), pa: () => import("./locales/pa"), as: () => import("./locales/as"), kok: () => import("./locales/kok"),
 };
 
-function format(s: string, vars?: Record<string, string | number | undefined>) {
-  return vars ? s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? "")) : s;
+function show(v: string | number | null | undefined) {
+  if (v == null || v === "") return "-";
+  return typeof v === "number" && Math.abs(v) >= 1000 ? v.toLocaleString("en-IN") : String(v);
 }
 
-type Vars = Record<string, string | number | undefined>;
-type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (key: string, vars?: Vars) => string; tf: (code: string, fallback: string) => string };
-const I18nContext = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (k, v) => format(k, v), tf: (_c, f) => f });
+function format(s: string, vars?: Record<string, string | number | null | undefined>) {
+  return vars ? s.replace(/\{(\w+)\}/g, (_, k) => show(vars[k])) : s;
+}
+
+type Vars = Record<string, string | number | null | undefined>;
+type Ctx = {
+  lang: Lang; setLang: (l: Lang) => void;
+  /** UI string: English key, translated when available. */
+  t: (key: string, vars?: Vars) => string;
+  /** Risk-factor title by code, falling back to the server's English title. */
+  tf: (code: string, fallback: string) => string;
+  /** Template for server facts (detail.*, summary.*, grade.*, severity.*, kind.*): translated text, else `fallback`. */
+  tx: (key: string, vars: Vars | undefined, fallback: string) => string;
+  /** True when the current language translates this template key. */
+  has: (key: string) => boolean;
+};
+const I18nContext = createContext<Ctx>({
+  lang: "en", setLang: () => {}, t: (k, v) => format(k, v), tf: (_c, f) => f, tx: (_k, _v, f) => f, has: () => false,
+});
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
@@ -65,7 +83,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const t = useCallback((key: string, vars?: Vars) => format(dict[key] ?? key, vars), [dict]);
   const tf = useCallback((code: string, fallback: string) => dict[`factor.${code}`] ?? fallback, [dict]);
-  return <I18nContext.Provider value={{ lang, setLang, t, tf }}>{children}</I18nContext.Provider>;
+  const tx = useCallback((key: string, vars: Vars | undefined, fallback: string) => {
+    const tpl = dict[key] ?? (lang === "en" && /^(grade|severity|kind)\./.test(key) ? EN_TEMPLATES[key] : undefined);
+    return tpl ? format(tpl, vars) : fallback;
+  }, [dict, lang]);
+  const has = useCallback((key: string) => key in dict, [dict]);
+  return <I18nContext.Provider value={{ lang, setLang, t, tf, tx, has }}>{children}</I18nContext.Provider>;
 }
 
 export const useT = () => useContext(I18nContext);
