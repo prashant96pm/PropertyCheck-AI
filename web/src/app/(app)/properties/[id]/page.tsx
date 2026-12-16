@@ -13,7 +13,7 @@ import { Empty, ErrorNote, GradeBadge, MockBadge, MockBanner, RiskGauge, SEVERIT
 import PropertyMap from "@/components/MapLazy";
 import ChatPanel from "@/components/ChatPanel";
 import DocumentUploader from "@/components/DocumentUploader";
-import { useT } from "@/lib/i18n";
+import { isLang, languageLabel, useT } from "@/lib/i18n";
 
 const TABS = [
   ["overview", "Overview", ShieldCheck], ["records", "Records", FileText], ["chain", "Title chain", GitBranch], ["encumbrances", "Encumbrances & litigation", Landmark],
@@ -35,7 +35,7 @@ export default function PropertyPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const { t } = useT();
+  const { t, lang, setLang } = useT();
 
   const load = useCallback(async () => {
     const [d, r] = await Promise.all([api(`/properties/${id}`), api(`/properties/${id}/records`)]);
@@ -96,6 +96,15 @@ export default function PropertyPage() {
           <button className="btn-primary" onClick={report} disabled={!!busy}>{busy === "report" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {t("Verification report")}</button>
         </div>
       </div>
+      {(() => {
+        const local = (state_info?.languages || []).find((l: string) => l !== "en" && isLang(l));
+        return local && local !== lang ? (
+          <button className="mb-3 text-sm font-medium text-brand-700 hover:underline" onClick={() => {
+            setLang(local);
+            api("/auth/me", { method: "PATCH", body: { preferred_language: local } }).catch(() => {});
+          }}>{t("View this page in {lang}", { lang: languageLabel(local) })}</button>
+        ) : null;
+      })()}
       {p.is_mock && <div className="mb-4"><MockBanner /></div>}
       {!p.is_mock && <CoverageNote checked={p.datasets_checked} source={p.data_source} />}
       <ErrorNote error={error} />

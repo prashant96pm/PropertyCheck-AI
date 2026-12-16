@@ -187,7 +187,7 @@ def compute_risk(db: Session, prop: Property) -> dict:
 def template_summary(prop: Property, risk: dict) -> str:
     v = {"CLEAR": "No material defects were found", "CONDITIONAL": "The title appears transferable subject to the conditions below",
          "NOT_RECOMMENDED": "Material defects were found; do not proceed until they are cured"}[risk["verdict"]]
-    top = "; ".join(f["title"] for f in risk["factors"][:4]) or "none"
+    top = "; ".join(list(dict.fromkeys(f["title"] for f in risk["factors"]))[:4]) or "none"
     chain = risk["title_chain"]
     if "EC" in risk.get("datasets_not_checked", []):
         chain_text = "not checked (no encumbrance certificate from a live source)"

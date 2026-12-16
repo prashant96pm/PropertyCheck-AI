@@ -40,7 +40,7 @@ class GoogleIn(BaseModel):
 
 class ProfileIn(BaseModel):
     name: str | None = None
-    preferred_language: Literal["en", "hi"] | None = None
+    preferred_language: Literal["en", "hi", "bn", "mr", "te", "ta", "gu", "kn", "ml", "or", "pa", "as", "kok"] | None = None
 
 
 def serialize_user(u: User) -> dict:

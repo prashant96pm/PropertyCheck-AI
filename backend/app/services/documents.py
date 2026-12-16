@@ -44,7 +44,7 @@ PARTY_PATTERNS = {
 
 
 # Tesseract language packs to try, in order. Only installed ones are used (see Dockerfile).
-OCR_LANGS = ["eng", "hin", "mar", "kan", "tel", "tam", "guj", "ben", "mal", "ori", "pan"]
+OCR_LANGS = ["eng", "hin", "mar", "kan", "tel", "tam", "guj", "ben", "asm", "mal", "ori", "pan"]  # Konkani uses the Devanagari packs
 
 
 def normalise_digits(text: str) -> str:

@@ -93,7 +93,7 @@ def get_property(property_id: str, user: User = Depends(get_current_user), db: S
     watching = db.scalar(select(Watch).where(Watch.user_id == user.id, Watch.property_id == prop.id, Watch.active.is_(True))) is not None
     st = STATES[prop.state_code]
     return {"property": rs.serialize_property(prop), "state_info": {"ror_name": st.ror_name, "urban_record": st.urban_record, "revenue_portal": st.revenue_portal,
-                                                                   "registration_portal": st.registration_portal},
+                                                                   "registration_portal": st.registration_portal, "languages": list(st.languages)},
             "assessment": analysis.serialize_assessment(ra) if ra else None, "watching": watching}
 
 

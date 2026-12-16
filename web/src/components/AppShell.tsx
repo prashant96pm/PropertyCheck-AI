@@ -9,7 +9,7 @@ import {
 import { useAuth } from "./auth";
 import { Spinner } from "./ui";
 import { Logo } from "./Logo";
-import { LANGUAGES, useT, type Lang } from "@/lib/i18n";
+import { LANGUAGES, isLang, useT, type Lang } from "@/lib/i18n";
 import { api } from "@/lib/api";
 
 const ORG_LABEL: Record<string, string> = {
@@ -32,7 +32,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const pref = user?.preferred_language;
-    if (pref && (pref === "en" || pref === "hi") && !localStorage.getItem("pc_lang")) setLang(pref);
+    if (isLang(pref) && !localStorage.getItem("pc_lang")) setLang(pref);
   }, [user?.preferred_language, setLang]);
   const changeLang = (l: Lang) => {
     setLang(l);
