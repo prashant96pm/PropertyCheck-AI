@@ -5,10 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 import { FileUp, Loader2, Trash2 } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Empty, ErrorNote } from "./ui";
+import { useT } from "@/lib/i18n";
 
 type Doc = { id: string; property_id?: string; filename: string; doc_type: string; status: string; extracted_fields: Record<string, any>; cross_checks: any[]; ai_summary?: string; created_at: string };
 
 export default function DocumentUploader({ propertyId, onProcessed }: { propertyId?: string; onProcessed?: () => void }) {
+  const { t } = useT();
   const [docs, setDocs] = useState<Doc[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,11 +46,11 @@ export default function DocumentUploader({ propertyId, onProcessed }: { property
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files); }}
-        className={clsx("flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition", drag ? "border-brand-600 bg-brand-50" : "border-slate-300 bg-white hover:bg-slate-50")}>
+        className={clsx("flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition focus-within:ring-2 focus-within:ring-brand-500", drag ? "border-brand-600 bg-brand-50" : "border-slate-300 bg-white hover:bg-slate-50")}>
         {busy ? <Loader2 className="h-6 w-6 animate-spin text-brand-700" /> : <FileUp className="h-6 w-6 text-brand-700" />}
-        <p className="mt-2 text-sm font-medium">{busy ? "Reading and analysing…" : "Drop a sale deed, EC, RTC / 7/12, Khata or tax receipt"}</p>
-        <p className="text-xs text-slate-500">PDF, image or text, up to 15 MB. {propertyId ? "Fields are cross-checked against this property's records." : "Attach to a property from its page to cross-check."}</p>
-        <input type="file" className="hidden" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" onChange={(e) => upload(e.target.files)} />
+        <p className="mt-2 text-sm font-medium">{busy ? t("Reading and analysing…") : t("Drop a sale deed, EC, RTC / 7/12, Khata or tax receipt")}</p>
+        <p className="text-xs text-slate-500">{t("PDF, image or text, up to 15 MB.")} {propertyId ? t("Fields are cross-checked against this property's records.") : t("Attach to a property from its page to cross-check.")}</p>
+        <input type="file" className="sr-only" aria-label={t("Upload documents")} multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" onChange={(e) => upload(e.target.files)} />
       </label>
       <ErrorNote error={error} />
       {docs.length === 0 ? <Empty title="No documents yet" /> : docs.map((d) => (
@@ -57,9 +59,9 @@ export default function DocumentUploader({ propertyId, onProcessed }: { property
             <div>
               <p className="font-medium">{d.filename}</p>
               <p className="text-xs text-slate-500">{d.doc_type.replaceAll("_", " ")} · {fmtDate(d.created_at)} · {d.extracted_fields?._extraction_method}
-                {!propertyId && d.property_id && <> · <Link className="text-brand-700" href={`/properties/${d.property_id}`}>property</Link></>}</p>
+                {!propertyId && d.property_id && <> · <Link className="text-brand-700" href={`/properties/${d.property_id}`}>{t("property")}</Link></>}</p>
             </div>
-            <button className="btn-ghost px-2" aria-label="Delete" onClick={async () => { await api(`/documents/${d.id}`, { method: "DELETE" }); load(); }}><Trash2 className="h-4 w-4" /></button>
+            <button className="btn-ghost px-2" aria-label={t("Delete")} onClick={async () => { await api(`/documents/${d.id}`, { method: "DELETE" }); load(); }}><Trash2 className="h-4 w-4" /></button>
           </div>
           {d.ai_summary && <p className="mt-2 text-sm text-slate-700">{d.ai_summary}</p>}
           <div className="mt-3 grid gap-4 md:grid-cols-2">
@@ -72,7 +74,7 @@ export default function DocumentUploader({ propertyId, onProcessed }: { property
               <ul className="space-y-1 text-xs">
                 {d.cross_checks.map((c, i) => (
                   <li key={i} className={clsx("rounded px-2 py-1", c.status === "match" ? "bg-green-50 text-green-800" : c.status === "mismatch" ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-800")}>
-                    <b>{c.field}</b>: {c.status.replace("_", " ")} — document “{c.document_value}” vs records “{c.record_value}”
+                    <b>{t(c.field.replaceAll("_", " "))}</b>: {t(c.status.replace("_", " "))}. {t("Document: “{doc}”. Records: “{rec}”.", { doc: c.document_value ?? "-", rec: c.record_value ?? "-" })}
                   </li>
                 ))}
               </ul>

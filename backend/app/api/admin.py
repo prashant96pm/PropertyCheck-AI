@@ -1,6 +1,10 @@
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+import csv
+import io
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -9,7 +13,7 @@ from app.ai import llm
 from app.connectors.registry import connectors
 from app.core.deps import require_admin
 from app.db import get_db
-from app.models import ORG_TYPES, ROLES, ApiUsage, AuditLog, BulkJob, Conversation, Document, Organization, Property, Report, RiskAssessment, User
+from app.models import ORG_TYPES, ROLES, ApiUsage, AuditLog, BulkJob, Conversation, Document, Message, Organization, Property, Report, RiskAssessment, User, Verification
 from app.services.audit import audit
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -40,13 +44,111 @@ def stats(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
             "connectors": [c.status() for c in connectors()]}
 
 
+def _per_user(db: Session, since: datetime) -> dict[str, dict[str, int]]:
+    """Activity counts per user since a date: lookups, reports, documents, BhuVani questions, owner checks."""
+    out: dict[str, dict[str, int]] = {}
+
+    def add(rows, key):
+        for uid, n in rows:
+            if uid:
+                out.setdefault(uid, {}).__setitem__(key, n)
+
+    add(db.execute(select(AuditLog.actor_id, func.count()).where(AuditLog.action == "property.retrieve", AuditLog.created_at >= since).group_by(AuditLog.actor_id)).all(), "lookups")
+    add(db.execute(select(Report.user_id, func.count()).where(Report.created_at >= since).group_by(Report.user_id)).all(), "reports")
+    add(db.execute(select(Document.user_id, func.count()).where(Document.created_at >= since).group_by(Document.user_id)).all(), "documents")
+    add(db.execute(select(Conversation.user_id, func.count(Message.id)).join(Message, Message.conversation_id == Conversation.id)
+                   .where(Message.role == "user", Message.created_at >= since).group_by(Conversation.user_id)).all(), "questions")
+    add(db.execute(select(Verification.user_id, func.count()).where(Verification.created_at >= since).group_by(Verification.user_id)).all(), "owner_checks")
+    return out
+
+
+USAGE_KEYS = ("lookups", "reports", "documents", "questions", "owner_checks")
+
+
+@router.get("/usage")
+def usage(days: int = Query(30, ge=1, le=365), admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Product usage for the admin dashboard: totals and daily trend for the window, active users,
+    languages, the most active users, and each organisation's use of its monthly quota."""
+    now = datetime.now(timezone.utc)
+    since = now - timedelta(days=days)
+    day = lambda col: func.date_trunc("day", col)  # noqa: E731
+
+    def daily(col, *where) -> dict[str, int]:
+        d = day(col).label("d")
+        return {x.date().isoformat(): n for x, n in db.execute(select(d, func.count()).where(*where).group_by(d)).all()}
+
+    series = {
+        "lookups": daily(AuditLog.created_at, AuditLog.action == "property.retrieve", AuditLog.created_at >= since),
+        "assessments": daily(RiskAssessment.created_at, RiskAssessment.created_at >= since),
+        "reports": daily(Report.created_at, Report.created_at >= since),
+        "documents": daily(Document.created_at, Document.created_at >= since),
+        "questions": daily(Message.created_at, Message.role == "user", Message.created_at >= since),
+        "api_calls": daily(ApiUsage.created_at, ApiUsage.created_at >= since),
+        "signups": daily(User.created_at, User.created_at >= since),
+    }
+    dates = [(since + timedelta(days=i + 1)).date().isoformat() for i in range(days)]
+    active = lambda d: db.scalar(select(func.count()).select_from(User).where(User.last_login_at >= now - timedelta(days=d))) or 0  # noqa: E731
+
+    per_user = _per_user(db, since)
+    top_ids = sorted(per_user, key=lambda u: -sum(per_user[u].values()))[:10]
+    names = {u.id: u for u in db.scalars(select(User).where(User.id.in_(top_ids)))} if top_ids else {}
+    top = [{"id": uid, "name": names[uid].name, "email": names[uid].email, **{k: per_user[uid].get(k, 0) for k in USAGE_KEYS}}
+           for uid in top_ids if uid in names]
+
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    api_month = dict(db.execute(select(ApiUsage.org_id, func.count()).where(ApiUsage.created_at >= month_start).group_by(ApiUsage.org_id)).all())
+    lookups_month = dict(db.execute(select(AuditLog.org_id, func.count()).where(AuditLog.action == "property.retrieve", AuditLog.created_at >= month_start)
+                                    .group_by(AuditLog.org_id)).all())
+    orgs = []
+    for o in db.scalars(select(Organization).order_by(Organization.name)):
+        used = api_month.get(o.id, 0) + lookups_month.get(o.id, 0)
+        orgs.append({"id": o.id, "name": o.name, "plan": o.plan, "monthly_quota": o.monthly_quota, "api_calls": api_month.get(o.id, 0),
+                     "lookups": lookups_month.get(o.id, 0), "used": used, "pct": round(100 * used / o.monthly_quota, 1) if o.monthly_quota else None})
+
+    return {
+        "days": days,
+        "totals": {k: sum(v.values()) for k, v in series.items()},
+        "daily": [{"date": d, **{k: series[k].get(d, 0) for k in series}} for d in dates],
+        "active_users": {"day": active(1), "week": active(7), "month": active(30), "total": db.scalar(select(func.count()).select_from(User)) or 0},
+        "languages": dict(db.execute(select(User.preferred_language, func.count()).group_by(User.preferred_language)).all()),
+        "sign_in": {"password": db.scalar(select(func.count()).select_from(User).where(User.password_hash.is_not(None))) or 0,
+                    "google_only": db.scalar(select(func.count()).select_from(User).where(User.password_hash.is_(None))) or 0},
+        "top_users": top,
+        "organizations": orgs,
+    }
+
+
+@router.get("/users.csv")
+def users_csv(days: int = Query(30, ge=1, le=365), admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Every user with their role, organisation, language and activity counts for the window, as CSV."""
+    per_user = _per_user(db, datetime.now(timezone.utc) - timedelta(days=days))
+    orgs = {o.id: o.name for o in db.scalars(select(Organization))}
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["name", "email", "role", "organisation", "language", "active", "created_at", "last_login_at", *[f"{k}_{days}d" for k in USAGE_KEYS]])
+    for u in db.scalars(select(User).order_by(User.created_at)):
+        w.writerow([_csv_safe(u.name), u.email, u.role, _csv_safe(orgs.get(u.org_id, "")), u.preferred_language, u.is_active, u.created_at.isoformat(),
+                    u.last_login_at.isoformat() if u.last_login_at else "", *[per_user.get(u.id, {}).get(k, 0) for k in USAGE_KEYS]])
+    audit(db, "admin.users_export", admin.id, None, None, days=days)
+    return Response(buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="users-{days}d.csv"'})
+
+
+def _csv_safe(v: str) -> str:
+    """Stop spreadsheet apps from running a user-supplied name as a formula."""
+    return "'" + v if v and v[0] in "=+-@\t\r" else v
+
+
 @router.get("/users")
 def users(q: str | None = None, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     stmt = select(User)
     if q:
         stmt = stmt.where(User.email.ilike(f"%{q}%") | User.name.ilike(f"%{q}%"))
-    return [{"id": u.id, "name": u.name, "email": u.email, "role": u.role, "is_active": u.is_active, "org_id": u.org_id,
-             "created_at": u.created_at.isoformat(), "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None}
+    per_user = _per_user(db, datetime.now(timezone.utc) - timedelta(days=30))
+    orgs = {o.id: o.name for o in db.scalars(select(Organization))}
+    return [{"id": u.id, "name": u.name, "email": u.email, "role": u.role, "is_active": u.is_active, "org_id": u.org_id, "org_name": orgs.get(u.org_id),
+             "preferred_language": u.preferred_language, "google_only": u.password_hash is None,
+             "created_at": u.created_at.isoformat(), "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
+             "usage_30d": {k: per_user.get(u.id, {}).get(k, 0) for k in USAGE_KEYS}}
             for u in db.scalars(stmt.order_by(User.created_at.desc()).limit(500))]
 
 

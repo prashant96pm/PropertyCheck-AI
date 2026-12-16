@@ -60,12 +60,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   const sidebar = (
-    <nav className="flex h-full flex-col gap-1 p-3">
+    <nav aria-label={t("Main navigation")} className="flex h-full flex-col gap-1 p-3">
       <Link href="/dashboard" className="mb-4 px-2 py-1"><Logo /></Link>
       {nav.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || (href !== "/org" && pathname.startsWith(href + "/")) || (href === "/search" && pathname.startsWith("/properties"));
         return (
-          <Link key={href} href={href} className={clsx("flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
+          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={clsx("flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
             active ? "bg-brand-50 text-brand-800" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")}>
             <Icon className="h-4 w-4" /> {label}
           </Link>
@@ -81,6 +81,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[2000] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow">{t("Skip to content")}</a>
       <aside className="hidden border-r border-slate-200 bg-white lg:block lg:sticky lg:top-0 lg:h-screen">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-[1000] lg:hidden">
@@ -90,18 +91,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       )}
       <div className="min-w-0">
         <header className="sticky top-0 z-[500] flex items-center gap-3 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:px-8">
-          <button className="btn-ghost px-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-          <form action="/search" className="relative max-w-md flex-1">
-            <FileSearch className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input name="q" placeholder={t("Search owner, survey no, village, address…")} className="input pl-9" />
+          <button className="btn-ghost px-2 lg:hidden" onClick={() => setOpen(true)} aria-label={t("Menu")}><Menu className="h-5 w-5" /></button>
+          <form action="/search" role="search" className="relative max-w-md flex-1">
+            <FileSearch className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+            <input name="q" placeholder={t("Search owner, survey no, village, address…")} aria-label={t("Search owner, survey no, village, address…")} className="input pl-9" />
           </form>
           <select aria-label={t("Language")} className="input w-auto py-1.5 text-sm" value={lang} onChange={(e) => changeLang(e.target.value as Lang)}>
             {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          <Link href="/watchlist" className="btn-ghost px-2" aria-label="Notifications"><Bell className="h-5 w-5" /></Link>
+          <Link href="/watchlist" className="btn-ghost px-2" aria-label={t("Notifications")}><Bell className="h-5 w-5" /></Link>
           <Link href="/assistant" className="btn-primary hidden sm:inline-flex"><Bot className="h-4 w-4" /> {t("Ask BhuVani")}</Link>
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-6 lg:px-8">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-6 outline-none lg:px-8">{children}</main>
       </div>
     </div>
   );

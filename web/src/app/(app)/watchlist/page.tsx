@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Bell, RefreshCw } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Empty, MockBadge, PageHeader, Spinner } from "@/components/ui";
+import { useT } from "@/lib/i18n";
 
 export default function WatchlistPage() {
+  const { t } = useT();
   const [items, setItems] = useState<any[] | null>(null);
   const [notes, setNotes] = useState<any[]>([]);
   const [msg, setMsg] = useState<Record<string, string>>({});
@@ -22,22 +24,22 @@ export default function WatchlistPage() {
       <PageHeader title="Watchlist & alerts" subtitle="Get notified when the owner, encumbrances or court cases on a watched property change." />
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <div className="card">
-          <div className="border-b border-slate-100 px-5 py-3 font-semibold">Watched properties</div>
-          {items.length === 0 ? <div className="p-5"><Empty title="Not watching anything">Open a property and click Watch.</Empty></div> : (
+          <div className="border-b border-slate-100 px-5 py-3 font-semibold">{t("Watched properties")}</div>
+          {items.length === 0 ? <div className="p-5"><Empty title="Not watching anything">{t("Open a property and click Watch.")}</Empty></div> : (
             <ul className="divide-y divide-slate-100">
               {items.map((w) => (
                 <li key={w.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div>
                     <Link href={`/properties/${w.property.id}`} className="text-sm font-medium">Sy. No. {w.property.survey_no}, {w.property.village}</Link>
-                    <p className="text-xs text-slate-500">{w.property.district}, {w.property.state} · last checked {fmtDate(w.last_checked_at)} {msg[w.property.id] && `· ${msg[w.property.id]}`}</p>
-                    {w.last_error && <p className="text-xs text-red-700">Last automatic check failed: {w.last_error}. It will retry on the next run.</p>}
+                    <p className="text-xs text-slate-500">{w.property.district}, {w.property.state} · {t("last checked {date}", { date: fmtDate(w.last_checked_at) })} {msg[w.property.id] && `· ${msg[w.property.id]}`}</p>
+                    {w.last_error && <p className="text-xs text-red-700">{t("Last automatic check failed: {error}. It will retry on the next run.", { error: w.last_error })}</p>}
                     {w.property.is_mock && <MockBadge className="mt-1" />}
                   </div>
                   <button className="btn-secondary px-3 py-1 text-xs" onClick={async () => {
                     const r = await api(`/watchlist/${w.property.id}/check`, { method: "POST" });
-                    setMsg({ ...msg, [w.property.id]: r.changed ? "changes found" : "no changes" });
+                    setMsg({ ...msg, [w.property.id]: r.changed ? t("changes found") : t("no changes") });
                     load();
-                  }}><RefreshCw className="h-3 w-3" /> Check now</button>
+                  }}><RefreshCw className="h-3 w-3" /> {t("Check now")}</button>
                 </li>
               ))}
             </ul>
@@ -45,14 +47,14 @@ export default function WatchlistPage() {
         </div>
         <div className="card">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-            <span className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4" /> Notifications</span>
-            {notes.some((n) => !n.read) && <button className="btn-ghost px-2 py-1 text-xs" onClick={async () => { await api("/notifications/read-all", { method: "POST" }); load(); }}>Mark all read</button>}
+            <span className="flex items-center gap-2 font-semibold"><Bell className="h-4 w-4" /> {t("Notifications")}</span>
+            {notes.some((n) => !n.read) && <button className="btn-ghost px-2 py-1 text-xs" onClick={async () => { await api("/notifications/read-all", { method: "POST" }); load(); }}>{t("Mark all read")}</button>}
           </div>
-          {notes.length === 0 ? <p className="p-5 text-sm text-slate-500">No alerts yet.</p> : (
+          {notes.length === 0 ? <p className="p-5 text-sm text-slate-500">{t("No alerts yet.")}</p> : (
             <ul className="divide-y divide-slate-100">
               {notes.map((n) => (
                 <li key={n.id} className={`px-5 py-3 ${n.read ? "" : "bg-brand-50/50"}`}>
-                  <p className="text-sm font-medium">{n.title}</p><p className="text-xs text-slate-600">{n.body}</p><p className="text-[11px] text-slate-400">{fmtDate(n.created_at)}</p>
+                  <p className="text-sm font-medium">{n.title}</p><p className="text-xs text-slate-600">{n.body}</p><p className="text-[11px] text-slate-500">{fmtDate(n.created_at)}</p>
                 </li>
               ))}
             </ul>

@@ -105,14 +105,14 @@ export default function PropertyPage() {
   const report = () => action("report", async () => {
     const r = await api(`/properties/${id}/reports`, { method: "POST" });
     window.open(`/api/reports/${r.id}/pdf`, "_blank");
-    setNotice("Report generated. It's also saved under Reports.");
+    setNotice(t("Report generated. It's also saved under Reports."));
   });
   const addCase = () => action("case", async () => {
-    const name = window.prompt("Applicant / client name", p.current_owner || "");
+    const name = window.prompt(t("Applicant / client name"), p.current_owner || "");
     if (!name) return;
-    const amt = window.prompt("Loan amount in INR (optional)", "");
+    const amt = window.prompt(t("Loan amount in INR (optional)"), "");
     await api("/org/cases", { method: "POST", body: { property_id: id, applicant_name: name, amount_inr: amt ? Number(amt.replace(/[^0-9]/g, "")) : null } });
-    setNotice("Added to your workspace cases.");
+    setNotice(t("Added to your workspace cases."));
   });
 
   return (
@@ -123,7 +123,7 @@ export default function PropertyPage() {
             <h1 className="text-2xl font-semibold tracking-tight">Sy. No. {p.survey_no}, {p.village}</h1>
             {p.is_mock && <MockBadge />}
           </div>
-          <p className="mt-1 text-sm text-slate-500">{p.taluk}, {p.district}, {p.state} · ULPIN {p.ulpin || "-"} · Khata {p.khata_no || "-"}</p>
+          <p className="mt-1 text-sm text-slate-500">{p.taluk}, {p.district}, {p.state} · ULPIN {p.ulpin || "-"} · {t("Khata")} {p.khata_no || "-"}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-secondary" onClick={toggleWatch} disabled={!!busy}>{data.watching ? <><EyeOff className="h-4 w-4" /> {t("Unwatch")}</> : <><Eye className="h-4 w-4" /> {t("Watch")}</>}</button>
@@ -145,11 +145,11 @@ export default function PropertyPage() {
       {p.is_mock && <div className="mb-4"><MockBanner /></div>}
       {!p.is_mock && <CoverageNote checked={p.datasets_checked} source={p.data_source} />}
       <ErrorNote error={error} />
-      {notice && <div className="mb-4 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">{notice} <Link href="/reports" className="underline">View reports</Link></div>}
+      {notice && <div className="mb-4 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">{notice} <Link href="/reports" className="underline">{t("View reports")}</Link></div>}
 
-      <div className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200">
+      <div role="tablist" aria-label={t("Property sections")} className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200">
         {TABS.map(([key, label, Icon]) => (
-          <button key={key} onClick={() => setTab(key)} className={clsx("flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium",
+          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={clsx("flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium",
             tab === key ? "border-brand-700 text-brand-800" : "border-transparent text-slate-500 hover:text-slate-800")}>
             <Icon className="h-4 w-4" /> {t(label)}
           </button>
@@ -161,7 +161,7 @@ export default function PropertyPage() {
       {tab === "chain" && <ChainTab id={id} />}
       {tab === "encumbrances" && <EncLit id={id} />}
       {tab === "verify" && <Verify id={id} owner={p.current_owner} />}
-      {tab === "documents" && <DocumentUploader propertyId={id} onProcessed={() => setNotice("Document processed. Re-run the assessment to include its cross-checks.")} />}
+      {tab === "documents" && <DocumentUploader propertyId={id} onProcessed={() => setNotice(t("Document processed. Re-run the assessment to include its cross-checks."))} />}
       {tab === "ask" && <ChatPanel propertyId={id} />}
     </div>
   );
@@ -214,10 +214,10 @@ function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessmen
                   <li key={i} className="flex gap-3 px-5 py-3">
                     <span className={clsx("h-fit shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold uppercase", SEVERITY_STYLE[f.severity])}>{tx(`severity.${f.severity}`, undefined, f.severity)}</span>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium">{tf(f.code, f.title)} <span className="text-xs font-normal text-slate-400">+{f.points}</span></p>
+                      <p className="text-sm font-medium">{tf(f.code, f.title)} <span className="text-xs font-normal text-slate-500">+{f.points}</span></p>
                       <p className="text-sm text-slate-600">{detail(f.code, f.params, f.detail)}</p>
                       {f.evidence?.filter((e: any) => e && e.reference).length > 0 && (
-                        <p className="mt-1 text-xs text-slate-400">{t("Source")}: {f.evidence.filter((e: any) => e && e.reference).map((e: any) => `${e.local_name || e.record_type} ${e.reference}`).join("; ")}</p>
+                        <p className="mt-1 text-xs text-slate-500">{t("Source")}: {f.evidence.filter((e: any) => e && e.reference).map((e: any) => `${e.local_name || e.record_type} ${e.reference}`).join("; ")}</p>
                       )}
                     </div>
                   </li>
@@ -234,7 +234,7 @@ function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessmen
           <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
             {[["Owner of record", p.current_owner], ["Address", p.address], ["Land use", p.land_use], ["Area", `${p.area_sqm?.toLocaleString("en-IN")} sq.m (${sqmToSqft(p.area_sqm)} sq.ft)`],
               ["Pincode", p.pincode], ["Record of rights", stateInfo?.ror_name], ["Revenue portal", stateInfo?.revenue_portal], ["Registration", stateInfo?.registration_portal],
-              ["Source", `${p.data_source}${p.is_mock ? " (sample)" : ""}`], ["Refreshed", fmtDate(p.last_refreshed_at)]].map(([k, v]) => (
+              ["Source", `${p.data_source}${p.is_mock ? ` (${t("sample")})` : ""}`], ["Refreshed", fmtDate(p.last_refreshed_at)]].map(([k, v]) => (
               <div key={k as string} className="contents"><dt className="text-slate-500">{t(k as string)}</dt><dd className="text-slate-800">{v || "-"}</dd></div>
             ))}
           </dl>
@@ -251,6 +251,7 @@ function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessmen
 }
 
 function Records({ records, focusDoc }: { records: LandRecord[]; focusDoc?: string | null }) {
+  const { t } = useT();
   const [open, setOpen] = useState<string | null>((focusDoc && records.find((r) => matchesDoc(r, focusDoc))?.id) || records[0]?.id || null);
   return (
     <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
@@ -259,7 +260,7 @@ function Records({ records, focusDoc }: { records: LandRecord[]; focusDoc?: stri
           <li key={r.id}>
             <button onClick={() => setOpen(r.id)} className={clsx("w-full px-4 py-3 text-left", open === r.id ? "bg-brand-50" : "hover:bg-slate-50")}>
               <p className="text-sm font-medium">{r.local_name}</p>
-              <p className="text-xs text-slate-500">{r.source_reference} · <span className="text-green-700">{r.status}</span></p>
+              <p className="text-xs text-slate-500">{r.source_reference} · <span className="text-green-700">{t(r.status === "ready" ? "Ready" : r.status)}</span></p>
             </button>
           </li>
         ))}
@@ -270,7 +271,7 @@ function Records({ records, focusDoc }: { records: LandRecord[]; focusDoc?: stri
             <h3 className="text-lg font-semibold">{r.local_name}</h3>
             {r.is_mock && <MockBadge />}
           </div>
-          <p className="mt-1 text-xs text-slate-500">Issuing office: {r.source_office} · Ref {r.source_reference} · Retrieved {fmtDate(r.retrieved_at)}{r.period_from && ` · Period ${r.period_from} to ${r.period_to}`}</p>
+          <p className="mt-1 text-xs text-slate-500">{t("Issuing office")}: {r.source_office} · {t("Ref")} {r.source_reference} · {t("Retrieved")} {fmtDate(r.retrieved_at)}{r.period_from && ` · ${t("Period {from} to {to}", { from: r.period_from, to: r.period_to })}`}</p>
           <div className="mt-4"><RecordData data={r.data} /></div>
         </div>
       ))}
@@ -305,6 +306,7 @@ function RecordData({ data }: { data: Record<string, any> }) {
 }
 
 function ChainTab({ id }: { id: string }) {
+  const { t } = useT();
   const [years, setYears] = useState(30);
   const [c, setC] = useState<TitleChain | null>(null);
   useEffect(() => {
@@ -315,9 +317,9 @@ function ChainTab({ id }: { id: string }) {
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="card p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-semibold">Ownership timeline</h3>
-          <select className="input w-auto" value={years} onChange={(e) => setYears(Number(e.target.value))}>
-            {[13, 30, 40].map((y) => <option key={y} value={y}>{y}-year search</option>)}
+          <h3 className="font-semibold">{t("Ownership timeline")}</h3>
+          <select aria-label={t("Search period")} className="input w-auto" value={years} onChange={(e) => setYears(Number(e.target.value))}>
+            {[13, 30, 40].map((y) => <option key={y} value={y}>{t("{y}-year search", { y })}</option>)}
           </select>
         </div>
         <ol className="relative ml-3 border-l-2 border-slate-200">
@@ -326,23 +328,23 @@ function ChainTab({ id }: { id: string }) {
               <span className={clsx("absolute -left-[9px] mt-1 h-4 w-4 rounded-full ring-4 ring-white", l.continuous ? "bg-brand-600" : "bg-red-600")} />
               <p className="text-xs text-slate-500">{fmtDate(l.date)} · {l.type}</p>
               <p className="text-sm font-medium">{l.from} → {l.to}</p>
-              <p className="text-xs text-slate-500">Deed {l.deed_no} · {l.office}{l.consideration_inr ? ` · ${inr(l.consideration_inr)}` : ""}{l.guideline_value_inr ? ` (guideline ${inr(l.guideline_value_inr)})` : ""}</p>
+              <p className="text-xs text-slate-500">{t("Deed")} {l.deed_no} · {l.office}{l.consideration_inr ? ` · ${inr(l.consideration_inr)}` : ""}{l.guideline_value_inr ? ` (${t("guideline {v}", { v: inr(l.guideline_value_inr) })})` : ""}</p>
               <div className="mt-1 flex gap-2">
-                {!l.continuous && <span className="rounded bg-red-100 px-1.5 text-[11px] font-semibold text-red-800">CHAIN BREAK: seller is not the prior owner</span>}
-                {!l.mutated && <span className="rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">Mutation pending</span>}
+                {!l.continuous && <span className="rounded bg-red-100 px-1.5 text-[11px] font-semibold text-red-800">{t("CHAIN BREAK: seller is not the prior owner")}</span>}
+                {!l.mutated && <span className="rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">{t("Mutation pending")}</span>}
               </div>
             </li>
           ))}
         </ol>
       </div>
       <div className="card space-y-3 self-start p-5 text-sm">
-        <h3 className="font-semibold">Chain summary</h3>
-        <p>Completeness <b>{c.completeness_score}/100</b></p>
-        <p>{c.total_transfers} transfers since {fmtDate(c.covered_from)}</p>
-        <p>{c.covers_window ? "✓ Covers" : "✗ Does not cover"} the {c.years_requested}-year window (from {fmtDate(c.window_start)})</p>
-        <p>{c.breaks.length === 0 ? "✓ No breaks in the chain" : `✗ ${c.breaks.length} break(s)`}</p>
-        <p>{c.owner_consistent === false ? `✗ RoR shows ${c.current_owner_per_ror}, last deed conveys to ${c.current_owner_per_chain}` : "✓ RoR owner matches last purchaser"}</p>
-        {c.long_gaps.length > 0 && <p>{c.long_gaps.length} long gap(s) between transfers</p>}
+        <h3 className="font-semibold">{t("Chain summary")}</h3>
+        <p>{t("Completeness")} <b>{c.completeness_score}/100</b></p>
+        <p>{t("{n} transfers since {date}", { n: c.total_transfers, date: fmtDate(c.covered_from) })}</p>
+        <p>{c.covers_window ? t("✓ Covers the {y}-year window (from {date})", { y: c.years_requested, date: fmtDate(c.window_start) }) : t("✗ Does not cover the {y}-year window (from {date})", { y: c.years_requested, date: fmtDate(c.window_start) })}</p>
+        <p>{c.breaks.length === 0 ? t("✓ No breaks in the chain") : t("✗ {n} break(s)", { n: c.breaks.length })}</p>
+        <p>{c.owner_consistent === false ? t("✗ RoR shows {ror}, last deed conveys to {deed}", { ror: c.current_owner_per_ror, deed: c.current_owner_per_chain }) : t("✓ RoR owner matches last purchaser")}</p>
+        {c.long_gaps.length > 0 && <p>{t("{n} long gap(s) between transfers", { n: c.long_gaps.length })}</p>}
         {c.is_mock && <MockBadge />}
       </div>
     </div>
@@ -350,6 +352,7 @@ function ChainTab({ id }: { id: string }) {
 }
 
 function EncLit({ id }: { id: string }) {
+  const { t, tx } = useT();
   const [e, setE] = useState<any[] | null>(null);
   const [l, setL] = useState<any[] | null>(null);
   useEffect(() => {
@@ -360,24 +363,24 @@ function EncLit({ id }: { id: string }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="card overflow-x-auto">
-        <div className="border-b border-slate-100 px-5 py-3 font-semibold">Encumbrances (from EC)</div>
-        {e.length === 0 ? <p className="p-5 text-sm text-slate-500">Nil encumbrance in the EC period.</p> : (
-          <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">Charge</th><th className="th">Amount</th><th className="th">Period</th><th className="th">Status</th></tr></thead>
+        <div className="border-b border-slate-100 px-5 py-3 font-semibold">{t("Encumbrances (from EC)")}</div>
+        {e.length === 0 ? <p className="p-5 text-sm text-slate-500">{t("Nil encumbrance in the EC period.")}</p> : (
+          <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">{t("Charge")}</th><th className="th">{t("Amount")}</th><th className="th">{t("Period")}</th><th className="th">{t("Status")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">{e.map((x) => (
-              <tr key={x.id}><td className="td">{x.kind} · {x.holder}<div className="text-xs text-slate-400">{x.deed_no}</div></td><td className="td">{inr(x.amount_inr)}</td>
+              <tr key={x.id}><td className="td">{tx(`kind.${x.kind}`, undefined, x.kind)} · {x.holder}<div className="text-xs text-slate-500">{x.deed_no}</div></td><td className="td">{inr(x.amount_inr)}</td>
                 <td className="td text-xs">{x.created_on} → {x.released_on || "-"}</td>
-                <td className="td"><span className={clsx("rounded px-1.5 py-0.5 text-xs font-semibold", x.status === "active" ? "bg-orange-100 text-orange-800" : "bg-slate-100 text-slate-600")}>{x.status}</span></td></tr>
+                <td className="td"><span className={clsx("rounded px-1.5 py-0.5 text-xs font-semibold", x.status === "active" ? "bg-orange-100 text-orange-800" : "bg-slate-100 text-slate-600")}>{t(x.status)}</span></td></tr>
             ))}</tbody></table>
         )}
       </div>
       <div className="card overflow-x-auto">
-        <div className="border-b border-slate-100 px-5 py-3 font-semibold">Litigation</div>
-        {l.length === 0 ? <p className="p-5 text-sm text-slate-500">No cases found in the courts checked.</p> : (
-          <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">Case</th><th className="th">Parties</th><th className="th">Status</th></tr></thead>
+        <div className="border-b border-slate-100 px-5 py-3 font-semibold">{t("Litigation")}</div>
+        {l.length === 0 ? <p className="p-5 text-sm text-slate-500">{t("No cases found in the courts checked.")}</p> : (
+          <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">{t("Case")}</th><th className="th">{t("Parties")}</th><th className="th">{t("Status")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">{l.map((x) => (
               <tr key={x.id}><td className="td">{x.case_no}<div className="text-xs text-slate-500">{x.case_type}<br />{x.court}</div></td><td className="td">{x.parties}</td>
-                <td className="td"><span className={clsx("rounded px-1.5 py-0.5 text-xs font-semibold", x.status === "pending" ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-600")}>{x.status}</span>
-                  {x.next_hearing && <div className="mt-1 text-xs text-slate-500">Next: {x.next_hearing}</div>}</td></tr>
+                <td className="td"><span className={clsx("rounded px-1.5 py-0.5 text-xs font-semibold", x.status === "pending" ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-600")}>{t(x.status)}</span>
+                  {x.next_hearing && <div className="mt-1 text-xs text-slate-500">{t("Next hearing")}: {x.next_hearing}</div>}</td></tr>
             ))}</tbody></table>
         )}
       </div>
@@ -386,6 +389,7 @@ function EncLit({ id }: { id: string }) {
 }
 
 function Verify({ id, owner }: { id: string; owner?: string }) {
+  const { t, tx } = useT();
   const [name, setName] = useState("");
   const [r, setR] = useState<any>(null);
   const [busy, setBusy] = useState(false);
@@ -401,20 +405,20 @@ function Verify({ id, owner }: { id: string; owner?: string }) {
   const color = r?.result === "MATCH" ? "text-green-800 bg-green-50" : r?.result === "PARTIAL" ? "text-amber-800 bg-amber-50" : "text-red-800 bg-red-50";
   return (
     <div className="card max-w-2xl p-5">
-      <h3 className="font-semibold">Ownership verification</h3>
-      <p className="mt-1 text-sm text-slate-500">Check the seller&apos;s or borrower&apos;s name against the RoR, the municipal record and the latest deed.</p>
+      <h3 className="font-semibold">{t("Ownership verification")}</h3>
+      <p className="mt-1 text-sm text-slate-500">{t("Check the seller's or borrower's name against the RoR, the municipal record and the latest deed.")}</p>
       <form onSubmit={go} className="mt-4 flex gap-2">
-        <input className="input" required minLength={2} placeholder={`e.g. ${owner}`} value={name} onChange={(e) => setName(e.target.value)} />
-        <button className="btn-primary" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />} Verify</button>
+        <input className="input" required minLength={2} placeholder={t("e.g. {name}", { name: owner || "" })} aria-label={t("Name to verify")} value={name} onChange={(e) => setName(e.target.value)} />
+        <button className="btn-primary" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />} {t("Verify")}</button>
       </form>
       {r && (
         <div className="mt-5">
-          <p className={clsx("inline-block rounded-lg px-3 py-1.5 text-sm font-semibold", color)}>{r.result.replace("_", " ")} · best similarity {Math.round(r.match_score * 100)}%</p>
-          <table className="mt-3 w-full"><thead className="bg-slate-50"><tr><th className="th">Source</th><th className="th">Owner of record</th><th className="th">Similarity</th></tr></thead>
+          <p className={clsx("inline-block rounded-lg px-3 py-1.5 text-sm font-semibold", color)}>{tx(`verify.${r.result}`, undefined, r.result.replace("_", " "))} · {t("best similarity {pct}%", { pct: Math.round(r.match_score * 100) })}</p>
+          <table className="mt-3 w-full"><thead className="bg-slate-50"><tr><th className="th">{t("Source")}</th><th className="th">{t("Owner of record")}</th><th className="th">{t("Similarity")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">{r.checks.map((c: any) => (
               <tr key={c.source}><td className="td">{c.source}</td><td className="td">{c.owner_of_record}</td><td className="td">{c.match ? "✓" : "✗"} {Math.round(c.similarity * 100)}%</td></tr>
             ))}</tbody></table>
-          {r.is_mock && <p className="mt-2 text-xs text-orange-700">Based on sample data.</p>}
+          {r.is_mock && <p className="mt-2 text-xs text-orange-700">{t("Based on sample data.")}</p>}
         </div>
       )}
     </div>
@@ -422,16 +426,18 @@ function Verify({ id, owner }: { id: string; owner?: string }) {
 }
 
 
-const DATASET_LABEL: Record<string, string> = { EC: "encumbrance certificate and deed history", LITIGATION: "court cases" };
+const DATASET_LABEL: Record<string, string> = { EC: "Encumbrance certificate and deed history", LITIGATION: "Court cases" };
 
 function CoverageNote({ checked, source }: { checked?: string[] | null; source: string }) {
+  const { t } = useT();
   if (!checked) return null;
   const missing = ["EC", "LITIGATION"].filter((d) => !checked.includes(d));
   if (!missing.length) return null;
   return (
     <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-      <b>Live data from {source}.</b> This source did not check the {missing.map((m) => DATASET_LABEL[m]).join(" or the ")}, so
-      those sections are not verified. An empty list there means "not checked", not "clear".
+      <b>{t("Live data from {source}.", { source })}</b>{" "}
+      {t("This source did not check: {what}. Those sections are not verified, and an empty list there means \"not checked\", not \"clear\".",
+        { what: missing.map((m) => t(DATASET_LABEL[m])).join(", ") })}
     </div>
   );
 }
@@ -467,7 +473,7 @@ function DocTracker({ records, stateInfo, onOpen }: { records: LandRecord[]; sta
             <span className={clsx("h-2.5 w-2.5 shrink-0 rounded-full", status === "ready" ? "bg-green-500" : status === "fetching" ? "animate-pulse bg-amber-400" : "bg-slate-300")} />
             <span className="min-w-0">
               <span className="block truncate text-xs font-semibold text-slate-800">{name}</span>
-              <span className={clsx("text-[11px]", status === "ready" ? "text-green-700" : status === "fetching" ? "text-amber-700" : "text-slate-400")}>
+              <span className={clsx("text-[11px]", status === "ready" ? "text-green-700" : status === "fetching" ? "text-amber-700" : "text-slate-500")}>
                 {status === "ready" ? t("Ready") : status === "fetching" ? t("Fetching") : t("Not available from source")}
               </span>
             </span>

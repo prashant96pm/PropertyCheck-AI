@@ -7,7 +7,7 @@ export function Logo({ light = false }: { light?: boolean }) {
         <path d="m12.5 20 2.6 2.6 4.6-5" fill="none" stroke="#5eead4" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className={`text-[15px] font-semibold tracking-tight ${light ? "text-white" : "text-slate-900"}`}>
-        PropertyCheck <span className="text-brand-600">AI</span>
+        PropertyCheck <span className="text-brand-700">AI</span>
       </span>
     </span>
   );
