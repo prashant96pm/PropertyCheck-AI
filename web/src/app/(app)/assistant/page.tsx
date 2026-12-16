@@ -30,7 +30,7 @@ export default function AssistantPage() {
 
   return (
     <>
-      <PageHeader title="Ask Atlas" subtitle="Your AI property assistant. It reads the records, cites them and remembers your properties across conversations." />
+      <PageHeader title="Ask BhuVani" subtitle="Your AI property assistant. It reads the records, cites them and remembers your properties across conversations." />
       <div className="grid gap-6 lg:grid-cols-[17rem_1fr_17rem]">
         <div className="card self-start">
           <button className="btn-ghost w-full justify-start border-b border-slate-100" onClick={() => { setActive(null); setKey((k) => k + 1); }}><MessageSquarePlus className="h-4 w-4" /> New conversation</button>
@@ -47,8 +47,8 @@ export default function AssistantPage() {
         </div>
         <ChatPanel key={active || `new-${key}`} conversationId={active} propertyId={activeConv?.property_id} onConversation={(id) => { setActive(id); load(); }} height={620} initialQuestion={active ? undefined : question} />
         <div className="card self-start p-4">
-          <h3 className="flex items-center gap-2 text-sm font-semibold"><Brain className="h-4 w-4 text-brand-700" /> What Atlas remembers</h3>
-          {memory.length === 0 ? <p className="mt-2 text-xs text-slate-500">Nothing yet. Say “remember that…” or share your goals and Atlas will save them.</p> : (
+          <h3 className="flex items-center gap-2 text-sm font-semibold"><Brain className="h-4 w-4 text-brand-700" /> What BhuVani remembers</h3>
+          {memory.length === 0 ? <p className="mt-2 text-xs text-slate-500">Nothing yet. Say “remember that…” or share your goals and BhuVani will save them.</p> : (
             <ul className="mt-2 space-y-2">
               {memory.map((m) => (
                 <li key={m.id} className="group flex items-start gap-2 text-xs text-slate-700">

@@ -1,8 +1,8 @@
-# 6. AI: Atlas assistant and AI workflows
+# 6. AI: BhuVani assistant and AI workflows
 
 All AI runs on **Gemini through Vertex AI** (`google-genai` SDK, `vertexai=True`). Configure `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` (default `asia-south1`) and Application Default Credentials (Cloud Run service account with `roles/aiplatform.user`). `GEMINI_API_KEY` works for local development. Model via `GEMINI_MODEL` (default `gemini-3.8-flash`). With neither configured, every AI feature falls back to deterministic logic and the UI says so.
 
-## Atlas (Terra-inspired property assistant)
+## BhuVani (Terra-inspired property assistant)
 `backend/app/ai/agent.py`
 
 **Loop**: user message → persisted → system prompt + memory context + last 16 turns → Gemini with automatic function calling (≤ 8 tool calls) → answer persisted with `tool_calls` and `citations`.
@@ -21,7 +21,7 @@ All AI runs on **Gemini through Vertex AI** (`google-genai` SDK, `vertexai=True`
 
 **Guardrails in the system prompt**: use tools for facts, never invent survey/deed/case numbers, cite record type + reference, disclose SAMPLE data, declare gaps and how to cure them, information not legal advice.
 
-**Persistent property memory**: (1) `memory_facts` for the user (global) and per property; (2) the last messages of up to two earlier conversations about the same property; (3) the active property's identity and data source. All are injected into the system prompt each turn. Users can view and delete memories on the Ask Atlas page.
+**Persistent property memory**: (1) `memory_facts` for the user (global) and per property; (2) the last messages of up to two earlier conversations about the same property; (3) the active property's identity and data source. All are injected into the system prompt each turn. Users can view and delete memories on the Ask BhuVani page.
 
 **Fallback engine** (no Gemini): intent routing over the same tools (owner, title/history, encumbrance/mortgage, litigation, risk/safety, records, "is X the owner", "remember that…", coverage) and parcel resolution from text ("Karnataka, Bengaluru Urban, village Hebbal, survey no 42/1").
 

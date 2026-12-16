@@ -17,7 +17,7 @@ import { isLang, languageLabel, useT } from "@/lib/i18n";
 
 const TABS = [
   ["overview", "Overview", ShieldCheck], ["records", "Records", FileText], ["chain", "Title chain", GitBranch], ["encumbrances", "Encumbrances & litigation", Landmark],
-  ["verify", "Verify owner", UserCheck], ["documents", "Documents", Upload], ["ask", "Ask Atlas", Bot],
+  ["verify", "Verify owner", UserCheck], ["documents", "Documents", Upload], ["ask", "Ask BhuVani", Bot],
 ] as const;
 
 const VERDICT: Record<string, { label: string; sub: string; cls: string; icon: any }> = {

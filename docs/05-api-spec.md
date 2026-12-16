@@ -26,7 +26,7 @@ Every property, record and assessment response carries `is_mock` / `based_on_moc
 | POST /properties/{id}/reports · GET /reports · GET /reports/{id} · GET /reports/{id}/pdf | Reports |
 | POST/DELETE /reports/{id}/share · GET /shared/{token} · GET /shared/{token}/pdf | Share links (public read) |
 | GET/POST /assistant/conversations · GET/DELETE /assistant/conversations/{id} | Conversations |
-| POST /assistant/conversations/{id}/messages `{content}` | Atlas turn → `{message:{content,citations,tool_calls}}` |
+| POST /assistant/conversations/{id}/messages `{content}` | BhuVani turn → `{message:{content,citations,tool_calls}}` |
 | GET/POST /assistant/memory · DELETE /assistant/memory/{id} | Memory |
 | GET /watchlist · POST/DELETE /watchlist/{pid} · POST /watchlist/{pid}/check | Watchlist |
 | GET /notifications · POST /notifications/read-all | Alerts |

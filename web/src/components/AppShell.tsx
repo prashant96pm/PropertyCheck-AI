@@ -46,7 +46,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/dashboard", label: t("Dashboard"), icon: LayoutDashboard },
     { href: "/lookup", label: t("Get land records"), icon: FilePlus2 },
     { href: "/search", label: t("Property search"), icon: Search },
-    { href: "/assistant", label: t("Ask Atlas (AI)"), icon: Bot },
+    { href: "/assistant", label: t("Ask BhuVani (AI)"), icon: Bot },
     { href: "/documents", label: t("Document intelligence"), icon: Upload },
     { href: "/reports", label: t("Reports"), icon: FileText },
     { href: "/watchlist", label: t("Watchlist & alerts"), icon: Eye },
@@ -99,25 +99,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
           <Link href="/watchlist" className="btn-ghost px-2" aria-label="Notifications"><Bell className="h-5 w-5" /></Link>
-          <Link href="/assistant" className="btn-primary hidden sm:inline-flex"><Bot className="h-4 w-4" /> {t("Ask Atlas")}</Link>
+          <Link href="/assistant" className="btn-primary hidden sm:inline-flex"><Bot className="h-4 w-4" /> {t("Ask BhuVani")}</Link>
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-6 pb-24 lg:px-8 lg:pb-6">{children}</main>
+        <main className="mx-auto max-w-7xl px-4 py-6 lg:px-8">{children}</main>
       </div>
-      {/* Mobile bottom navigation: the four things people do most, plus the full menu. */}
-      <nav className="fixed inset-x-0 bottom-0 z-[900] grid grid-cols-5 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-        {[
-          { href: "/dashboard", label: t("Home"), icon: LayoutDashboard },
-          { href: "/lookup", label: t("Records"), icon: FilePlus2 },
-          { href: "/assistant", label: "Atlas", icon: Bot },
-          { href: "/watchlist", label: t("Watching"), icon: Eye },
-        ].map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} className={clsx("flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium",
-            pathname === href || pathname.startsWith(href + "/") ? "text-brand-700" : "text-slate-500")}>
-            <Icon className="h-5 w-5" />{label}
-          </Link>
-        ))}
-        <button onClick={() => setOpen(true)} className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-slate-500"><Menu className="h-5 w-5" />{t("Menu")}</button>
-      </nav>
     </div>
   );
 }

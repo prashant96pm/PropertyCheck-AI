@@ -7,7 +7,7 @@ const FEATURES = [
   { icon: FileCheck2, title: "Land records in one place", body: "EC, RTC / 7/12 / Patta / Khatauni, Khata, certified sale deed, mutation and survey sketch, each with its issuing office and reference." },
   { icon: GitBranch, title: "30-year title chain", body: "Every transfer traced and linked. Breaks, long gaps, pending mutation and owner mismatches are flagged automatically." },
   { icon: ShieldAlert, title: "Legal risk and fraud scoring", body: "An explainable 0-100 score with a verdict. Detects undervalued deeds, GPA sales, rapid resale, sale while mortgaged and forged links." },
-  { icon: Bot, title: "Atlas, the AI property assistant", body: "Ask in plain language. Atlas calls the same record tools, cites every fact and remembers your properties across conversations." },
+  { icon: Bot, title: "BhuVani, the AI property assistant", body: "Ask in plain language. BhuVani calls the same record tools, cites every fact and remembers your properties across conversations." },
   { icon: Upload, title: "Document intelligence", body: "Upload a deed or extract. Gemini reads it, pulls the parties, survey and registration numbers, and cross-checks them against records." },
   { icon: Map, title: "Maps and spatial search", body: "Parcel boundaries on a map, radius search and nearby parcels, powered by PostGIS." },
   { icon: FileText, title: "Verification reports", body: "Download a PDF with the verdict, risk factors, title chain, encumbrances and litigation, or share a secure link." },
@@ -57,7 +57,7 @@ export default function Landing() {
             </div>
             <div className="rounded-lg border border-slate-200 p-3 text-slate-600">
               <b className="text-slate-800">You:</b> Who owned this before 2010?<br />
-              <b className="text-brand-700">Atlas:</b> Two owners: … (EC ref EC/2026/74396, deed RAN-2001-27287)
+              <b className="text-brand-700">BhuVani:</b> Two owners: … (EC ref EC/2026/74396, deed RAN-2001-27287)
             </div>
           </div>
         </div>
@@ -68,7 +68,7 @@ export default function Landing() {
           <h2 className="text-2xl font-semibold">How it works</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-4">
             {[["1. Search", "Enter survey details, an owner or an address, or pick on the map."], ["2. Retrieve", "Records are fetched through the state's configured connector and stored with provenance."],
-              ["3. Analyse", "The title chain, encumbrances, litigation and fraud signals are scored and explained."], ["4. Decide", "Ask Atlas, download the report, add it to a loan or legal file, or watch it for changes."]].map(([t, b]) => (
+              ["3. Analyse", "The title chain, encumbrances, litigation and fraud signals are scored and explained."], ["4. Decide", "Ask BhuVani, download the report, add it to a loan or legal file, or watch it for changes."]].map(([t, b]) => (
               <div key={t} className="card p-5"><p className="font-semibold text-brand-800">{t}</p><p className="mt-2 text-sm text-slate-600">{b}</p></div>
             ))}
           </div>

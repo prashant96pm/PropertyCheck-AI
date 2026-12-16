@@ -20,14 +20,14 @@ export default function Dashboard() {
   if (!d) return <Spinner />;
   return (
     <>
-      <PageHeader title={t("Welcome, {name}", { name: user?.name.split(" ")[0] })} subtitle={t("Check a property, review your recent verifications or ask Atlas.")} />
+      <PageHeader title={t("Welcome, {name}", { name: user?.name.split(" ")[0] })} subtitle={t("Check a property, review your recent verifications or ask BhuVani.")} />
       <form onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/assistant?q=${encodeURIComponent(q.trim())}`); }}
         className="mb-6 rounded-2xl bg-gradient-to-br from-brand-800 to-brand-700 p-5 text-white sm:p-6">
-        <p className="mb-3 flex items-center gap-2 text-sm font-medium text-brand-100"><Bot className="h-4 w-4" /> {t("Ask Atlas anything about a property")}</p>
+        <p className="mb-3 flex items-center gap-2 text-sm font-medium text-brand-100"><Bot className="h-4 w-4" /> {t("Ask BhuVani anything about a property")}</p>
         <div className="flex gap-2">
           <input value={q} onChange={(e) => setQ(e.target.value)} className="input flex-1 border-0 py-3 text-slate-900"
             placeholder={t("e.g. Is survey 42/1 in Hebbal, Bengaluru safe to buy?")} />
-          <button className="btn rounded-lg bg-white px-4 font-semibold text-brand-800 hover:bg-brand-50" aria-label={t("Ask Atlas")}><Send className="h-4 w-4" /></button>
+          <button className="btn rounded-lg bg-white px-4 font-semibold text-brand-800 hover:bg-brand-50" aria-label={t("Ask BhuVani")}><Send className="h-4 w-4" /></button>
         </div>
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
           {["Is this property safe to buy?", "Which states and documents do you cover?", "What is an Encumbrance Certificate and why does it matter?"].map((s) => (

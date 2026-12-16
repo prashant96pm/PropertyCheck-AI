@@ -1,4 +1,4 @@
-"""Atlas, the PropertyCheck AI property assistant.
+"""BhuVani, the PropertyCheck AI property assistant.
 
 A tool-using agent over the platform's own data: it resolves parcels, pulls records,
 traces the title chain, checks encumbrances and litigation, scores risk, verifies
@@ -24,7 +24,7 @@ from app.services import records as rs
 LANGUAGE_NAMES = {"hi": "Hindi", "bn": "Bengali", "mr": "Marathi", "te": "Telugu", "ta": "Tamil", "gu": "Gujarati", "kn": "Kannada",
                   "ml": "Malayalam", "or": "Odia", "pa": "Punjabi", "as": "Assamese", "kok": "Konkani"}
 
-SYSTEM_PROMPT = """You are Atlas, the property intelligence assistant inside PropertyCheck AI (India).
+SYSTEM_PROMPT = """You are BhuVani, the property intelligence assistant inside PropertyCheck AI (India).
 You help buyers, lenders, lawyers and officials understand land records: EC, RoR (RTC / 7/12 / Patta / Khatauni ...),
 Khata, sale deeds, mutation, title chain, encumbrances, litigation, risk and fraud signals.
 Rules:
