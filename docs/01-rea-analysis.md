@@ -37,7 +37,7 @@ Sources reviewed (15 Dec 2026): landeed.com (home), /products/retrieval-procurem
 | R5 | 30-year title chain with gap/break detection | `services/analysis.analyse_title_chain` |
 | R6 | Legal risk verdict with conditions and confidence | `compute_risk` → score 0-100, grade, verdict CLEAR / CONDITIONAL / NOT_RECOMMENDED |
 | R7 | Fraud detection | undervaluation vs guideline, rapid resale, GPA sale, seller-not-owner, sale while mortgaged, duplicate deed, uploaded-document mismatch |
-| R8 | AI assistant with tools, citations, gap declaration | `ai/agent.py` (Atlas): Gemini function calling over 9 tools; deterministic fallback |
+| R8 | AI assistant with tools, citations, gap declaration | `ai/agent.py` (BhuVani): Gemini function calling over 9 tools; deterministic fallback |
 | R9 | Persistent memory | `conversations`, `messages`, `memory_facts`; prior conversations on the same property injected into context |
 | R10 | Document intelligence | `services/documents.py`: PDF text / Gemini OCR, classification, field extraction, cross-checks |
 | R11 | Reports (PDF + JSON + share) | `services/reports.py`, `/api/reports`, `/shared/{token}` |

@@ -12,10 +12,10 @@ export type LandRecord = {
   id: string; record_type: string; local_name: string; status: string; source: string; source_office?: string; source_reference?: string;
   period_from?: string; period_to?: string; data: Record<string, any>; is_mock: boolean; retrieved_at: string;
 };
-export type Factor = { code: string; title: string; severity: "low" | "medium" | "high" | "critical"; points: number; detail: string; evidence: any[] };
+export type Factor = { code: string; title: string; severity: "low" | "medium" | "high" | "critical"; points: number; detail: string; params?: Record<string, any>; evidence: any[] };
 export type Assessment = {
   id: string; property_id: string; score: number; grade: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"; verdict: string; confidence: number;
-  factors: Factor[]; fraud_signals: { code: string; severity: string; detail: string }[]; title_chain: TitleChain; summary: string; method: string;
+  factors: Factor[]; fraud_signals: { code: string; severity: string; detail: string; params?: Record<string, any> }[]; title_chain: TitleChain; summary: string; method: string;
   based_on_mock_data: boolean; created_at: string;
 };
 export type ChainLink = { seq: number; date: string; type: string; from: string; to: string; deed_no: string; office: string; consideration_inr?: number; guideline_value_inr?: number; mutated: boolean; continuous: boolean };

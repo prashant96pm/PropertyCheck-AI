@@ -9,7 +9,9 @@ from app.core.config import get_settings
 from app.core.deps import get_current_user
 from app.db import get_db
 from app.models import Document, Property, User
-from app.services.documents import process_document, serialize_document
+from app.services import search as search_svc
+from app.services.documents import classify, extract_fields, extract_text, process_document, serialize_document
+from app.services.records import serialize_property
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 ALLOWED = {"application/pdf", "image/png", "image/jpeg", "image/webp", "text/plain"}
@@ -36,6 +38,36 @@ async def upload(file: UploadFile = File(...), property_id: str | None = Form(No
     db.commit()
     doc = process_document(db, doc, data)
     return serialize_document(doc)
+
+
+@router.post("/identify")
+async def identify(file: UploadFile = File(...), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Read a photo or scan of an old property document and find the parcel it refers to.
+    The file is processed in memory and not stored."""
+    s = get_settings()
+    mime = file.content_type or "application/octet-stream"
+    if mime not in ALLOWED:
+        raise HTTPException(415, f"Unsupported file type {mime}. Allowed: PDF, PNG, JPEG, WEBP, TXT")
+    data = await file.read()
+    if len(data) > s.max_upload_mb * 1024 * 1024:
+        raise HTTPException(413, f"File exceeds {s.max_upload_mb} MB")
+    text, method = extract_text(data, mime, file.filename or "upload")
+    fields = extract_fields(text) if text.strip() else {}
+    matches: list = []
+    survey, village = fields.get("survey_no"), fields.get("village")
+    if survey:
+        items, _ = search_svc.search_properties(db, survey_no=survey, village=village, limit=10)
+        if not items and village:
+            items, _ = search_svc.search_properties(db, survey_no=survey, limit=10)
+        matches = items
+    if not matches:
+        for party in ("owner", "purchaser", "vendor"):
+            if fields.get(party):
+                matches, _ = search_svc.search_properties(db, owner=fields[party], limit=10)
+                if matches:
+                    break
+    return {"doc_type": classify(text) if text.strip() else "UNKNOWN", "method": method, "fields": fields,
+            "matches": [serialize_property(p, brief=True) for p in matches], "readable": bool(text.strip())}
 
 
 @router.get("")

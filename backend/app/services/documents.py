@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import json
 import re
+import unicodedata
 
 from sqlalchemy.orm import Session
 
@@ -14,15 +15,15 @@ from app.services import records as rs
 from app.services.analysis import names_match
 
 DOC_KEYWORDS = {
-    "SALE_DEED": ["sale deed", "deed of sale", "vendor", "purchaser", "vendee", "consideration"],
-    "EC": ["encumbrance certificate", "form no. 15", "form 15", "form 16", "nil encumbrance"],
-    "RTC": ["record of rights", "pahani", "rtc", "tenancy and crops"],
-    "SATBARA": ["7/12", "satbara", "saat bara", "village form vii"],
-    "PATTA": ["patta", "chitta"],
-    "KHATAUNI": ["khatauni"],
-    "JAMABANDI": ["jamabandi", "fard"],
+    "SALE_DEED": ["sale deed", "deed of sale", "vendor", "purchaser", "vendee", "consideration", "विक्रय पत्र", "बैनामा", "विक्रेता", "क्रेता", "खरेदीखत"],
+    "EC": ["encumbrance certificate", "form no. 15", "form 15", "form 16", "nil encumbrance", "भार प्रमाणपत्र", "ऋणभार", "ಋಣಭಾರ"],
+    "RTC": ["record of rights", "pahani", "rtc", "tenancy and crops", "ಪಹಣಿ", "ಹಕ್ಕು ಪತ್ರ"],
+    "SATBARA": ["7/12", "satbara", "saat bara", "village form vii", "सातबारा", "७/१२", "गाव नमुना"],
+    "PATTA": ["patta", "chitta", "பட்டா", "சிட்டா"],
+    "KHATAUNI": ["khatauni", "खतौनी"],
+    "JAMABANDI": ["jamabandi", "fard", "जमाबंदी", "फर्द"],
     "KHATA": ["khata", "property card", "assessment", "e-khata"],
-    "MUTATION": ["mutation", "dakhil kharij", "ferfar"],
+    "MUTATION": ["mutation", "dakhil kharij", "ferfar", "दाखिल खारिज", "नामांतरण", "फेरफार"],
     "GPA": ["general power of attorney", "power of attorney"],
     "TAX_RECEIPT": ["tax receipt", "property tax paid"],
 }
@@ -33,6 +34,7 @@ PATTERNS = {
     "date": r"\b(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{4}-\d{2}-\d{2})\b",
     "amount_inr": r"(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.\d+)?)",
     "khata_no": r"khata\s*(?:no\.?|number)?\s*[:.]?\s*([0-9][0-9A-Za-z/\-]*)",
+    "village": r"(?:village|grama|gaon|mouza)\s*[:\-]\s*([A-Za-z][A-Za-z ]{1,40}?)\s*(?:,|\n|$)|\b([A-Z][a-z]{2,30})[ \t]+village\b",
     "area": r"([0-9][0-9,.]*)\s*(sq\.?\s?(?:ft|feet|m|mt|meters|yards)|acres?|guntas?|hectares?|cents?)",
 }
 PARTY_PATTERNS = {
@@ -42,8 +44,62 @@ PARTY_PATTERNS = {
 }
 
 
+# Tesseract language packs to try, in order. Only installed ones are used (see Dockerfile).
+OCR_LANGS = ["eng", "hin", "mar", "kan", "tel", "tam", "guj", "ben", "asm", "mal", "ori", "pan"]  # Konkani uses the Devanagari packs
+
+
+def normalise_digits(text: str) -> str:
+    """Map Devanagari, Kannada, Telugu, Gujarati, Bengali and other Indian-script digits to 0-9."""
+    return "".join(str(unicodedata.digit(ch)) if not ch.isascii() and ch.isdigit() else ch for ch in text)
+
+MAX_OCR_PAGES = 15
+
+
+def _ocr_langs() -> str | None:
+    try:
+        import pytesseract
+
+        installed = set(pytesseract.get_languages(config=""))
+    except Exception:
+        return None
+    langs = [l for l in OCR_LANGS if l in installed]
+    return "+".join(langs) if langs else None
+
+
+def _prepare(img):
+    """Grayscale, fix camera orientation, upscale small scans and stretch contrast. Big gains on phone photos."""
+    from PIL import ImageOps
+
+    img = ImageOps.exif_transpose(img).convert("L")
+    if img.width < 1600:
+        scale = 1600 / img.width
+        img = img.resize((int(img.width * scale), int(img.height * scale)))
+    return ImageOps.autocontrast(img, cutoff=1)
+
+
+def _tesseract(images) -> tuple[str, str] | None:
+    langs = _ocr_langs()
+    if not langs:
+        return None
+    import pytesseract
+
+    pages = [pytesseract.image_to_string(_prepare(im), lang=langs, config="--psm 3") for im in images]
+    return "\n\f".join(pages), f"tesseract:{langs}"
+
+
+def _pdf_images(data: bytes):
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(data)
+    try:
+        for i in range(min(len(pdf), MAX_OCR_PAGES)):
+            yield pdf[i].render(scale=300 / 72).to_pil()
+    finally:
+        pdf.close()
+
+
 def extract_text(data: bytes, mime: str, filename: str) -> tuple[str, str]:
-    """Return (text, method)."""
+    """Return (text, method). Order: embedded PDF text, Gemini OCR, Tesseract OCR (Indian languages)."""
     name = filename.lower()
     if mime == "application/pdf" or name.endswith(".pdf"):
         try:
@@ -51,14 +107,20 @@ def extract_text(data: bytes, mime: str, filename: str) -> tuple[str, str]:
 
             with pdfplumber.open(io.BytesIO(data)) as pdf:
                 text = "\n".join((p.extract_text() or "") for p in pdf.pages[:40])
-            if text.strip():
+            if len(text.strip()) > 40:
                 return text, "pdf-text"
         except Exception:
             pass
         if llm.enabled():
-            t = llm.generate_with_parts([llm.image_part(data, "application/pdf"), "Transcribe all text in this document verbatim. Translate nothing."])
+            t = llm.generate_with_parts([llm.image_part(data, "application/pdf"), "Transcribe all text in this document verbatim (any Indian language). Translate nothing."])
             if t:
                 return t, "gemini-ocr"
+        try:
+            r = _tesseract(_pdf_images(data))
+            if r and r[0].strip():
+                return r
+        except Exception:
+            pass
         return "", "unreadable"
     if mime.startswith("image/"):
         if llm.enabled():
@@ -66,12 +128,14 @@ def extract_text(data: bytes, mime: str, filename: str) -> tuple[str, str]:
             if t:
                 return t, "gemini-ocr"
         try:
-            import pytesseract
             from PIL import Image
 
-            return pytesseract.image_to_string(Image.open(io.BytesIO(data))), "tesseract"
+            r = _tesseract([Image.open(io.BytesIO(data))])
+            if r:
+                return r
         except Exception:
-            return "", "ocr-unavailable"
+            pass
+        return "", "ocr-unavailable"
     try:
         return data.decode("utf-8"), "text"
     except UnicodeDecodeError:
@@ -86,11 +150,16 @@ def classify(text: str) -> str:
 
 
 def extract_fields(text: str) -> dict:
+    text = normalise_digits(text)
     out: dict = {}
     for k, p in PATTERNS.items():
         found = re.findall(p, text, re.I)
         if found:
-            vals = [" ".join(f) if isinstance(f, tuple) else f for f in found]
+            vals = [" ".join(x for x in f if x).strip() if isinstance(f, tuple) else f for f in found]
+            if k == "village":
+                vals = [v for v in vals if v.lower() not in {"the", "said", "this", "same", "that", "revenue"}]
+                if not vals:
+                    continue
             out[k] = vals[0] if k not in ("date", "amount_inr") else vals[:5]
     for k, p in PARTY_PATTERNS.items():
         mm = re.search(p, text)

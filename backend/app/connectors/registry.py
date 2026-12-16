@@ -44,7 +44,7 @@ def coverage() -> list[dict]:
         sample = get_settings().sample_data
         out.append({
             "state_code": s.code, "state": s.name, "revenue_portal": s.revenue_portal, "registration_portal": s.registration_portal,
-            "ror_name": s.ror_name, "urban_record": s.urban_record, "ec_years_online": s.ec_years_online,
+            "ror_name": s.ror_name, "urban_record": s.urban_record, "ec_years_online": s.ec_years_online, "languages": list(s.languages),
             "districts": [d.name for d in s.districts], "connector": live.id if live else ("mock" if sample else None), "live": live is not None, "available": live is not None or sample,
             "documents": ["EC", s.ror_name, s.urban_record, "Certified Sale Deed", "Mutation Extract", "Survey Sketch"],
         })

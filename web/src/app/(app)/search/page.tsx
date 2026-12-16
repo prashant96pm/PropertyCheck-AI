@@ -8,6 +8,7 @@ import type { Property } from "@/lib/types";
 import { Empty, ErrorNote, GradeBadge, MockBadge, PageHeader, Spinner } from "@/components/ui";
 import QuickLookup from "@/components/QuickLookup";
 import PropertyMap from "@/components/MapLazy";
+import { useT } from "@/lib/i18n";
 
 export default function SearchPage() {
   const params = useSearchParams();
@@ -18,6 +19,7 @@ export default function SearchPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [radius, setRadius] = useState<{ lat: number; lng: number } | null>(null);
+  const { t } = useT();
 
   const run = useCallback(async (filters = f, near = radius) => {
     setLoading(true);
@@ -104,7 +106,9 @@ export default function SearchPage() {
               </table>
             )}
           </div>
-          <div className="xl:sticky xl:top-20 xl:self-start"><PropertyMap properties={res.items} height={520} onSelect={(id) => router.push(`/properties/${id}`)} /></div>
+          <div className="xl:sticky xl:top-20 xl:self-start"><p className="mb-2 flex items-center gap-1 text-xs text-slate-500"><MapPin className="h-3.5 w-3.5" /> {t("Click the map to drop a pin and see parcels within 20 km.")}</p>
+            <PropertyMap properties={res.items} height={520} onSelect={(id) => router.push(`/properties/${id}`)} pin={radius}
+              onPin={(near) => { setRadius(near); run(f, near); }} /></div>
         </div>
       )}
     </>

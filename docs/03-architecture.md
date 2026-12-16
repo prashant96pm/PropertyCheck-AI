@@ -11,7 +11,7 @@ flowchart LR
   subgraph API["backend (FastAPI, Cloud Run)"]
     R[Routers: auth · properties · documents · reports\nassistant · watchlist · org · admin · public v1]
     S[Services: records · analysis (title chain, risk, fraud, verify)\ndocuments · reports (PDF) · search · bulk · webhooks · audit]
-    A[AI: Atlas agent (tools + memory)\nllm.py → Gemini on Vertex AI]
+    A[AI: BhuVani agent (tools + memory)\nllm.py → Gemini on Vertex AI]
     C[Connectors: PartnerApiConnector (authorised)\nMockConnector (labelled sample)]
   end
   DB[(PostgreSQL 16 + PostGIS + pg_trgm)]
@@ -39,7 +39,7 @@ flowchart LR
 ## Request flow: "check a property"
 1. `POST /api/properties/retrieve` → `normalise_query` → `find_property` (cache) or `connector_for(state).fetch_parcel` → persist property, records, transfers, encumbrances, litigation.
 2. `POST /api/properties/{id}/assess` → `compute_risk` (title chain, encumbrances, litigation, revenue, fraud, document cross-checks) → optional Gemini summary → `risk_assessments` row.
-3. UI renders verdict, factors with evidence, chain timeline, map; user can ask Atlas, verify an owner, generate a PDF or add to a case.
+3. UI renders verdict, factors with evidence, chain timeline, map; user can ask BhuVani, verify an owner, generate a PDF or add to a case.
 
 ## Repository layout
 ```

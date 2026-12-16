@@ -30,6 +30,7 @@ export default function WatchlistPage() {
                   <div>
                     <Link href={`/properties/${w.property.id}`} className="text-sm font-medium">Sy. No. {w.property.survey_no}, {w.property.village}</Link>
                     <p className="text-xs text-slate-500">{w.property.district}, {w.property.state} · last checked {fmtDate(w.last_checked_at)} {msg[w.property.id] && `· ${msg[w.property.id]}`}</p>
+                    {w.last_error && <p className="text-xs text-red-700">Last automatic check failed: {w.last_error}. It will retry on the next run.</p>}
                     {w.property.is_mock && <MockBadge className="mt-1" />}
                   </div>
                   <button className="btn-secondary px-3 py-1 text-xs" onClick={async () => {

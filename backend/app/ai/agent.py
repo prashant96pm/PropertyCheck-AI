@@ -1,4 +1,4 @@
-"""Atlas, the PropertyCheck AI property assistant.
+"""BhuVani, the PropertyCheck AI property assistant.
 
 A tool-using agent over the platform's own data: it resolves parcels, pulls records,
 traces the title chain, checks encumbrances and litigation, scores risk, verifies
@@ -21,7 +21,10 @@ from app.models import Conversation, MemoryFact, Message, Property, User
 from app.services import analysis
 from app.services import records as rs
 
-SYSTEM_PROMPT = """You are Atlas, the property intelligence assistant inside PropertyCheck AI (India).
+LANGUAGE_NAMES = {"hi": "Hindi", "bn": "Bengali", "mr": "Marathi", "te": "Telugu", "ta": "Tamil", "gu": "Gujarati", "kn": "Kannada",
+                  "ml": "Malayalam", "or": "Odia", "pa": "Punjabi", "as": "Assamese", "kok": "Konkani"}
+
+SYSTEM_PROMPT = """You are BhuVani, the property intelligence assistant inside PropertyCheck AI (India).
 You help buyers, lenders, lawyers and officials understand land records: EC, RoR (RTC / 7/12 / Patta / Khatauni ...),
 Khata, sale deeds, mutation, title chain, encumbrances, litigation, risk and fraud signals.
 Rules:
@@ -314,6 +317,10 @@ def run_turn(db: Session, user: User, conversation: Conversation, message: str) 
     db.commit()
     history = [(m.role, m.content) for m in conversation.messages[:-1][-16:]]
     system = SYSTEM_PROMPT
+    lang = LANGUAGE_NAMES.get(user.preferred_language or "en")
+    if lang:
+        system += (f"\n\nThe user's interface language is {lang}. Reply in {lang} in its native script unless the user writes in another language. "
+                   "Keep names, survey numbers, deed numbers and amounts exactly as they appear in the records.")
     mem = memory_context(db, user, conversation)
     if mem:
         system += "\n\n" + mem

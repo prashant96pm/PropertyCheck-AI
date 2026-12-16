@@ -55,3 +55,21 @@ def test_watchlist_and_dashboard(client, user_headers, prop):
     assert r["changed"] is False  # deterministic source: no change
     d = client.get("/api/dashboard", headers=user_headers).json()
     assert d["totals"]["watching"] == 1 and d["totals"]["reports"] >= 1 and d["recent"]
+
+
+def test_identify_document_finds_parcel_without_storing(client, user_headers, prop):
+    before = len(client.get("/api/documents", headers=user_headers).json())
+    note = (f"RECORD OF RIGHTS\nVillage: {prop['village']}\nSurvey No: {prop['survey_no']}\nOwner: {prop['current_owner']}\n")
+    r = client.post("/api/documents/identify", headers=user_headers, files={"file": ("rtc.txt", note.encode(), "text/plain")})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["readable"] and d["fields"]["survey_no"] == prop["survey_no"]
+    assert d["fields"].get("village", "").lower() == prop["village"].lower()
+    assert any(m["id"] == prop["id"] for m in d["matches"])
+    assert len(client.get("/api/documents", headers=user_headers).json()) == before
+
+
+def test_identify_unreadable_and_rejected_types(client, user_headers):
+    r = client.post("/api/documents/identify", headers=user_headers, files={"file": ("blank.txt", b"   ", "text/plain")}).json()
+    assert r["readable"] is False and r["matches"] == [] and r["doc_type"] == "UNKNOWN"
+    assert client.post("/api/documents/identify", headers=user_headers, files={"file": ("x.exe", b"MZ", "application/x-msdownload")}).status_code == 415

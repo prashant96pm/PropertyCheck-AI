@@ -1,6 +1,7 @@
 "use client";
 import clsx from "clsx";
 import { AlertTriangle, FlaskConical, Loader2 } from "lucide-react";
+import { useT } from "@/lib/i18n";
 
 export const GRADE_STYLE: Record<string, string> = {
   LOW: "bg-green-50 text-green-800 ring-green-600/20",
@@ -16,30 +17,33 @@ export const SEVERITY_STYLE: Record<string, string> = {
 };
 
 export function MockBadge({ className }: { className?: string }) {
+  const { t } = useT();
   return (
     <span title="Synthetic sample data. Not a government record." className={clsx("inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-semibold text-orange-800", className)}>
-      <FlaskConical className="h-3 w-3" /> SAMPLE DATA
+      <FlaskConical className="h-3 w-3" /> {t("SAMPLE DATA")}
     </span>
   );
 }
 
 export function MockBanner() {
+  const { t } = useT();
   return (
     <div className="flex items-start gap-3 rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       <p>
-        <b>Sample data.</b> No authorised live source is configured for this state, so these records are synthetic and generated for
-        demonstration. They are not government records and must not be relied on for a transaction.
+        <b>{t("Sample data.")}</b>{" "}
+        {t("No authorised live source is configured for this state, so these records are synthetic and generated for demonstration. They are not government records and must not be relied on for a transaction.")}
       </p>
     </div>
   );
 }
 
 export function GradeBadge({ grade, score }: { grade?: string; score?: number }) {
+  const { tx } = useT();
   if (!grade) return <span className="text-xs text-slate-400">Not assessed</span>;
   return (
     <span className={clsx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", GRADE_STYLE[grade])}>
-      {grade}
+      {tx(`grade.${grade}`, undefined, grade)}
       {score != null && <span className="font-normal opacity-80">· {score}</span>}
     </span>
   );
@@ -93,6 +97,7 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
 }
 
 export function RiskGauge({ score, grade }: { score: number; grade: string }) {
+  const { t } = useT();
   const color = { LOW: "#15803d", MEDIUM: "#ca8a04", HIGH: "#ea580c", CRITICAL: "#b91c1c" }[grade] || "#334155";
   const r = 42, c = Math.PI * r;
   return (
@@ -100,7 +105,7 @@ export function RiskGauge({ score, grade }: { score: number; grade: string }) {
       <path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="#e2e8f0" strokeWidth="9" strokeLinecap="round" />
       <path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(score / 100) * c} ${c}`} />
       <text x="50" y="46" textAnchor="middle" className="fill-slate-900" fontSize="18" fontWeight="600">{score}</text>
-      <text x="50" y="57" textAnchor="middle" className="fill-slate-500" fontSize="6">RISK / 100</text>
+      <text x="50" y="57" textAnchor="middle" className="fill-slate-500" fontSize="6">{t("RISK / 100")}</text>
     </svg>
   );
 }

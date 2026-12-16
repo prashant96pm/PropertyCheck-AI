@@ -51,6 +51,15 @@ class Settings(BaseSettings):
     surepass_ecourts_path: str | None = None
     surepass_timeout_seconds: float = 45
 
+    # Google sign-in (OAuth client ID of type "Web application"). Off when unset.
+    google_oauth_client_id: str | None = None
+
+    # Scheduled watchlist re-checks. Cloud Scheduler (or cron) calls POST /api/internal/watch/run with
+    # header X-Cron-Secret, or run `python -m app.jobs.watch_runner`.
+    watch_check_interval_hours: int = 24
+    watch_max_properties_per_run: int = 500
+    cron_secret: str | None = None
+
     public_api_rate_per_minute: int = 120
     login_attempts_per_15min: int = 10
     # Emails that become platform admins on registration. Outside production the first user is also made admin.

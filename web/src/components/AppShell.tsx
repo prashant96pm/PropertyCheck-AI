@@ -4,11 +4,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Bell, Bot, Building2, Code2, FileSearch, FileText, Globe2, LayoutDashboard, LogOut, Menu, Search, Shield, Upload, Eye, Layers,
+  Bell, Bot, Building2, Code2, FileSearch, FileText, Globe2, LayoutDashboard, LogOut, Menu, Search, Shield, Upload, Eye, Layers, FilePlus2,
 } from "lucide-react";
 import { useAuth } from "./auth";
 import { Spinner } from "./ui";
 import { Logo } from "./Logo";
+import { LANGUAGES, isLang, useT, type Lang } from "@/lib/i18n";
+import { api } from "@/lib/api";
 
 const ORG_LABEL: Record<string, string> = {
   bank: "Bank workspace", nbfc: "NBFC workspace", legal: "Legal workspace", government: "Government workspace", developer: "Developer workspace", enterprise: "Enterprise workspace",
@@ -19,6 +21,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const { t, lang, setLang } = useT();
 
   useEffect(() => {
     if (!loading && !user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
@@ -27,23 +30,33 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     setOpen(false);
   }, [pathname]);
 
-  if (loading || !user) return <Spinner label="Checking your session…" />;
+  useEffect(() => {
+    const pref = user?.preferred_language;
+    if (isLang(pref) && !localStorage.getItem("pc_lang")) setLang(pref);
+  }, [user?.preferred_language, setLang]);
+  const changeLang = (l: Lang) => {
+    setLang(l);
+    api("/auth/me", { method: "PATCH", body: { preferred_language: l } }).catch(() => {});
+  };
+
+  if (loading || !user) return <Spinner label={t("Checking your session…")} />;
 
   const org = user.organization;
   const nav = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/search", label: "Property search", icon: Search },
-    { href: "/assistant", label: "Ask Atlas (AI)", icon: Bot },
-    { href: "/documents", label: "Document intelligence", icon: Upload },
-    { href: "/reports", label: "Reports", icon: FileText },
-    { href: "/watchlist", label: "Watchlist & alerts", icon: Eye },
-    { href: "/coverage", label: "State coverage", icon: Globe2 },
+    { href: "/dashboard", label: t("Dashboard"), icon: LayoutDashboard },
+    { href: "/lookup", label: t("Get land records"), icon: FilePlus2 },
+    { href: "/search", label: t("Property search"), icon: Search },
+    { href: "/assistant", label: t("Ask BhuVani (AI)"), icon: Bot },
+    { href: "/documents", label: t("Document intelligence"), icon: Upload },
+    { href: "/reports", label: t("Reports"), icon: FileText },
+    { href: "/watchlist", label: t("Watchlist & alerts"), icon: Eye },
+    { href: "/coverage", label: t("State coverage"), icon: Globe2 },
     ...(org ? [
-      { href: "/org", label: ORG_LABEL[org.org_type] || "Workspace", icon: Building2 },
-      { href: "/org/bulk", label: "Bulk verification", icon: Layers },
-      { href: "/developers", label: "API & webhooks", icon: Code2 },
+      { href: "/org", label: t(ORG_LABEL[org.org_type] || "Workspace"), icon: Building2 },
+      { href: "/org/bulk", label: t("Bulk verification"), icon: Layers },
+      { href: "/developers", label: t("API & webhooks"), icon: Code2 },
     ] : []),
-    ...(user.role === "admin" ? [{ href: "/admin", label: "Admin", icon: Shield }] : []),
+    ...(user.role === "admin" ? [{ href: "/admin", label: t("Admin"), icon: Shield }] : []),
   ];
 
   const sidebar = (
@@ -60,8 +73,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       })}
       <div className="mt-auto border-t border-slate-200 pt-3">
         <div className="px-3 text-sm font-medium text-slate-800">{user.name}</div>
-        <div className="px-3 text-xs text-slate-500">{org ? `${org.name} · ${user.role.replace("_", " ")}` : user.role === "admin" ? "Platform admin" : "Individual"}</div>
-        <button onClick={logout} className="btn-ghost mt-2 w-full justify-start"><LogOut className="h-4 w-4" /> Sign out</button>
+        <div className="px-3 text-xs text-slate-500">{org ? `${org.name} · ${user.role.replace("_", " ")}` : user.role === "admin" ? t("Platform admin") : t("Individual")}</div>
+        <button onClick={logout} className="btn-ghost mt-2 w-full justify-start"><LogOut className="h-4 w-4" /> {t("Sign out")}</button>
       </div>
     </nav>
   );
@@ -80,10 +93,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <button className="btn-ghost px-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
           <form action="/search" className="relative max-w-md flex-1">
             <FileSearch className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input name="q" placeholder="Search owner, survey no, village, address…" className="input pl-9" />
+            <input name="q" placeholder={t("Search owner, survey no, village, address…")} className="input pl-9" />
           </form>
+          <select aria-label={t("Language")} className="input w-auto py-1.5 text-sm" value={lang} onChange={(e) => changeLang(e.target.value as Lang)}>
+            {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+          </select>
           <Link href="/watchlist" className="btn-ghost px-2" aria-label="Notifications"><Bell className="h-5 w-5" /></Link>
-          <Link href="/assistant" className="btn-primary hidden sm:inline-flex"><Bot className="h-4 w-4" /> Ask Atlas</Link>
+          <Link href="/assistant" className="btn-primary hidden sm:inline-flex"><Bot className="h-4 w-4" /> {t("Ask BhuVani")}</Link>
         </header>
         <main className="mx-auto max-w-7xl px-4 py-6 lg:px-8">{children}</main>
       </div>

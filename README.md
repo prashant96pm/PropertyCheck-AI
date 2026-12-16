@@ -1,6 +1,6 @@
 # PropertyCheck AI
 
-Property intelligence for India: search land records across states, retrieve EC / RoR (RTC, 7/12, Patta, Khatauni …) / Khata / sale deed / mutation / survey sketch, trace a 30-year title chain, score legal risk and fraud, verify owners, read documents with AI, ask **Atlas** (an AI property assistant with memory), and download verification reports. Includes B2B workspaces for banks, NBFCs, law firms and government, a scoped public API, bulk verification, webhooks and admin.
+Property intelligence for India: search land records across states, retrieve EC / RoR (RTC, 7/12, Patta, Khatauni …) / Khata / sale deed / mutation / survey sketch, trace a 30-year title chain, score legal risk and fraud, verify owners, read documents with AI, ask **BhuVani** (an AI property assistant with memory), and download verification reports. Includes B2B workspaces for banks, NBFCs, law firms and government, a scoped public API, bulk verification, webhooks and admin.
 
 > **Data honesty.** No live government integration is configured yet. Every state currently serves deterministic, clearly labelled **sample data** (`is_mock: true`, UI banner, PDF watermark). See [docs/07-integrations.md](docs/07-integrations.md) for authorised routes to live data.
 
@@ -25,7 +25,7 @@ To enable Gemini: set `GOOGLE_CLOUD_PROJECT` (+ ADC) or `GEMINI_API_KEY` in `bac
 3. [Architecture](docs/03-architecture.md)
 4. [Database schema](docs/04-database-schema.md)
 5. [API specification](docs/05-api-spec.md)
-6. [AI agents and Atlas](docs/06-ai-agents.md)
+6. [AI agents and BhuVani](docs/06-ai-agents.md)
 7. [Integrations: live vs sample data](docs/07-integrations.md)
 8. [Deployment and testing](docs/08-deployment-and-testing.md)
 

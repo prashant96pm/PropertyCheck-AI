@@ -6,7 +6,7 @@ Anyone transacting in Indian property (buyer, lender, lawyer, official) can see 
 ## Personas
 | Persona | Job to be done | Key surfaces |
 |---|---|---|
-| Home buyer / owner | "Is this plot safe to buy? Is the seller the real owner?" | Search, property page, Atlas, report, watchlist |
+| Home buyer / owner | "Is this plot safe to buy? Is the seller the real owner?" | Search, property page, BhuVani, report, watchlist |
 | Bank / NBFC credit officer | Verify collateral before sanction; monitor portfolio | Lending workspace (cases, grade mix, exposure), bulk, API, webhooks |
 | Advocate / law firm | Draft title opinions quickly with evidence | Legal workspace (matters), title chain, records annexure, document intelligence |
 | Government officer | Spot dispute hotspots, data-quality issues | Government workspace (district hotspots), coverage |
@@ -20,7 +20,7 @@ Anyone transacting in Indian property (buyer, lender, lawyer, official) can see 
 4. **Title chain**: configurable window (13/30/40 years); continuity, breaks, long gaps, RoR-vs-deed owner consistency, mutation status, completeness score.
 5. **Risk & fraud**: explainable factor list with severity, points and source evidence; score 0-100; grade LOW/MEDIUM/HIGH/CRITICAL; verdict CLEAR/CONDITIONAL/NOT_RECOMMENDED; data-completeness confidence; optional Gemini narrative.
 6. **Ownership verification**: claimed name vs each source; MATCH / PARTIAL / NO_MATCH.
-7. **Atlas assistant**: multi-turn chat, tool use, citations, mock disclosure, memory facts, property-scoped history.
+7. **BhuVani assistant**: multi-turn chat, tool use, citations, mock disclosure, memory facts, property-scoped history.
 8. **Document intelligence**: upload PDF/image/text → text (pdfplumber / Gemini OCR / Tesseract) → doc type → fields → cross-checks → feeds fraud engine.
 9. **Reports**: PDF (verdict, factors, chain, encumbrances, litigation, fraud, annexure, disclaimer, SAMPLE watermark), JSON snapshot, revocable share link.
 10. **Watchlist**: snapshot hash, manual "check now", notifications.

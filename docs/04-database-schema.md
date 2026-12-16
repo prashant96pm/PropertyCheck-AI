@@ -40,7 +40,7 @@ erDiagram
 | verifications | Owner checks | claimed_owner, result, match_score, details JSONB, org_id |
 | documents | Uploads | storage_path, doc_type, extracted_text, extracted_fields JSONB, cross_checks JSONB, ai_summary |
 | reports | PDF reports | pdf_path, snapshot JSONB (immutable copy of what the PDF shows), share_token (unique) |
-| conversations / messages | Atlas chat | messages.tool_calls JSONB, messages.citations JSONB |
+| conversations / messages | BhuVani chat | messages.tool_calls JSONB, messages.citations JSONB |
 | memory_facts | Long-term memory | user_id, optional property_id, fact |
 | watches / notifications | Monitoring | snapshot_hash, last_checked_at / kind, read |
 | bulk_jobs | Batch verification | rows JSONB, results JSONB, processed, failed, status |

@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/components/auth";
 import { ErrorNote } from "@/components/ui";
 import { Logo } from "@/components/Logo";
+import GoogleButton from "@/components/GoogleButton";
 
 const TYPES = [
   ["individual", "Individual (buyer / owner)"], ["bank", "Bank"], ["nbfc", "NBFC / HFC"], ["legal", "Law firm / advocate"],
@@ -19,6 +20,11 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
+
+  const onGoogle = useCallback((u: any) => {
+    setUser(u);
+    router.push("/dashboard");
+  }, [router, setUser]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,6 +61,7 @@ export default function RegisterPage() {
             <div><label className="label">Organisation name</label><input className="input" required value={f.organization_name} onChange={set("organization_name")} /></div>
           )}
           <button className="btn-primary w-full" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
+          <GoogleButton text="signup_with" accountType={f.account_type} organizationName={f.organization_name} onSignedIn={onGoogle} onError={setError} />
           <p className="text-center text-sm text-slate-500">Have an account? <Link className="font-medium text-brand-700" href="/login">Sign in</Link></p>
         </form>
       </div>

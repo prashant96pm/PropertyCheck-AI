@@ -20,8 +20,8 @@ const SUGGESTIONS_GENERAL = [
   "Karnataka, Bengaluru Urban, village Hebbal, survey no 42/1",
 ];
 
-export default function ChatPanel({ conversationId, propertyId, onConversation, height = 560 }: {
-  conversationId?: string | null; propertyId?: string | null; onConversation?: (id: string) => void; height?: number;
+export default function ChatPanel({ conversationId, propertyId, onConversation, height = 560, initialQuestion }: {
+  conversationId?: string | null; propertyId?: string | null; onConversation?: (id: string) => void; height?: number; initialQuestion?: string;
 }) {
   const [cid, setCid] = useState<string | null>(conversationId || null);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -43,6 +43,15 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, busy]);
 
+  const asked = useRef(false);
+  useEffect(() => {
+    if (initialQuestion && !conversationId && !asked.current) {
+      asked.current = true;
+      send(initialQuestion);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuestion]);
+
   async function send(text: string) {
     if (!text.trim() || busy) return;
     setBusy(true);
@@ -51,14 +60,17 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
     setMessages((m) => [...m, { id: "tmp", role: "user", content: text }]);
     try {
       let id = cid;
+      let created: string | null = null;
       if (!id) {
         const c = await api("/assistant/conversations", { method: "POST", body: { property_id: propertyId || null } });
         id = c.id;
         setCid(id);
-        onConversation?.(c.id);
+        created = c.id;
       }
       const r = await api(`/assistant/conversations/${id}/messages`, { method: "POST", body: { content: text } });
       setMessages((m) => [...m.filter((x) => x.id !== "tmp"), { id: "u" + r.message.id, role: "user", content: text }, r.message]);
+      // Tell the parent only once the reply is saved, so a remount that reloads the conversation includes it.
+      if (created) onConversation?.(created);
     } catch (e: any) {
       setError(e.message);
       setMessages((m) => m.filter((x) => x.id !== "tmp"));
@@ -71,7 +83,7 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
   return (
     <div className="card flex flex-col" style={{ height }}>
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
-        <div className="flex items-center gap-2 text-sm font-semibold"><Bot className="h-4 w-4 text-brand-700" /> Atlas</div>
+        <div className="flex items-center gap-2 text-sm font-semibold"><Bot className="h-4 w-4 text-brand-700" /> BhuVani</div>
         <span className="text-[11px] text-slate-500" title="Gemini via Vertex AI when configured; otherwise a deterministic rules engine over the same tools">
           {engine === "disabled" ? "Rules engine (Gemini not configured)" : engine ? `Gemini · ${engine}` : ""}
         </span>
@@ -105,12 +117,12 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
             {m.role === "user" && <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-200"><UserIcon className="h-4 w-4 text-slate-600" /></div>}
           </div>
         ))}
-        {busy && <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Atlas is checking the records…</div>}
+        {busy && <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> BhuVani is checking the records…</div>}
         {error && <p className="text-sm text-red-700">{error}</p>}
         <div ref={endRef} />
       </div>
       <form className="flex gap-2 border-t border-slate-100 p-3" onSubmit={(e) => { e.preventDefault(); send(input); }}>
-        <input className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={propertyId ? "Ask about this property…" : "Ask Atlas…"} maxLength={4000} />
+        <input className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={propertyId ? "Ask about this property…" : "Ask BhuVani…"} maxLength={4000} />
         <button className="btn-primary px-3" disabled={busy || !input.trim()} aria-label="Send"><Send className="h-4 w-4" /></button>
       </form>
     </div>
