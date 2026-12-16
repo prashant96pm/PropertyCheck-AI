@@ -299,7 +299,9 @@ class Watch(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     property_id: Mapped[str] = mapped_column(ForeignKey("properties.id", ondelete="CASCADE"))
     snapshot_hash: Mapped[str | None] = mapped_column(String(64))
+    snapshot: Mapped[dict | None] = mapped_column(JSONB)  # summary used to describe what changed
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_error: Mapped[str | None] = mapped_column(String(300))
     last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 

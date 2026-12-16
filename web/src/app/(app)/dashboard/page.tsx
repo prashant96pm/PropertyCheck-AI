@@ -6,40 +6,42 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/components/auth";
 import { Empty, GradeBadge, MockBadge, PageHeader, Spinner, Stat } from "@/components/ui";
 import QuickLookup from "@/components/QuickLookup";
+import { useT } from "@/lib/i18n";
 
 export default function Dashboard() {
   const { user } = useAuth();
   const [d, setD] = useState<any>(null);
+  const { t } = useT();
   useEffect(() => {
     api("/dashboard").then(setD);
   }, []);
   if (!d) return <Spinner />;
   return (
     <>
-      <PageHeader title={`Welcome, ${user?.name.split(" ")[0]}`} subtitle="Check a property, review your recent verifications or ask Atlas." />
+      <PageHeader title={t("Welcome, {name}", { name: user?.name.split(" ")[0] })} subtitle={t("Check a property, review your recent verifications or ask Atlas.")} />
       {user?.organization && (
         <Link href="/org" className="mb-6 flex items-center justify-between rounded-xl bg-brand-800 px-5 py-4 text-white">
-          <span className="flex items-center gap-3"><Building2 className="h-5 w-5" /> Open the {user.organization.name} workspace</span>
-          <span className="hidden text-sm text-brand-100 sm:inline">Cases, portfolio risk, bulk checks →</span>
+          <span className="flex items-center gap-3"><Building2 className="h-5 w-5" /> {t("Open the {org} workspace", { org: user.organization.name })}</span>
+          <span className="hidden text-sm text-brand-100 sm:inline">{t("Cases, portfolio risk, bulk checks →")}</span>
         </Link>
       )}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <Stat label="Properties checked" value={d.totals.properties_checked} icon={Search} />
-        <Stat label="Reports" value={d.totals.reports} icon={FileText} />
-        <Stat label="Documents" value={d.totals.documents} icon={Upload} />
-        <Stat label="Watching" value={d.totals.watching} icon={Eye} />
-        <Stat label="AI conversations" value={d.totals.conversations} icon={MessageSquare} />
-        <Stat label="Unread alerts" value={d.totals.unread_notifications} icon={Bot} />
+        <Stat label={t("Properties checked")} value={d.totals.properties_checked} icon={Search} />
+        <Stat label={t("Reports")} value={d.totals.reports} icon={FileText} />
+        <Stat label={t("Documents")} value={d.totals.documents} icon={Upload} />
+        <Stat label={t("Watching")} value={d.totals.watching} icon={Eye} />
+        <Stat label={t("AI conversations")} value={d.totals.conversations} icon={MessageSquare} />
+        <Stat label={t("Unread alerts")} value={d.totals.unread_notifications} icon={Bot} />
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <div className="card p-5">
-          <h2 className="mb-3 font-semibold">Quick property lookup</h2>
+          <h2 className="mb-3 font-semibold">{t("Quick property lookup")}</h2>
           <QuickLookup />
         </div>
         <div className="card p-5">
-          <h2 className="mb-3 font-semibold">Recently checked</h2>
+          <h2 className="mb-3 font-semibold">{t("Recently checked")}</h2>
           {d.recent.length === 0 ? (
-            <Empty title="No properties checked yet">Use the quick lookup or <Link className="text-brand-700" href="/search">search</Link> to start.</Empty>
+            <Empty title={t("No properties checked yet")}>Use the quick lookup or <Link className="text-brand-700" href="/search">search</Link> to start.</Empty>
           ) : (
             <ul className="divide-y divide-slate-100">
               {d.recent.map((p: any) => (

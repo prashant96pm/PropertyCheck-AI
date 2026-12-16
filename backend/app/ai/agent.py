@@ -314,6 +314,9 @@ def run_turn(db: Session, user: User, conversation: Conversation, message: str) 
     db.commit()
     history = [(m.role, m.content) for m in conversation.messages[:-1][-16:]]
     system = SYSTEM_PROMPT
+    if user.preferred_language == "hi":
+        system += ("\n\nThe user's interface language is Hindi. Reply in Hindi (Devanagari) unless the user writes in another language. "
+                   "Keep names, survey numbers, deed numbers and amounts exactly as they appear in the records.")
     mem = memory_context(db, user, conversation)
     if mem:
         system += "\n\n" + mem

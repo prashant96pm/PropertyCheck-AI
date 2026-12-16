@@ -13,6 +13,7 @@ import { Empty, ErrorNote, GradeBadge, MockBadge, MockBanner, RiskGauge, SEVERIT
 import PropertyMap from "@/components/MapLazy";
 import ChatPanel from "@/components/ChatPanel";
 import DocumentUploader from "@/components/DocumentUploader";
+import { useT } from "@/lib/i18n";
 
 const TABS = [
   ["overview", "Overview", ShieldCheck], ["records", "Records", FileText], ["chain", "Title chain", GitBranch], ["encumbrances", "Encumbrances & litigation", Landmark],
@@ -34,6 +35,7 @@ export default function PropertyPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const { t } = useT();
 
   const load = useCallback(async () => {
     const [d, r] = await Promise.all([api(`/properties/${id}`), api(`/properties/${id}/records`)]);
@@ -88,10 +90,10 @@ export default function PropertyPage() {
           <p className="mt-1 text-sm text-slate-500">{p.taluk}, {p.district}, {p.state} · ULPIN {p.ulpin || "-"} · Khata {p.khata_no || "-"}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-secondary" onClick={toggleWatch} disabled={!!busy}>{data.watching ? <><EyeOff className="h-4 w-4" /> Unwatch</> : <><Eye className="h-4 w-4" /> Watch</>}</button>
-          <button className="btn-secondary" onClick={refresh} disabled={!!busy}>{busy === "refresh" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Refresh records</button>
-          {user?.organization && <button className="btn-secondary" onClick={addCase} disabled={!!busy}><Scale className="h-4 w-4" /> Add to case</button>}
-          <button className="btn-primary" onClick={report} disabled={!!busy}>{busy === "report" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Verification report</button>
+          <button className="btn-secondary" onClick={toggleWatch} disabled={!!busy}>{data.watching ? <><EyeOff className="h-4 w-4" /> {t("Unwatch")}</> : <><Eye className="h-4 w-4" /> {t("Watch")}</>}</button>
+          <button className="btn-secondary" onClick={refresh} disabled={!!busy}>{busy === "refresh" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} {t("Refresh records")}</button>
+          {user?.organization && <button className="btn-secondary" onClick={addCase} disabled={!!busy}><Scale className="h-4 w-4" /> {t("Add to case")}</button>}
+          <button className="btn-primary" onClick={report} disabled={!!busy}>{busy === "report" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {t("Verification report")}</button>
         </div>
       </div>
       {p.is_mock && <div className="mb-4"><MockBanner /></div>}
@@ -103,7 +105,7 @@ export default function PropertyPage() {
         {TABS.map(([key, label, Icon]) => (
           <button key={key} onClick={() => setTab(key)} className={clsx("flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium",
             tab === key ? "border-brand-700 text-brand-800" : "border-transparent text-slate-500 hover:text-slate-800")}>
-            <Icon className="h-4 w-4" /> {label}
+            <Icon className="h-4 w-4" /> {t(label)}
           </button>
         ))}
       </div>
@@ -121,25 +123,26 @@ export default function PropertyPage() {
 
 function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessment | null; assess: () => void; busy: boolean; stateInfo: any }) {
   const V = a ? VERDICT[a.verdict] : null;
+  const { t, tf } = useT();
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-6">
         <div className="card p-5">
           {!a ? (
-            <Empty title="Not assessed yet"><button className="btn-primary mt-2" onClick={assess} disabled={busy}>Run risk assessment</button></Empty>
+            <Empty title={t("Not assessed yet")}><button className="btn-primary mt-2" onClick={assess} disabled={busy}>{t("Run risk assessment")}</button></Empty>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-6">
                 <RiskGauge score={a.score} grade={a.grade} />
                 <div className="flex-1 space-y-2">
-                  {V && <span className={clsx("inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold", V.cls)}><V.icon className="h-4 w-4" /> {V.label}</span>}
+                  {V && <span className={clsx("inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold", V.cls)}><V.icon className="h-4 w-4" /> {t(V.label)}</span>}
                   <div className="flex flex-wrap gap-3 text-xs text-slate-500">
                     <GradeBadge grade={a.grade} />
-                    <span>Data completeness {Math.round(a.confidence * 100)}%</span>
-                    <span>Method: {a.method}</span>
+                    <span>{t("Data completeness {pct}%", { pct: Math.round(a.confidence * 100) })}</span>
+                    <span>{t("Method: {m}", { m: a.method })}</span>
                     <span>{fmtDate(a.created_at)}</span>
                   </div>
-                  <button className="btn-ghost -ml-3 text-xs" onClick={assess} disabled={busy}>{busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />} Re-run assessment</button>
+                  <button className="btn-ghost -ml-3 text-xs" onClick={assess} disabled={busy}>{busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />} {t("Re-run assessment")}</button>
                 </div>
               </div>
               <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">{a.summary}</p>
@@ -148,17 +151,17 @@ function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessmen
         </div>
         {a && (
           <div className="card">
-            <div className="border-b border-slate-100 px-5 py-3 font-semibold">Risk factors ({a.factors.length})</div>
-            {a.factors.length === 0 ? <p className="p-5 text-sm text-slate-500">No risk factors found in the available records.</p> : (
+            <div className="border-b border-slate-100 px-5 py-3 font-semibold">{t("Risk factors ({n})", { n: a.factors.length })}</div>
+            {a.factors.length === 0 ? <p className="p-5 text-sm text-slate-500">{t("No risk factors found in the available records.")}</p> : (
               <ul className="divide-y divide-slate-100">
                 {a.factors.map((f, i) => (
                   <li key={i} className="flex gap-3 px-5 py-3">
                     <span className={clsx("h-fit shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold uppercase", SEVERITY_STYLE[f.severity])}>{f.severity}</span>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium">{f.title} <span className="text-xs font-normal text-slate-400">+{f.points}</span></p>
+                      <p className="text-sm font-medium">{tf(f.code, f.title)} <span className="text-xs font-normal text-slate-400">+{f.points}</span></p>
                       <p className="text-sm text-slate-600">{f.detail}</p>
                       {f.evidence?.filter((e: any) => e && e.reference).length > 0 && (
-                        <p className="mt-1 text-xs text-slate-400">Source: {f.evidence.filter((e: any) => e && e.reference).map((e: any) => `${e.local_name || e.record_type} ${e.reference}`).join("; ")}</p>
+                        <p className="mt-1 text-xs text-slate-400">{t("Source")}: {f.evidence.filter((e: any) => e && e.reference).map((e: any) => `${e.local_name || e.record_type} ${e.reference}`).join("; ")}</p>
                       )}
                     </div>
                   </li>
@@ -171,18 +174,18 @@ function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessmen
       <div className="space-y-6">
         <PropertyMap properties={[p]} height={300} />
         <div className="card p-5">
-          <h3 className="mb-3 font-semibold">Property</h3>
+          <h3 className="mb-3 font-semibold">{t("Property")}</h3>
           <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
             {[["Owner of record", p.current_owner], ["Address", p.address], ["Land use", p.land_use], ["Area", `${p.area_sqm?.toLocaleString("en-IN")} sq.m (${sqmToSqft(p.area_sqm)} sq.ft)`],
               ["Pincode", p.pincode], ["Record of rights", stateInfo?.ror_name], ["Revenue portal", stateInfo?.revenue_portal], ["Registration", stateInfo?.registration_portal],
               ["Source", `${p.data_source}${p.is_mock ? " (sample)" : ""}`], ["Refreshed", fmtDate(p.last_refreshed_at)]].map(([k, v]) => (
-              <div key={k as string} className="contents"><dt className="text-slate-500">{k}</dt><dd className="text-slate-800">{v || "-"}</dd></div>
+              <div key={k as string} className="contents"><dt className="text-slate-500">{t(k as string)}</dt><dd className="text-slate-800">{v || "-"}</dd></div>
             ))}
           </dl>
         </div>
         {a && a.fraud_signals.length > 0 && (
           <div className="card border-red-200 p-5">
-            <h3 className="mb-2 flex items-center gap-2 font-semibold text-red-800"><AlertOctagon className="h-4 w-4" /> Fraud signals</h3>
+            <h3 className="mb-2 flex items-center gap-2 font-semibold text-red-800"><AlertOctagon className="h-4 w-4" /> {t("Fraud signals")}</h3>
             <ul className="space-y-2 text-sm">{a.fraud_signals.map((f, i) => <li key={i}><b className="text-xs">{f.code.replaceAll("_", " ")}</b>: {f.detail}</li>)}</ul>
           </div>
         )}
