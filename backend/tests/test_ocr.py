@@ -51,3 +51,8 @@ def test_indian_script_digits_normalised():
     assert documents.normalise_digits("सर्वे नं. ४२/१, ೧೨") == "सर्वे नं. 42/1, 12"
     assert documents.classify("यह विक्रय पत्र है। विक्रेता और क्रेता") == "SALE_DEED"
     assert documents.classify("खतौनी की प्रति") == "KHATAUNI"
+
+
+def test_village_field_extraction():
+    assert documents.extract_fields("Survey No: 42/1, Hebbal village")["village"].lower() == "hebbal"
+    assert documents.extract_fields("Village: Kengeri\nSurvey No. 7/2")["village"] == "Kengeri"

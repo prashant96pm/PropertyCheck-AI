@@ -11,6 +11,14 @@ export default function AssistantPage() {
   const [active, setActive] = useState<string | null>(null);
   const [memory, setMemory] = useState<any[]>([]);
   const [key, setKey] = useState(0);
+  const [question, setQuestion] = useState<string | undefined>();
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) {
+      setQuestion(q);
+      window.history.replaceState(null, "", "/assistant");
+    }
+  }, []);
   const load = useCallback(() => {
     api("/assistant/conversations").then(setConvs);
     api("/assistant/memory").then(setMemory);
@@ -37,7 +45,7 @@ export default function AssistantPage() {
             ))}
           </ul>
         </div>
-        <ChatPanel key={active || `new-${key}`} conversationId={active} propertyId={activeConv?.property_id} onConversation={(id) => { setActive(id); load(); }} height={620} />
+        <ChatPanel key={active || `new-${key}`} conversationId={active} propertyId={activeConv?.property_id} onConversation={(id) => { setActive(id); load(); }} height={620} initialQuestion={active ? undefined : question} />
         <div className="card self-start p-4">
           <h3 className="flex items-center gap-2 text-sm font-semibold"><Brain className="h-4 w-4 text-brand-700" /> What Atlas remembers</h3>
           {memory.length === 0 ? <p className="mt-2 text-xs text-slate-500">Nothing yet. Say “remember that…” or share your goals and Atlas will save them.</p> : (

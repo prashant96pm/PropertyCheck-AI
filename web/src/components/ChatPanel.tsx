@@ -20,8 +20,8 @@ const SUGGESTIONS_GENERAL = [
   "Karnataka, Bengaluru Urban, village Hebbal, survey no 42/1",
 ];
 
-export default function ChatPanel({ conversationId, propertyId, onConversation, height = 560 }: {
-  conversationId?: string | null; propertyId?: string | null; onConversation?: (id: string) => void; height?: number;
+export default function ChatPanel({ conversationId, propertyId, onConversation, height = 560, initialQuestion }: {
+  conversationId?: string | null; propertyId?: string | null; onConversation?: (id: string) => void; height?: number; initialQuestion?: string;
 }) {
   const [cid, setCid] = useState<string | null>(conversationId || null);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -43,6 +43,15 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, busy]);
 
+  const asked = useRef(false);
+  useEffect(() => {
+    if (initialQuestion && !conversationId && !asked.current) {
+      asked.current = true;
+      send(initialQuestion);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuestion]);
+
   async function send(text: string) {
     if (!text.trim() || busy) return;
     setBusy(true);
@@ -51,14 +60,17 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
     setMessages((m) => [...m, { id: "tmp", role: "user", content: text }]);
     try {
       let id = cid;
+      let created: string | null = null;
       if (!id) {
         const c = await api("/assistant/conversations", { method: "POST", body: { property_id: propertyId || null } });
         id = c.id;
         setCid(id);
-        onConversation?.(c.id);
+        created = c.id;
       }
       const r = await api(`/assistant/conversations/${id}/messages`, { method: "POST", body: { content: text } });
       setMessages((m) => [...m.filter((x) => x.id !== "tmp"), { id: "u" + r.message.id, role: "user", content: text }, r.message]);
+      // Tell the parent only once the reply is saved, so a remount that reloads the conversation includes it.
+      if (created) onConversation?.(created);
     } catch (e: any) {
       setError(e.message);
       setMessages((m) => m.filter((x) => x.id !== "tmp"));

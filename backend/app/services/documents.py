@@ -34,6 +34,7 @@ PATTERNS = {
     "date": r"\b(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{4}-\d{2}-\d{2})\b",
     "amount_inr": r"(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.\d+)?)",
     "khata_no": r"khata\s*(?:no\.?|number)?\s*[:.]?\s*([0-9][0-9A-Za-z/\-]*)",
+    "village": r"(?:village|grama|gaon|mouza)\s*[:\-]\s*([A-Za-z][A-Za-z ]{1,40}?)\s*(?:,|\n|$)|\b([A-Z][a-z]{2,30})[ \t]+village\b",
     "area": r"([0-9][0-9,.]*)\s*(sq\.?\s?(?:ft|feet|m|mt|meters|yards)|acres?|guntas?|hectares?|cents?)",
 }
 PARTY_PATTERNS = {
@@ -154,7 +155,11 @@ def extract_fields(text: str) -> dict:
     for k, p in PATTERNS.items():
         found = re.findall(p, text, re.I)
         if found:
-            vals = [" ".join(f) if isinstance(f, tuple) else f for f in found]
+            vals = [" ".join(x for x in f if x).strip() if isinstance(f, tuple) else f for f in found]
+            if k == "village":
+                vals = [v for v in vals if v.lower() not in {"the", "said", "this", "same", "that", "revenue"}]
+                if not vals:
+                    continue
             out[k] = vals[0] if k not in ("date", "amount_inr") else vals[:5]
     for k, p in PARTY_PATTERNS.items():
         mm = re.search(p, text)
