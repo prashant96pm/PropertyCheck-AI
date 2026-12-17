@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Bot, Building2, FileCheck2, FileText, GitBranch, Landmark, Map, Scale, Search, ShieldAlert, Upload, Workflow } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { LanguageSelect } from "@/components/LanguageSelect";
-import { msg, useT } from "@/lib/i18n";
+import { loc, msg, useT } from "@/lib/i18n";
 
 const FEATURES = [
   { icon: Search, title: msg("Pan-India property search"), body: msg("Find parcels by state, district, village and survey number, by owner name, address, ULPIN or on the map.") },
@@ -58,10 +58,10 @@ export default function Landing() {
           </div>
         </div>
         <div className="card overflow-hidden">
-          <div className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500">Sy. No. 42/1 · Kondapur · Rangareddy · Telangana <span className="ml-2 rounded bg-orange-100 px-1.5 text-orange-800">{t("sample")}</span></div>
+          <div className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500">{t("Sy. No. {n}", { n: "42/1" })} · {loc("Kondapur")} · {loc("Rangareddy")} · {loc("Telangana")} <span className="ml-2 rounded bg-orange-100 px-1.5 text-orange-800">{t("sample")}</span></div>
           <div className="space-y-3 p-5 text-sm">
             {SAMPLE_DOCS.map((a) => (
-              <div key={a} className="flex justify-between"><span>{t(a)}</span><span className="font-medium text-green-700">{t("Ready")}</span></div>
+              <div key={a} className="flex justify-between"><span>{a === "ROR-1B / Pahani" ? loc(a) : t(a)}</span><span className="font-medium text-green-700">{t("Ready")}</span></div>
             ))}
             <div className="rounded-lg bg-brand-50 p-3">
               <p className="font-semibold text-brand-900">{t("Verdict")}: {t("Go with conditions")} · {t("risk {score}/100", { score: 32 })}</p>

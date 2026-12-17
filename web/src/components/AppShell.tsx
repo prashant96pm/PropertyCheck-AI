@@ -9,9 +9,11 @@ import {
 import { useAuth } from "./auth";
 import { Spinner } from "./ui";
 import { Logo } from "./Logo";
-import { isLang, useT, type Lang } from "@/lib/i18n";
+import { isLang, loc, msg, useT, type Lang } from "@/lib/i18n";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { api } from "@/lib/api";
+
+const ROLE_LABEL: Record<string, string> = { user: msg("User"), analyst: msg("Analyst"), org_admin: msg("Organisation admin"), admin: msg("Platform admin") };
 
 const ORG_LABEL: Record<string, string> = {
   bank: "Bank workspace", nbfc: "NBFC workspace", legal: "Legal workspace", government: "Government workspace", developer: "Developer workspace", enterprise: "Enterprise workspace",
@@ -71,7 +73,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       })}
       <div className="mt-auto border-t border-slate-200 pt-3">
         <div className="px-3 text-sm font-medium text-slate-800">{user.name}</div>
-        <div className="px-3 text-xs text-slate-500">{org ? `${org.name} · ${user.role.replace("_", " ")}` : user.role === "admin" ? t("Platform admin") : t("Individual")}</div>
+        <div className="px-3 text-xs text-slate-500">{org ? `${loc(org.name)} · ${t(ROLE_LABEL[user.role] ?? user.role)}` : user.role === "admin" ? t("Platform admin") : t("Individual")}</div>
         <button onClick={logout} className="btn-ghost mt-2 w-full justify-start"><LogOut className="h-4 w-4" /> {t("Sign out")}</button>
       </div>
     </nav>

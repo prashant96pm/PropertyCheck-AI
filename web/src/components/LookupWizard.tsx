@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, FileCheck2, FileClock, FileSearch, FileText, Landmark, Loader2, Map, ScrollText, ShieldCheck } from "lucide-react";
 import { api } from "@/lib/api";
-import { useT } from "@/lib/i18n";
+import { loc, useT } from "@/lib/i18n";
 import { ErrorNote } from "./ui";
 
 type Cov = { state_code: string; state: string; districts: string[]; ror_name: string; urban_record: string; live: boolean; available: boolean };
@@ -47,8 +47,8 @@ export default function LookupWizard({ initial }: { initial?: { survey_no?: stri
     setF((x) => ({ ...x, village: initial?.village || x.village, survey_no: initial?.survey_no || x.survey_no }));
   }, [initial?.village, initial?.survey_no]);
   const st = cov.find((s) => s.state_code === state);
-  const states = useMemo(() => cov.filter((s) => s.state.toLowerCase().includes(filter.toLowerCase())), [cov, filter]);
-  const docLabel = (key: string) => (key === "ROR" && st ? st.ror_name : key === "KHATA" && st ? st.urban_record : t(DOCS.find((d) => d.key === key)!.label));
+  const states = useMemo(() => cov.filter((s) => s.state.toLowerCase().includes(filter.toLowerCase()) || loc(s.state).includes(filter)), [cov, filter]);
+  const docLabel = (key: string) => (key === "ROR" && st ? loc(st.ror_name) : key === "KHATA" && st ? loc(st.urban_record) : t(DOCS.find((d) => d.key === key)!.label));
 
   async function retrieve(e: React.FormEvent) {
     e.preventDefault();
@@ -85,7 +85,7 @@ export default function LookupWizard({ initial }: { initial?: { survey_no?: stri
         {step > 0 && (
           <p className="mb-4 flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-brand-50 px-2.5 py-1 font-medium text-brand-800">{docLabel(doc)}</span>
-            {st && step > 1 && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{st.state}</span>}
+            {st && step > 1 && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{loc(st.state)}</span>}
             {district && step > 2 && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{district}</span>}
           </p>
         )}
@@ -114,7 +114,7 @@ export default function LookupWizard({ initial }: { initial?: { survey_no?: stri
               {states.map((s) => (
                 <button key={s.state_code} disabled={!s.available} onClick={() => { setState(s.state_code); setDistrict(""); setStep(2); }}
                   className="rounded-lg border border-slate-200 px-3 py-2.5 text-left text-sm hover:border-brand-400 hover:bg-brand-50/50 disabled:cursor-not-allowed disabled:opacity-50">
-                  <span className="block font-medium">{s.state}</span>
+                  <span className="block font-medium">{loc(s.state)}</span>
                   <span className={clsx("text-[11px]", s.live ? "text-green-700" : s.available ? "text-orange-700" : "text-slate-500")}>
                     {s.live ? t("Live") : s.available ? t("SAMPLE DATA") : t("Not connected")}
                   </span>
@@ -140,14 +140,14 @@ export default function LookupWizard({ initial }: { initial?: { survey_no?: stri
           <form onSubmit={retrieve} className="grid gap-4 sm:grid-cols-2">
             <h2 className="text-lg font-semibold sm:col-span-2">{t("Enter land details")}</h2>
             <div><label className="label" htmlFor="lw-1">{t("Taluk / hobli / mandal (optional)")}</label><input id="lw-1" className="input" value={f.taluk} onChange={(e) => setF({ ...f, taluk: e.target.value })} /></div>
-            <div><label className="label" htmlFor="lw-2">{t("Village / locality")}</label><input id="lw-2" className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder={t("e.g. {name}", { name: "Hebbal" })} /></div>
+            <div><label className="label" htmlFor="lw-2">{t("Village / locality")}</label><input id="lw-2" className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder={t("e.g. {name}", { name: loc("Hebbal") })} /></div>
             <div><label className="label" htmlFor="lw-3">{t("Survey / gut / khasra no.")}</label><input id="lw-3" className="input" required value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} placeholder={t("e.g. {name}", { name: "42/1" })} /></div>
             <div><label className="label" htmlFor="lw-4">{t("Khata / patta no. (optional)")}</label><input id="lw-4" className="input" value={f.khata_no} onChange={(e) => setF({ ...f, khata_no: e.target.value })} /></div>
             <div className="sm:col-span-2">
               <button className="btn-primary w-full py-3" disabled={busy}>
                 {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("Retrieving records…")}</> : <><FileSearch className="h-4 w-4" /> {t("Get {doc}", { doc: docLabel(doc) })}</>}
               </button>
-              {!st.live && <p className="mt-2 text-xs text-orange-700">{t("No live source is configured for {state}, so results will be labelled sample data.", { state: st.state })}</p>}
+              {!st.live && <p className="mt-2 text-xs text-orange-700">{t("No live source is configured for {state}, so results will be labelled sample data.", { state: loc(st.state) })}</p>}
             </div>
             <div className="sm:col-span-2"><ErrorNote error={error} /></div>
           </form>

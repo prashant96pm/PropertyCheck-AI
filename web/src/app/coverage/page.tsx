@@ -3,7 +3,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { LanguageSelect } from "@/components/LanguageSelect";
-import { useT } from "@/lib/i18n";
+import { loc, msg, useT } from "@/lib/i18n";
+
+// Connector names as the server reports them, marked for translation.
+msg("Surepass (licensed aggregator)");
+msg("Authorised partner API");
+msg("Mock data (synthetic, clearly labelled)");
 
 export default function CoveragePage() {
   const { t } = useT();
@@ -25,7 +30,7 @@ export default function CoveragePage() {
         <>
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
             {d.connectors.map((c: any) => (
-              <span key={c.id} className="rounded-full bg-slate-100 px-3 py-1">{c.name}: {c.configured ? t("configured") : t("not configured")}{c.states?.length ? ` (${c.states.join(", ")})` : ""}</span>
+              <span key={c.id} className="rounded-full bg-slate-100 px-3 py-1">{t(c.name)}: {c.configured ? t("configured") : t("not configured")}{c.states?.length ? ` (${c.states.map(loc).join(", ")})` : ""}</span>
             ))}
           </div>
           <div className="card mt-6 overflow-x-auto">
@@ -34,9 +39,9 @@ export default function CoveragePage() {
               <tbody className="divide-y divide-slate-100">
                 {d.states.map((s: any) => (
                   <tr key={s.state_code}>
-                    <td className="td font-medium">{s.state}</td><td className="td">{s.ror_name}</td><td className="td">{s.urban_record}</td>
-                    <td className="td text-xs">{s.revenue_portal}<br />{s.registration_portal}</td>
-                    <td className="td text-xs">{s.districts.join(", ")}</td>
+                    <td className="td font-medium">{loc(s.state)}</td><td className="td">{loc(s.ror_name)}</td><td className="td">{loc(s.urban_record)}</td>
+                    <td className="td text-xs">{loc(s.revenue_portal)}<br />{loc(s.registration_portal)}</td>
+                    <td className="td text-xs">{s.districts.map(loc).join(", ")}</td>
                     <td className="td">{s.live ? <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">{t("Live")}</span> : s.available ? <span className="rounded bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">{t("Sample data")}</span> : <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{t("Not connected")}</span>}</td>
                   </tr>
                 ))}

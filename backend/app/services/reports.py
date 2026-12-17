@@ -13,7 +13,7 @@ from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, 
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.i18n import Translator, normalize
+from app.i18n import Translator, infer_params, normalize
 from app.models import Property, Report, RiskAssessment
 from app.services import analysis
 from app.services import records as rs
@@ -111,9 +111,14 @@ def render_pdf(snap: dict, path: Path, lang: str = "en") -> None:
     def status(v: str | None) -> str:
         return t(v, None, (v or "").upper()) if v else "-"
 
+    n = t.loc
+
     def detail(code: str, params: dict | None, fallback: str) -> str:
         if params is None:
-            return fallback
+            params = infer_params(f"detail.{code}", fallback)
+            if params is None:
+                return fallback
+        params = {k: n(v) if isinstance(v, str) and k != "kind" else v for k, v in params.items()}
         q = {**params, "kind": t(f"kind.{params['kind']}", None, params["kind"])} if params.get("kind") else params
         return t.own(f"detail.{code}", q, fallback)
 
@@ -126,15 +131,15 @@ def render_pdf(snap: dict, path: Path, lang: str = "en") -> None:
         story += [P(f"<b>{fx(t('pdf.sample_label'))}</b> {fx(t('pdf.sample_body'))}", warn), Spacer(1, 8)]
     area = t("pdf.area_value", {"sqm": f"{p['area_sqm']:,.1f}", "sqft": f"{p['area_sqm'] * 10.7639:,.0f}"}) if p["area_sqm"] else "-"
     story += [P(f"1. {fx(t('pdf.section.property'))}", h2), table(["pdf.field", "pdf.value"], [
-        [t("pdf.address"), p["address"]], [t("pdf.state_district"), f"{p['state']} / {p['district']}"], [t("pdf.taluk_village"), f"{p['taluk']} / {p['village']}"],
-        [t("pdf.survey_no"), p["survey_no"]], [t("pdf.khata_no"), p["khata_no"]], ["ULPIN", p["ulpin"]], [t("pdf.land_use"), p["land_use"]],
-        [t("pdf.area"), area], [t("pdf.owner"), p["current_owner"]],
-        [t("pdf.source"), f"{p['data_source']}{' (' + t('pdf.mock') + ')' if is_mock else ''}"]], [45 * mm, 125 * mm])]
+        [t("pdf.address"), n(p["address"])], [t("pdf.state_district"), f"{n(p['state'])} / {n(p['district'])}"], [t("pdf.taluk_village"), f"{n(p['taluk'])} / {n(p['village'])}"],
+        [t("pdf.survey_no"), p["survey_no"]], [t("pdf.khata_no"), p["khata_no"]], ["ULPIN", p["ulpin"]], [t("pdf.land_use"), n(p["land_use"])],
+        [t("pdf.area"), area], [t("pdf.owner"), n(p["current_owner"])],
+        [t("pdf.source"), t("pdf.source_sample") if is_mock else n(p["data_source"])]], [45 * mm, 125 * mm])]
 
     gc = GRADE_COLORS.get(a["grade"], "#334155")
     verdict = t(VERDICT_LABEL.get(a["verdict"], ""), None, a["verdict"].replace("_", " "))
     line = t("pdf.verdict_line", {"score": a["score"], "grade": t(f"grade.{a['grade']}", None, a["grade"]),
-                                  "pct": round((a["confidence"] or 0) * 100), "method": a["method"]})
+                                  "pct": round((a["confidence"] or 0) * 100), "method": t(f"pdf.method.{a['method']}", None, a["method"])})
     story += [P(f"2. {fx(t('pdf.section.verdict'))}", h2),
               P(f"<font color='{gc}'><b>{fx(verdict)}</b></font> &nbsp; {fx(line)}"), Spacer(1, 4), P(fx(_summary(a, t)))]
 
@@ -142,7 +147,7 @@ def render_pdf(snap: dict, path: Path, lang: str = "en") -> None:
     if a["factors"]:
         story.append(table(["pdf.col.severity", "pdf.col.factor", "pdf.col.detail", "pdf.col.source"], [
             [t(f"severity.{f['severity']}", None, f["severity"].upper()), t(f"factor.{f['code']}", None, f["title"]), detail(f["code"], f.get("params"), f["detail"]),
-             "; ".join(f"{e.get('local_name') or e.get('record_type', '')} {e.get('reference') or ''}" for e in f["evidence"] if e)] for f in a["factors"]],
+             "; ".join(f"{n(e.get('local_name') or e.get('record_type', ''))} {e.get('reference') or ''}" for e in f["evidence"] if e)] for f in a["factors"]],
             [18 * mm, 38 * mm, 80 * mm, 34 * mm]))
     else:
         story.append(P(fx(t("pdf.no_factors"))))
@@ -153,18 +158,18 @@ def render_pdf(snap: dict, path: Path, lang: str = "en") -> None:
               P(fx(t("pdf.chain_line", {"from": tc.get("covered_from"), "n": tc.get("total_transfers"), "status": chain_status, "score": tc.get("completeness_score")}))),
               Spacer(1, 4),
               table(["#", "pdf.col.date", "pdf.col.type", "pdf.col.from", "pdf.col.to", "pdf.col.deed_office", "pdf.col.consideration"], [
-                  [tr["seq"], tr["transfer_date"], tr["transfer_type"], tr["from_party"], tr["to_party"],
-                   Markup(f"{fx(tr['deed_no'])}<br/>{fx(tr['registration_office'])}"), _inr(tr["consideration_inr"])]
+                  [tr["seq"], tr["transfer_date"], n(tr["transfer_type"]), n(tr["from_party"]), n(tr["to_party"]),
+                   Markup(f"{fx(tr['deed_no'])}<br/>{fx(n(tr['registration_office']))}"), _inr(tr["consideration_inr"])]
                   for tr in snap["transfers"]], [8 * mm, 20 * mm, 26 * mm, 28 * mm, 28 * mm, 38 * mm, 22 * mm])]
 
     story += [P(f"5. {fx(t('pdf.section.encumbrances'))}", h2)]
     story.append(table(["pdf.col.type", "pdf.col.holder", "pdf.col.amount", "pdf.col.created", "pdf.col.released", "pdf.col.status"], [
-        [t(f"kind.{e['kind']}", None, e["kind"]), e["holder"], _inr(e["amount_inr"]), e["created_on"], e["released_on"] or "-", status(e["status"])] for e in snap["encumbrances"]],
+        [t(f"kind.{e['kind']}", None, e["kind"]), n(e["holder"]), _inr(e["amount_inr"]), e["created_on"], e["released_on"] or "-", status(e["status"])] for e in snap["encumbrances"]],
         [22 * mm, 45 * mm, 28 * mm, 25 * mm, 25 * mm, 25 * mm]) if snap["encumbrances"] else P(fx(t("pdf.no_encumbrances"))))
 
     story += [P(f"6. {fx(t('pdf.section.litigation'))}", h2)]
     story.append(table(["pdf.col.case", "pdf.col.court", "pdf.col.type", "pdf.col.parties", "pdf.col.status"], [
-        [c["case_no"], c["court"], c["case_type"], c["parties"], status(c["status"])] for c in snap["litigation"]],
+        [c["case_no"], n(c["court"]), n(c["case_type"]), n(c["parties"]), status(c["status"])] for c in snap["litigation"]],
         [25 * mm, 45 * mm, 35 * mm, 45 * mm, 20 * mm]) if snap["litigation"] else P(fx(t("pdf.no_cases"))))
 
     if a["fraud_signals"]:
@@ -174,7 +179,7 @@ def render_pdf(snap: dict, path: Path, lang: str = "en") -> None:
 
     story += [PageBreak(), P(fx(t("pdf.section.annexure")), h2),
               table(["pdf.col.record", "pdf.col.reference", "pdf.col.office", "pdf.col.period", "pdf.col.retrieved"], [
-                  [r["local_name"], r["source_reference"], r["source_office"],
+                  [n(r["local_name"]), r["source_reference"], n(r["source_office"]),
                    t("pdf.period", {"from": r["period_from"], "to": r["period_to"]}) if r["period_to"] else (r["period_from"] or ""), r["retrieved_at"][:10]]
                   for r in snap["records"]], [35 * mm, 35 * mm, 50 * mm, 30 * mm, 20 * mm]),
               Spacer(1, 10), P(fx(t("pdf.disclaimer")), small)]

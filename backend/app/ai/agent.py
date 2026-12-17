@@ -17,9 +17,11 @@ from sqlalchemy.orm import Session
 from app.ai import llm
 from app.connectors.registry import coverage
 from app.connectors.states import STATES, resolve_state
+from app.i18n import Translator, delocalize, group_in, infer_params
 from app.models import Conversation, MemoryFact, Message, Property, User
 from app.services import analysis
 from app.services import records as rs
+from app.services.reports import VERDICT_LABEL
 
 LANGUAGE_NAMES = {"hi": "Hindi", "bn": "Bengali", "mr": "Marathi", "te": "Telugu", "ta": "Tamil", "gu": "Gujarati", "kn": "Kannada",
                   "ml": "Malayalam", "or": "Odia", "pa": "Punjabi", "as": "Assamese", "kok": "Konkani"}
@@ -239,12 +241,19 @@ def _fmt_inr(v):
 
 
 def fallback_answer(ctx: AgentContext, message: str) -> str:
-    """Deterministic answers when Gemini is not configured. Uses the same tools."""
+    """Deterministic answers when Gemini is not configured. Uses the same tools, and answers in the
+    user's interface language (names and places through the glossary; numbers as recorded)."""
+    t = Translator(ctx.user.preferred_language)
+    n = t.loc
+    said = message
+    money = _fmt_inr if t.lang == "en" else (lambda v: "₹" + group_in(v) if v else "-")
+    # Place names typed in the user's script are matched against the records' English spelling.
+    message = delocalize(message, t.lang)
     m = message.lower()
     if m.startswith("remember") or "remember that" in m:
-        fact = re.sub(r"^(please\s+)?remember( that)?\s*", "", message, flags=re.I).strip()
+        fact = re.sub(r"^(please\s+)?remember( that)?\s*", "", said, flags=re.I).strip()
         ctx.remember_fact(fact)
-        return f"Noted. I'll remember: \"{fact}\"."
+        return t("bot.noted", {"fact": fact})
 
     if not ctx.conversation.property_id:
         st = next((s for s in STATES.values() if s.name.lower() in m), None)
@@ -263,51 +272,69 @@ def fallback_answer(ctx: AgentContext, message: str) -> str:
                 if vil:
                     res = ctx.find_property(st.name, district, vil.group(1).strip(), sm.group(1))
                     if "error" in res:
-                        return f"I couldn't retrieve that parcel: {res['error']}"
+                        return t("bot.retrieve_failed", {"error": res["error"]})
         if not ctx.conversation.property_id:
             if st or "coverage" in m or "which states" in m:
                 cov = ctx.check_coverage(st.name if st else "")["coverage"]
-                rows = "\n".join(f"- {c['state']}: {c['ror_name']}, EC, {c['urban_record']} ({'live' if c['live'] else 'mock data'})" for c in cov[:25])
-                return f"Here's the record coverage:\n{rows}\n\nTo look up a parcel, give me the state, district, village and survey number."
-            return ("I can look up land records, trace a 30-year title chain, check encumbrances and court cases, score legal risk and verify an owner. "
-                    "Tell me the property's state, district, village and survey number (for example: \"Karnataka, Bengaluru Urban, village Hebbal, survey no 42/1\"), "
-                    "or open a property and ask me from its page.")
+                rows = "\n".join(t("bot.coverage_row", {"state": n(c["state"]), "ror": n(c["ror_name"]), "urban": n(c["urban_record"]),
+                                                       "status": t("bot.live" if c["live"] else "bot.mock")}) for c in cov[:25])
+                return t("bot.coverage", {"rows": rows})
+            return t("bot.intro")
 
     prop = ctx._prop(None)
-    mock = " (SAMPLE data, not a government record)" if prop.is_mock else ""
+    mock = t("bot.mock_suffix") if prop.is_mock else ""
     parts = []
     owner_q = any(k in m for k in ["owner", "who owns", "belongs", "verify"])
     claimed = re.search(r"(?i:is|does)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\s+(?:the\s+)?(?:owner|own)", message)
     if claimed:
         v = ctx.verify_owner(claimed.group(1))
-        parts.append(f"**Ownership check for {claimed.group(1)}: {v['result']}**{mock}\n" + "\n".join(
-            f"- {c['source']}: {c['owner_of_record']} ({'match' if c['match'] else 'no match'}, {c['similarity']:.0%})" for c in v["checks"]))
+        parts.append(t("bot.ownership_check", {"name": n(claimed.group(1)), "result": v["result"] if t.lang == "en" else t(f"verify.{v['result']}", None, v["result"]), "mock": mock}) + "\n" + "\n".join(
+            t("bot.check_row", {"source": n(c["source"]), "owner": n(c["owner_of_record"]), "match": t("bot.match" if c["match"] else "bot.no_match"),
+                                "pct": round(c["similarity"] * 100)}) for c in v["checks"]))
     elif owner_q:
         recs = ctx.get_land_records("", ["ROR", "SALE_DEED"])["records"]
-        lines = [f"- {r['local_name']} ({r['source_reference']}): {r['data'].get('owner') or r['data'].get('purchaser')}" for r in recs]
-        parts.append(f"**Owner of record**{mock}\n" + "\n".join(lines))
+        lines = [t("bot.owner_row", {"record": n(r["local_name"]), "ref": r["source_reference"], "owner": n(r["data"].get("owner") or r["data"].get("purchaser"))}) for r in recs]
+        parts.append(t("bot.owner_title", {"mock": mock}) + "\n" + "\n".join(lines))
     if any(k in m for k in ["title", "chain", "history", "previous owner", "30 year", "30-year"]):
         ch = ctx.get_title_chain()
-        lines = [f"{l['seq']}. {l['date']}: {l['type']}, {l['from']} → {l['to']} (deed {l['deed_no']}, {_fmt_inr(l['consideration_inr'])})" for l in ch["links"]]
-        status = "continuous" if not ch["breaks"] else f"{len(ch['breaks'])} break(s) found"
-        parts.append(f"**Title chain** since {ch['covered_from']} ({status}, completeness {ch['completeness_score']}/100){mock}\n" + "\n".join(lines))
+        lines = [t("bot.chain_row", {"seq": l["seq"], "date": l["date"], "type": n(l["type"]), "from": n(l["from"]), "to": n(l["to"]), "deed": l["deed_no"],
+                                     "amount": money(l["consideration_inr"])}) for l in ch["links"]]
+        status = t("bot.continuous") if not ch["breaks"] else t("bot.breaks", {"n": len(ch["breaks"])})
+        parts.append(t("bot.chain_title", {"from": ch["covered_from"], "status": status, "score": ch["completeness_score"], "mock": mock}) + "\n" + "\n".join(lines))
     if any(k in m for k in ["encumbrance", "mortgage", "loan", "charge", "lien", " ec"]) or m.startswith("ec"):
         es = ctx.get_encumbrances()["encumbrances"]
         if not es:
-            parts.append(f"**Encumbrances:** none recorded in the EC period{mock}.")
+            parts.append(t("bot.enc_none", {"mock": mock}))
         else:
-            parts.append(f"**Encumbrances**{mock}\n" + "\n".join(f"- {e['kind'].title()} to {e['holder']}, {_fmt_inr(e['amount_inr'])}, {e['created_on']} → {e['released_on'] or 'ACTIVE'} (deed {e['deed_no']})" for e in es))
+            parts.append(t("bot.enc_title", {"mock": mock}) + "\n" + "\n".join(
+                t("bot.enc_row", {"kind": e["kind"].title() if t.lang == "en" else t(f"kind.{e['kind']}", None, e["kind"]), "holder": n(e["holder"]),
+                                  "amount": money(e["amount_inr"]), "from": e["created_on"], "to": e["released_on"] or t("bot.active"), "deed": e["deed_no"]}) for e in es))
     if any(k in m for k in ["court", "case", "litigation", "dispute", "suit"]):
         cs = ctx.search_litigation()["cases"]
-        parts.append(f"**Litigation**{mock}\n" + ("\n".join(f"- {c['case_no']} {c['case_type']} at {c['court']}: {c['status']}" for c in cs) if cs else "- No cases found in the checked courts."))
+        parts.append(t("bot.lit_title", {"mock": mock}) + "\n" + ("\n".join(
+            t("bot.lit_row", {"case": c["case_no"], "type": n(c["case_type"]), "court": n(c["court"]), "status": t(c["status"], None, c["status"])}) for c in cs)
+            if cs else t("bot.lit_none")))
     if any(k in m for k in ["risk", "safe", "buy", "fraud", "red flag", "should i", "verdict", "score", "lend"]) or not parts:
         ra = ctx.get_risk_assessment()
-        top = "\n".join(f"- [{f['severity'].upper()}] {f['title']}: {f['detail']}" for f in ra["factors"][:6]) or "- No risk factors found."
-        parts.append(f"**Risk score {ra['score']}/100 ({ra['grade']}), verdict: {ra['verdict'].replace('_', ' ')}**{mock}\n{top}")
+
+        def detail(f):
+            params = f.get("params") or infer_params(f"detail.{f['code']}", f["detail"])
+            if not params:
+                return f["detail"]
+            q = {k: n(v) if isinstance(v, str) and k != "kind" else v for k, v in params.items()}
+            if q.get("kind"):
+                q["kind"] = t(f"kind.{q['kind']}", None, q["kind"])
+            return t.own(f"detail.{f['code']}", q, f["detail"])
+
+        top = "\n".join(t("bot.risk_row", {"sev": t(f"severity.{f['severity']}", None, f["severity"]).upper(), "title": t(f"factor.{f['code']}", None, f["title"]),
+                                           "detail": detail(f)}) for f in ra["factors"][:6]) or t("bot.risk_none")
+        verdict = t(VERDICT_LABEL.get(ra["verdict"], ""), None, ra["verdict"].replace("_", " ")) if t.lang != "en" else ra["verdict"].replace("_", " ")
+        parts.append(t("bot.risk_title", {"score": ra["score"], "grade": ra["grade"] if t.lang == "en" else t(f"grade.{ra['grade']}", None, ra["grade"]),
+                                          "verdict": verdict, "mock": mock}) + "\n" + top)
     if any(k in m for k in ["record", "document", "rtc", "7/12", "khata", "patta", "deed", "khatauni"]) and not owner_q:
         recs = ctx.get_land_records()["records"]
-        parts.append("**Available records**\n" + "\n".join(f"- {r['local_name']} ({r['source_reference']}), {r['source_office']}" for r in recs))
-    parts.append("_This is information from the records above, not legal advice. Get an advocate's title opinion before you transact._")
+        parts.append(t("bot.records_title") + "\n" + "\n".join(t("bot.records_row", {"record": n(r["local_name"]), "ref": r["source_reference"], "office": n(r["source_office"])}) for r in recs))
+    parts.append(t("bot.disclaimer"))
     return "\n\n".join(parts)
 
 

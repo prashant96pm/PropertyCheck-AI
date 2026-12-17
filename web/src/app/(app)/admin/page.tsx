@@ -5,15 +5,16 @@ import { useAuth } from "@/components/auth";
 import { Download } from "lucide-react";
 import { Bars, GradeBars, PageHeader, Spinner, Stat } from "@/components/ui";
 import Columns from "@/components/Columns";
-import { LANGUAGES, msg, useT } from "@/lib/i18n";
+import { LANGUAGES, loc, msg, useT } from "@/lib/i18n";
 
 const METRICS: [string, string][] = [["lookups", msg("Record lookups")], ["assessments", msg("Risk assessments")], ["reports", msg("Reports")], ["documents", msg("Documents read")],
   ["questions", msg("Questions to BhuVani")], ["api_calls", msg("API calls")], ["signups", msg("Sign-ups")]];
-const langName = (c: string) => LANGUAGES.find((l) => l.code === c)?.label || c;
+const langName = (c: string, t: (k: string) => string) => (c === "en" ? t("English") : LANGUAGES.find((l) => l.code === c)?.label || c);
 const TABS: [string, string][] = [["usage", msg("Usage")], ["overview", msg("Overview")], ["users", msg("Users")], ["organisations", msg("Organisations")], ["audit", msg("Audit log")], ["connectors", msg("Connectors")]];
 const TOTALS: [string, string][] = [["users", msg("Users")], ["organizations", msg("Organisations")], ["properties", msg("Properties")], ["assessments", msg("Risk assessments")], ["reports", msg("Reports")],
   ["documents", msg("Documents")], ["conversations", msg("AI conversations")], ["api_calls", msg("API calls")]];
 const ROLES: [string, string][] = [["user", msg("User")], ["analyst", msg("Analyst")], ["org_admin", msg("Organisation admin")], ["admin", msg("Platform admin")]];
+const AI_BACKEND: Record<string, string> = { disabled: msg("not configured") };
 const PLANS: [string, string][] = [["free", msg("Free")], ["trial", msg("Trial")], ["business", msg("Business")], ["enterprise", msg("Enterprise")], ["government", msg("Government")]];
 const ORG_TYPES: Record<string, string> = { bank: msg("Bank"), nbfc: msg("NBFC / HFC"), legal: msg("Law firm / advocate"), government: msg("Government department"), developer: msg("Real-estate developer"), enterprise: msg("Other enterprise") };
 const label = (pairs: [string, string][], k: string) => pairs.find(([v]) => v === k)?.[1] ?? k;
@@ -47,7 +48,7 @@ export default function AdminPage() {
 
   return (
     <>
-      <PageHeader title={t("Administration")} subtitle={t("AI backend: {backend}", { backend: s.ai_backend })} />
+      <PageHeader title={t("Administration")} subtitle={t("AI backend: {backend}", { backend: t(AI_BACKEND[s.ai_backend] ?? s.ai_backend) })} />
       <div role="tablist" aria-label={t("Admin sections")} className="mb-5 flex flex-wrap gap-2">{TABS.map(([k, l]) => (
         <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "btn-primary" : "btn-secondary"} onClick={() => setTab(k)}>{t(l)}</button>))}</div>
       {tab === "usage" && (!usage ? <Spinner /> : (
@@ -93,7 +94,7 @@ export default function AdminPage() {
             </div>
             <div className="card p-5">
               <h3 className="mb-3 text-sm font-semibold">{t("Users by language")}</h3>
-              <Bars data={Object.entries(usage.languages).sort((a: any, b: any) => b[1] - a[1]).map(([c, n]: any) => ({ label: langName(c), value: n }))} />
+              <Bars data={Object.entries(usage.languages).sort((a: any, b: any) => b[1] - a[1]).map(([c, n]: any) => ({ label: langName(c, t), value: n }))} />
             </div>
           </div>
           <div className="card overflow-x-auto">
@@ -103,7 +104,7 @@ export default function AdminPage() {
                 const pct = o.pct ?? 0;
                 const tone = pct >= 100 ? "bg-red-600" : pct >= 80 ? "bg-amber-500" : "bg-brand-700";
                 return (
-                  <tr key={o.id}><td className="td">{o.name}</td><td className="td text-xs">{t(label(PLANS, o.plan))}</td>
+                  <tr key={o.id}><td className="td">{loc(o.name)}</td><td className="td text-xs">{t(label(PLANS, o.plan))}</td>
                     <td className="td text-right tabular-nums">{o.lookups.toLocaleString("en-IN")}</td><td className="td text-right tabular-nums">{o.api_calls.toLocaleString("en-IN")}</td>
                     <td className="td min-w-[14rem]">
                       <div className="flex items-center gap-2">
@@ -124,7 +125,7 @@ export default function AdminPage() {
           </div>
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
             <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Assessments by grade")}</h3><GradeBars counts={s.grades} /></div>
-            <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Properties by state")}</h3><Bars data={s.properties_by_state.slice(0, 12).map((x: any) => ({ label: x.state, value: x.count }))} /></div>
+            <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Properties by state")}</h3><Bars data={s.properties_by_state.slice(0, 12).map((x: any) => ({ label: loc(x.state), value: x.count }))} /></div>
             <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Activity (14 days)")}</h3><Bars data={s.activity_daily.map((x: any) => ({ label: x.date, value: x.count }))} /></div>
           </div>
         </>
@@ -135,7 +136,7 @@ export default function AdminPage() {
           <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">{t("User")}</th><th className="th">{t("Organisation")}</th><th className="th">{t("Language")}</th><th className="th">{t("Role")}</th><th className="th">{t("Active")}</th><th className="th text-right">{t("Activity (30 days)")}</th><th className="th">{t("Last login")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">{users.map((u) => (
               <tr key={u.id}><td className="td">{u.name}<div className="text-xs text-slate-500">{u.email}{u.google_only ? " · Google" : ""}</div></td>
-                <td className="td text-xs">{u.org_name || "-"}</td><td className="td text-xs">{langName(u.preferred_language)}</td>
+                <td className="td text-xs">{u.org_name || "-"}</td><td className="td text-xs">{langName(u.preferred_language, t)}</td>
                 <td className="td"><select aria-label={t("Role for {name}", { name: u.name })} className="input w-auto py-1 text-xs" value={u.role} onChange={async (e) => { await api(`/admin/users/${u.id}`, { method: "PATCH", body: { role: e.target.value } }); load(); }}>
                   {ROLES.map(([r, l]) => <option key={r} value={r}>{t(l)}</option>)}</select></td>
                 <td className="td"><input type="checkbox" aria-label={t("{name} is active", { name: u.name })} checked={u.is_active} onChange={async (e) => { await api(`/admin/users/${u.id}`, { method: "PATCH", body: { is_active: e.target.checked } }).catch(() => {}); load(); }} /></td>
@@ -148,8 +149,8 @@ export default function AdminPage() {
         <div className="card overflow-x-auto">
           <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">{t("Organisation")}</th><th className="th">{t("Type")}</th><th className="th">{t("Members")}</th><th className="th">{t("Plan")}</th><th className="th">{t("Monthly quota")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">{orgs.map((o) => (
-              <tr key={o.id}><td className="td">{o.name}</td><td className="td">{t(ORG_TYPES[o.org_type] || o.org_type)}</td><td className="td">{o.members}</td>
-                <td className="td"><select aria-label={t("Plan for {name}", { name: o.name })} className="input w-auto py-1 text-xs" value={o.plan} onChange={async (e) => { await api(`/admin/organizations/${o.id}`, { method: "PATCH", body: { plan: e.target.value } }); load(); }}>
+              <tr key={o.id}><td className="td">{loc(o.name)}</td><td className="td">{t(ORG_TYPES[o.org_type] || o.org_type)}</td><td className="td">{o.members}</td>
+                <td className="td"><select aria-label={t("Plan for {name}", { name: loc(o.name) })} className="input w-auto py-1 text-xs" value={o.plan} onChange={async (e) => { await api(`/admin/organizations/${o.id}`, { method: "PATCH", body: { plan: e.target.value } }); load(); }}>
                   {PLANS.map(([p, l]) => <option key={p} value={p}>{t(l)}</option>)}</select></td>
                 <td className="td">{o.monthly_quota.toLocaleString("en-IN")}</td></tr>
             ))}</tbody></table>

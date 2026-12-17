@@ -1,4 +1,5 @@
-// Writes the strings the server needs (watchlist alerts and PDF reports) from the web locales to
+// Writes the strings the server needs (watchlist alerts, PDF reports, BhuVani's rules-engine answers and
+// the "n:" name glossary) from the web locales to
 // backend/app/i18n/<lang>.json, so both sides say the same thing. `npm run check:i18n` fails when
 // the exported files are out of date. Run: npm run export:i18n
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -7,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const dir = fileURLToPath(new URL("../src/lib/locales/", import.meta.url));
 export const outDir = fileURLToPath(new URL("../../backend/app/i18n/", import.meta.url));
-const PREFIXES = ["alert.", "pdf.", "factor.", "detail.", "summary.", "grade.", "severity.", "kind.", "verify."];
+const PREFIXES = ["n:", "bot.", "alert.", "pdf.", "factor.", "detail.", "summary.", "grade.", "severity.", "kind.", "verify."];
 // Plain UI strings the PDF reuses as they are.
 const PLAIN = ["Go", "Go with conditions", "No-go", "active", "released", "pending", "disposed"];
 

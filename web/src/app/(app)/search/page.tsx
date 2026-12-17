@@ -8,7 +8,7 @@ import type { Property } from "@/lib/types";
 import { Empty, ErrorNote, GradeBadge, MockBadge, PageHeader, Spinner } from "@/components/ui";
 import QuickLookup from "@/components/QuickLookup";
 import PropertyMap from "@/components/MapLazy";
-import { useT } from "@/lib/i18n";
+import { loc, useT } from "@/lib/i18n";
 
 export default function SearchPage() {
   const params = useSearchParams();
@@ -71,7 +71,7 @@ export default function SearchPage() {
         <input className="input sm:col-span-2" placeholder={t("Address, village, owner, survey no…")} aria-label={t("Search text")} value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
         <select className="input" aria-label={t("State")} value={f.state} onChange={(e) => setF({ ...f, state: e.target.value })}>
           <option value="">{t("All states")}</option>
-          {states.map((s) => <option key={s.state_code} value={s.state_code}>{s.state}</option>)}
+          {states.map((s) => <option key={s.state_code} value={s.state_code}>{loc(s.state)}</option>)}
         </select>
         <input className="input" placeholder={t("Owner name (fuzzy)")} aria-label={t("Owner name")} value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })} />
         <input className="input" placeholder={t("Survey no.")} aria-label={t("Survey no.")} value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} />
@@ -93,12 +93,12 @@ export default function SearchPage() {
                   {res.items.map((p) => (
                     <tr key={p.id} className="cursor-pointer hover:bg-slate-50" onClick={() => router.push(`/properties/${p.id}`)}>
                       <td className="td">
-                        <Link href={`/properties/${p.id}`} className="font-medium text-slate-900">Sy. No. {p.survey_no}, {p.village}</Link>
-                        <div className="text-xs text-slate-500">{p.district}, {p.state}</div>
+                        <Link href={`/properties/${p.id}`} className="font-medium text-slate-900">{t("Sy. No. {n}", { n: p.survey_no })}, {loc(p.village)}</Link>
+                        <div className="text-xs text-slate-500">{loc(p.district)}, {loc(p.state)}</div>
                         {p.is_mock && <MockBadge className="mt-1" />}
                       </td>
-                      <td className="td">{p.current_owner}</td>
-                      <td className="td whitespace-nowrap">{sqmToSqft(p.area_sqm)} sq.ft</td>
+                      <td className="td">{loc(p.current_owner)}</td>
+                      <td className="td whitespace-nowrap">{t("{n} sq.ft", { n: sqmToSqft(p.area_sqm) })}</td>
                       <td className="td"><GradeBadge grade={p.risk?.grade} score={p.risk?.score} /></td>
                     </tr>
                   ))}

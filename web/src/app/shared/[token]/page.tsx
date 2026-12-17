@@ -6,7 +6,7 @@ import { fmtDate, inr } from "@/lib/api";
 import { GradeBadge, MockBanner, Spinner } from "@/components/ui";
 import { Logo } from "@/components/Logo";
 import { LanguageSelect } from "@/components/LanguageSelect";
-import { useT } from "@/lib/i18n";
+import { loc, useT } from "@/lib/i18n";
 import { factorDetail, localSummary } from "@/lib/report-text";
 
 const VERDICT_LABEL: Record<string, string> = { CLEAR: "Go", CONDITIONAL: "Go with conditions", NOT_RECOMMENDED: "No-go" };
@@ -34,7 +34,7 @@ function Shared() {
       {p.is_mock && <MockBanner />}
       <div className="card p-6">
         <p className="text-xs text-slate-500">{t("Verification report")} · {fmtDate(s.generated_at)}</p>
-        <h1 className="mt-1 text-xl font-semibold">{p.address}</h1>
+        <h1 className="mt-1 text-xl font-semibold">{loc(p.address)}</h1>
         <div className="mt-3 flex items-center gap-3"><GradeBadge grade={a.grade} score={a.score} /><span className="text-sm font-medium">{t(VERDICT_LABEL[a.verdict] || a.verdict)}</span></div>
         <p className="mt-3 text-sm text-slate-700">{localSummary(a, tx, tf, has)}</p>
       </div>

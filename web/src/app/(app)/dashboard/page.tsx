@@ -6,7 +6,7 @@ import { ArrowRight, Bot, Building2, Eye, FileSearch, FileText, MessageSquare, S
 import { api } from "@/lib/api";
 import { useAuth } from "@/components/auth";
 import { Empty, GradeBadge, MockBadge, PageHeader, Spinner, Stat } from "@/components/ui";
-import { useT } from "@/lib/i18n";
+import { loc, useT } from "@/lib/i18n";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -37,7 +37,7 @@ export default function Dashboard() {
       </form>
       {user?.organization && (
         <Link href="/org" className="mb-6 flex items-center justify-between rounded-xl bg-brand-800 px-5 py-4 text-white">
-          <span className="flex items-center gap-3"><Building2 className="h-5 w-5" /> {t("Open the {org} workspace", { org: user.organization.name })}</span>
+          <span className="flex items-center gap-3"><Building2 className="h-5 w-5" /> {t("Open the {org} workspace", { org: loc(user.organization.name) })}</span>
           <span className="hidden text-sm text-brand-100 sm:inline">{t("Cases, portfolio risk, bulk checks →")}</span>
         </Link>
       )}
@@ -72,8 +72,8 @@ export default function Dashboard() {
                 <li key={p.id}>
                   <Link href={`/properties/${p.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-slate-50">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">Sy. No. {p.survey_no}, {p.village}</p>
-                      <p className="truncate text-xs text-slate-500">{p.district}, {p.state} · {p.current_owner}</p>
+                      <p className="truncate text-sm font-medium">{t("Sy. No. {n}", { n: p.survey_no })}, {loc(p.village)}</p>
+                      <p className="truncate text-xs text-slate-500">{loc(p.district)}, {loc(p.state)} · {loc(p.current_owner)}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">{p.is_mock && <MockBadge />}<GradeBadge grade={p.risk.grade} score={p.risk.score} /></div>
                   </Link>

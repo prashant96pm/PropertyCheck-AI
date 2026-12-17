@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Briefcase, Code2, FileCheck2, Layers } from "lucide-react";
 import { api, fmtDate, inrShort } from "@/lib/api";
 import { Bars, Empty, GradeBadge, GradeBars, MockBadge, PageHeader, Spinner, Stat } from "@/components/ui";
-import { msg, useT } from "@/lib/i18n";
+import { loc, msg, useT } from "@/lib/i18n";
 
 const COPY: Record<string, { title: string; sub: string; caseLabel: string; amount: boolean }> = {
   bank: { title: msg("Lending workspace"), sub: msg("Collateral title verification for loan applications and portfolio risk."), caseLabel: msg("Loan applications"), amount: true },
@@ -40,7 +40,7 @@ export default function OrgPage() {
 
   return (
     <>
-      <PageHeader title={`${d.org.name}`} subtitle={`${t(c.title)}. ${t(c.sub)}`} actions={<>
+      <PageHeader title={loc(d.org.name)} subtitle={`${t(c.title)}. ${t(c.sub)}`} actions={<>
         <Link href="/org/bulk" className="btn-secondary"><Layers className="h-4 w-4" /> {t("Bulk verify")}</Link>
         <Link href="/developers" className="btn-secondary"><Code2 className="h-4 w-4" /> API</Link>
         <Link href="/search" className="btn-primary"><FileCheck2 className="h-4 w-4" /> {t("New check")}</Link>
@@ -54,7 +54,7 @@ export default function OrgPage() {
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Cases by risk grade")}</h3><GradeBars counts={d.by_grade} /></div>
-        <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Cases by state")}</h3><Bars data={d.by_state.map((s: any) => ({ label: s.state, value: s.count }))} /></div>
+        <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Cases by state")}</h3><Bars data={d.by_state.map((s: any) => ({ label: loc(s.state), value: s.count }))} /></div>
         <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Cases by status")}</h3><Bars data={Object.entries(d.by_status).map(([k, v]) => ({ label: statusName(k), value: v as number }))} /></div>
       </div>
 
@@ -62,7 +62,7 @@ export default function OrgPage() {
         <div className="card mt-6 overflow-x-auto">
           <div className="border-b border-slate-100 px-5 py-3 font-semibold">{t("District risk hotspots (all assessed parcels)")}</div>
           <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">{t("District")}</th><th className="th">{t("Parcels assessed")}</th><th className="th">{t("Average risk")}</th><th className="th">{t("High / critical")}</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">{gov.slice(0, 15).map((g) => <tr key={g.state + g.district}><td className="td">{g.district}, {g.state}</td><td className="td">{g.parcels_assessed}</td><td className="td">{g.avg_risk}</td><td className="td">{g.high_risk}</td></tr>)}</tbody></table>
+            <tbody className="divide-y divide-slate-100">{gov.slice(0, 15).map((g) => <tr key={g.state + g.district}><td className="td">{loc(g.district)}, {loc(g.state)}</td><td className="td">{g.parcels_assessed}</td><td className="td">{g.avg_risk}</td><td className="td">{g.high_risk}</td></tr>)}</tbody></table>
         </div>
       )}
 
@@ -80,8 +80,8 @@ export default function OrgPage() {
               {cases.map((x) => (
                 <tr key={x.id}>
                   <td className="td font-mono text-xs">{x.reference}</td>
-                  <td className="td">{x.applicant_name}</td>
-                  <td className="td"><Link className="text-brand-700" href={`/properties/${x.property_id}`}>Sy. {x.property.survey_no}, {x.property.village}</Link><div className="text-xs text-slate-500">{x.property.district}, {x.property.state}</div>{x.property.is_mock && <MockBadge className="mt-1" />}</td>
+                  <td className="td">{loc(x.applicant_name)}</td>
+                  <td className="td"><Link className="text-brand-700" href={`/properties/${x.property_id}`}>{t("Sy. No. {n}", { n: x.property.survey_no })}, {loc(x.property.village)}</Link><div className="text-xs text-slate-500">{loc(x.property.district)}, {loc(x.property.state)}</div>{x.property.is_mock && <MockBadge className="mt-1" />}</td>
                   {c.amount && <td className="td">{inrShort(x.amount_inr)}</td>}
                   <td className="td"><GradeBadge grade={x.risk_grade} /></td>
                   <td className="td">

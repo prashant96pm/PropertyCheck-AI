@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Camera, Loader2, MapPin } from "lucide-react";
 import { api } from "@/lib/api";
-import { useT } from "@/lib/i18n";
+import { loc, useT } from "@/lib/i18n";
 import LookupWizard from "@/components/LookupWizard";
 import { ErrorNote, MockBadge, PageHeader } from "@/components/ui";
 
@@ -48,11 +48,11 @@ export default function LookupPage() {
               <div className="mt-3 space-y-2 text-sm">
                 {!found.readable ? <p className="text-red-700">{t("We couldn't read text in this file. Try a clearer photo.")}</p> : (
                   <>
-                    <p className="text-xs text-slate-500">{t("Found in document")}: {[found.fields.survey_no && `Sy. No. ${found.fields.survey_no}`, found.fields.village, found.fields.owner || found.fields.purchaser].filter(Boolean).join(" · ") || "-"}</p>
+                    <p className="text-xs text-slate-500">{t("Found in document")}: {[found.fields.survey_no && t("Sy. No. {n}", { n: found.fields.survey_no }), loc(found.fields.village), loc(found.fields.owner || found.fields.purchaser)].filter(Boolean).join(" · ") || "-"}</p>
                     {found.matches.length > 0 ? found.matches.map((p: any) => (
                       <Link key={p.id} href={`/properties/${p.id}`} className="block rounded-lg border border-slate-200 p-3 hover:border-brand-400">
-                        <span className="font-medium">Sy. No. {p.survey_no}, {p.village}</span>
-                        <span className="block text-xs text-slate-500">{p.district}, {p.state} · {p.current_owner}</span>
+                        <span className="font-medium">{t("Sy. No. {n}", { n: p.survey_no })}, {loc(p.village)}</span>
+                        <span className="block text-xs text-slate-500">{loc(p.district)}, {loc(p.state)} · {loc(p.current_owner)}</span>
                         {p.is_mock && <MockBadge className="mt-1" />}
                       </Link>
                     )) : <p className="text-slate-600">{t("No saved property matches yet. We've filled in what we found; pick the document and state to fetch it.")}</p>}

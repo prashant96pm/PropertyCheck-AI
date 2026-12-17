@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
+import { intlLocale } from "@/lib/locale-state";
 
 /** Single-series daily column chart: one hue, recessive axis, hover tooltip per day, and the
  * peak and latest values labelled. A visually hidden table carries the same numbers. */
@@ -11,7 +12,7 @@ export default function Columns({ data, label }: { data: { date: string; value: 
   const W = 600, H = 160, pad = 18;
   const bw = (W - pad * 2) / Math.max(1, data.length);
   const peak = data.reduce((m, d, i) => (d.value > data[m].value ? i : m), 0);
-  const fmt = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const fmt = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString(intlLocale(), { day: "numeric", month: "short" });
   if (!data.length) return <p className="text-sm text-slate-500">{t("No data yet.")}</p>;
   const h = data[hover ?? -1];
   return (

@@ -1,11 +1,14 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import EN_TEMPLATES from "./locales/en-templates";
+import { L } from "./locale-state";
+export { loc } from "./locale-state";
 
 /**
  * UI translations for English and the official languages of every state PropertyCheck AI covers.
  * Keys are the English strings, so a missing translation shows English. Record data (names, deed
- * and survey numbers) is never translated. Each language loads on demand from ./locales.
+ * and survey numbers) is never translated; names and places are shown in the reader's script through the
+ * "n:" glossary (see loc() in ./locale-state). Each language loads on demand from ./locales.
  * The Indian-language strings were machine-drafted; review them with native speakers before launch.
  */
 export const LANGUAGES = [
@@ -71,11 +74,19 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     if (lang === "en") {
+      L.lang = "en";
+      L.dict = {};
       setDict({});
       return;
     }
     let live = true;
-    LOADERS[lang]().then((m) => live && setDict(m.default)).catch(() => live && setDict({}));
+    const use = (d: Record<string, string>) => {
+      if (!live) return;
+      L.lang = Object.keys(d).length ? lang : "en";
+      L.dict = d;
+      setDict(d);
+    };
+    LOADERS[lang]().then((m) => use(m.default)).catch(() => use({}));
     return () => {
       live = false;
     };
