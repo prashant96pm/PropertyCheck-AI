@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import admin, assistant, auth, dashboard, documents, meta, org, properties, public_v1, reports, watch
+from app.api import account, admin, assistant, auth, dashboard, documents, meta, org, properties, public_v1, reports, watch
 from app.core.config import get_settings
 
 settings = get_settings()  # also sets up logging (LOG_FORMAT)
@@ -38,6 +38,6 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse({"detail": "Internal server error"}, status_code=500)
 
 
-for r in (meta.router, auth.router, dashboard.router, properties.router, documents.router, reports.router, assistant.router, watch.router,
+for r in (meta.router, auth.router, account.router, dashboard.router, properties.router, documents.router, reports.router, assistant.router, watch.router,
           org.router, admin.router, public_v1.router):
     app.include_router(r, prefix="/api")

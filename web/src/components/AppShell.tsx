@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Bell, Bot, Building2, Code2, FileSearch, FileText, Globe2, LayoutDashboard, LogOut, Menu, Search, Shield, Upload, Eye, Layers, FilePlus2,
+  Bell, Bot, Building2, Code2, FileSearch, FileText, Globe2, LayoutDashboard, LogOut, Menu, Search, Shield, Upload, Eye, Layers, FilePlus2, UserCog,
 } from "lucide-react";
 import { useAuth } from "./auth";
 import { Spinner } from "./ui";
@@ -72,9 +72,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         );
       })}
       <div className="mt-auto border-t border-slate-200 pt-3">
-        <div className="px-3 text-sm font-medium text-slate-800">{user.name}</div>
+        <Link href="/account" className="block rounded px-3 text-sm font-medium text-slate-800 hover:underline">{user.name}</Link>
         <div className="px-3 text-xs text-slate-500">{org ? `${loc(org.name)} · ${t(ROLE_LABEL[user.role] ?? user.role)}` : user.role === "admin" ? t("Platform admin") : t("Individual")}</div>
-        <button onClick={logout} className="btn-ghost mt-2 w-full justify-start"><LogOut className="h-4 w-4" /> {t("Sign out")}</button>
+        <Link href="/account" aria-current={pathname === "/account" ? "page" : undefined} className="btn-ghost mt-2 w-full justify-start"><UserCog className="h-4 w-4" /> {t("Account")}</Link>
+        <button onClick={logout} className="btn-ghost w-full justify-start"><LogOut className="h-4 w-4" /> {t("Sign out")}</button>
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 whitespace-nowrap px-3 text-[11px] text-slate-500">
+          <Link href="/privacy" className="hover:text-slate-800">{t("Privacy policy")}</Link>
+          <Link href="/terms" className="hover:text-slate-800">{t("Terms of use")}</Link>
+          <Link href="/contact" className="hover:text-slate-800">{t("Contact us")}</Link>
+        </div>
       </div>
     </nav>
   );

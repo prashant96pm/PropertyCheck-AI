@@ -1,5 +1,5 @@
 export type User = {
-  id: string; email: string; name: string; role: "user" | "analyst" | "org_admin" | "admin"; preferred_language: string;
+  id: string; email: string; name: string; role: "user" | "analyst" | "org_admin" | "admin"; preferred_language: string; has_password?: boolean; created_at?: string;
   organization: { id: string; name: string; org_type: string; plan: string } | null;
 };
 export type Property = {

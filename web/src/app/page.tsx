@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bot, Building2, FileCheck2, FileText, GitBranch, Landmark, Map, Scale, Search, ShieldAlert, Upload, Workflow } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { LanguageSelect } from "@/components/LanguageSelect";
+import { SiteFooter } from "@/components/PublicPage";
 import { loc, msg, useT } from "@/lib/i18n";
 
 const FEATURES = [
@@ -122,9 +123,7 @@ export default function Landing() {
         </p>
       </section>
 
-      <footer className="border-t border-slate-200 py-8 text-center text-xs text-slate-500">
-        © {2026} PropertyCheck AI. {t("Information only, not legal advice.")}
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
