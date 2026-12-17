@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Bot, Loader2, Send, User as UserIcon } from "lucide-react";
+import { Bot, Loader2, Mic, Send, Square, User as UserIcon, Volume2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { loc, msg, useT } from "@/lib/i18n";
+import { useSpeechInput, useSpeechOutput, type ListenError } from "@/lib/voice";
 
 type Msg = { id: string; role: "user" | "assistant"; content: string; citations?: any[]; tool_calls?: any[] };
 
@@ -24,12 +25,20 @@ const SUGGESTIONS_GENERAL = [
 /** Citation labels BhuVani uses besides record names. */
 const CITE_KINDS: Record<string, string> = { property: msg("Property"), Deed: msg("Deed"), "Court case": msg("Court case"), "Risk assessment": msg("Risk assessment"), "Ownership verification": msg("Ownership verification") };
 
+const LISTEN_ERRORS: Record<ListenError, string> = {
+  "not-allowed": msg("Microphone access is blocked. Allow it for this site in your browser settings."),
+  "no-speech": msg("I didn't hear anything. Tap the mic and try again."),
+  "language-not-supported": msg("Your browser can't recognise speech in this language yet. Please type your question."),
+  network: msg("Voice input needs an internet connection. Please try again."),
+  other: msg("Voice input stopped unexpectedly. Please try again."),
+};
+
 const suggestionKeys = new Set([...SUGGESTIONS_PROPERTY, ...SUGGESTIONS_GENERAL]);
 
 export default function ChatPanel({ conversationId, propertyId, onConversation, height = 560, initialQuestion }: {
   conversationId?: string | null; propertyId?: string | null; onConversation?: (id: string) => void; height?: number; initialQuestion?: string;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [cid, setCid] = useState<string | null>(conversationId || null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -37,6 +46,8 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
   const [error, setError] = useState<string | null>(null);
   const [engine, setEngine] = useState<string>("");
   const endRef = useRef<HTMLDivElement>(null);
+  const tts = useSpeechOutput(lang);
+  const stt = useSpeechInput(lang, setInput, (text) => send(text, true));
 
   useEffect(() => {
     api("/assistant/status").then((s) => setEngine(s.engine)).catch(() => {});
@@ -59,8 +70,10 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuestion]);
 
-  async function send(text: string) {
+  /** `byVoice`: the question was spoken, so the answer is read aloud too. */
+  async function send(text: string, byVoice = false) {
     if (!text.trim() || busy) return;
+    tts.stop();
     setBusy(true);
     setError(null);
     setInput("");
@@ -78,6 +91,7 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
       setMessages((m) => [...m.filter((x) => x.id !== "tmp"), { id: "u" + r.message.id, role: "user", content: text }, r.message]);
       // Tell the parent only once the reply is saved, so a remount that reloads the conversation includes it.
       if (created) onConversation?.(created);
+      if (byVoice && tts.supported && tts.hasVoice) tts.speak(r.message.id, r.message.content);
     } catch (e: any) {
       setError(e.message);
       setMessages((m) => m.filter((x) => x.id !== "tmp"));
@@ -111,6 +125,13 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
               {m.role === "assistant" ? (
                 <div className="prose-chat"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
               ) : suggestionKeys.has(m.content) ? t(m.content) : m.content}
+              {m.role === "assistant" && tts.supported && (
+                <button type="button" className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
+                  disabled={!tts.hasVoice} title={tts.hasVoice ? undefined : t("No voice for this language is installed on this device.")}
+                  onClick={() => (tts.speaking === m.id ? tts.stop() : tts.speak(m.id, m.content))}>
+                  {tts.speaking === m.id ? <><Square className="h-3 w-3" /> {t("Stop reading")}</> : <><Volume2 className="h-3.5 w-3.5" /> {t("Read aloud")}</>}
+                </button>
+              )}
               {m.role === "assistant" && m.citations && m.citations.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1 border-t border-slate-200 pt-2">
                   {m.citations.slice(0, 10).map((c, i) => (
@@ -128,8 +149,18 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
         {error && <p className="text-sm text-red-700">{error}</p>}
         <div ref={endRef} />
       </div>
-      <form className="flex gap-2 border-t border-slate-100 p-3" onSubmit={(e) => { e.preventDefault(); send(input); }}>
-        <input className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={propertyId ? t("Ask about this property…") : t("Ask BhuVani…")} aria-label={t("Message")} maxLength={4000} />
+      {stt.error && <p className="border-t border-slate-100 px-3 pt-2 text-xs text-red-700" role="alert">{t(LISTEN_ERRORS[stt.error])}</p>}
+      <form className="flex gap-2 border-t border-slate-100 p-3" onSubmit={(e) => { e.preventDefault(); if (stt.listening) stt.stop(); send(input); }}>
+        <input className="input" value={input} onChange={(e) => setInput(e.target.value)} readOnly={stt.listening}
+          placeholder={stt.listening ? t("Listening… speak now") : propertyId ? t("Ask about this property…") : t("Ask BhuVani…")} aria-label={t("Message")} maxLength={4000} />
+        {stt.supported && (
+          <button type="button" disabled={busy} onClick={() => (stt.listening ? stt.stop() : stt.start())}
+            className={`btn-secondary relative px-3 ${stt.listening ? "border-red-300 bg-red-50 text-red-700" : ""}`}
+            aria-pressed={stt.listening} aria-label={stt.listening ? t("Stop listening") : t("Speak your question")} title={stt.listening ? t("Stop listening") : t("Speak your question")}>
+            {stt.listening && <span className="absolute inset-0 animate-ping rounded-lg bg-red-200 opacity-40" aria-hidden />}
+            <Mic className="relative h-4 w-4" />
+          </button>
+        )}
         <button className="btn-primary px-3" disabled={busy || !input.trim()} aria-label={t("Send")}><Send className="h-4 w-4" /></button>
       </form>
     </div>

@@ -1241,6 +1241,18 @@ const strings: Record<string, string> = {
   "Postal address": "ਡਾਕ ਪਤਾ",
   "the operator of this site": "ਇਸ ਸਾਈਟ ਦੇ ਸੰਚਾਲਕ",
   "the operator's registered office": "ਸੰਚਾਲਕ ਦਾ ਰਜਿਸਟਰਡ ਦਫ਼ਤਰ",
-  "Last updated: {date}": "ਆਖਰੀ ਅੱਪਡੇਟ: {date}"
+  "Last updated: {date}": "ਆਖਰੀ ਅੱਪਡੇਟ: {date}",
+  "Microphone access is blocked. Allow it for this site in your browser settings.": "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਬੰਦ ਹੈ। ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਸਾਈਟ ਲਈ ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ।",
+  "I didn't hear anything. Tap the mic and try again.": "ਮੈਨੂੰ ਕੁਝ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤਾ। ਮਾਈਕ ਦਬਾਓ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "Your browser can't recognise speech in this language yet. Please type your question.": "ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਅਜੇ ਇਸ ਭਾਸ਼ਾ ਵਿੱਚ ਆਵਾਜ਼ ਨਹੀਂ ਪਛਾਣ ਸਕਦਾ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਸਵਾਲ ਟਾਈਪ ਕਰੋ।",
+  "Voice input needs an internet connection. Please try again.": "ਵੌਇਸ ਇਨਪੁਟ ਲਈ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਚਾਹੀਦਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "Voice input stopped unexpectedly. Please try again.": "ਵੌਇਸ ਇਨਪੁਟ ਅਚਾਨਕ ਰੁਕ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "No voice for this language is installed on this device.": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਇਸ ਭਾਸ਼ਾ ਦੀ ਕੋਈ ਆਵਾਜ਼ ਇੰਸਟਾਲ ਨਹੀਂ ਹੈ।",
+  "Stop reading": "ਪੜ੍ਹਨਾ ਬੰਦ ਕਰੋ",
+  "Read aloud": "ਪੜ੍ਹ ਕੇ ਸੁਣਾਓ",
+  "Listening… speak now": "ਸੁਣ ਰਹੀ ਹਾਂ… ਹੁਣ ਬੋਲੋ",
+  "Stop listening": "ਸੁਣਨਾ ਬੰਦ ਕਰੋ",
+  "Speak your question": "ਆਪਣਾ ਸਵਾਲ ਬੋਲੋ",
+  "If you use voice input with BhuVani, your browser's own speech service turns your speech into text. In Chrome and Edge this audio is processed by Google or Microsoft under their terms. We receive only the text. Read-aloud uses the voices on your device.": "ਜੇ ਤੁਸੀਂ BhuVani ਨਾਲ ਵੌਇਸ ਇਨਪੁਟ ਵਰਤਦੇ ਹੋ, ਤਾਂ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਆਪਣੀ ਸਪੀਚ ਸੇਵਾ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨੂੰ ਲਿਖਤ ਵਿੱਚ ਬਦਲਦੀ ਹੈ। Chrome ਅਤੇ Edge ਵਿੱਚ ਇਹ ਆਡੀਓ Google ਜਾਂ Microsoft ਆਪਣੀਆਂ ਸ਼ਰਤਾਂ ਅਧੀਨ ਪ੍ਰੋਸੈਸ ਕਰਦੇ ਹਨ। ਸਾਨੂੰ ਸਿਰਫ਼ ਲਿਖਤ ਮਿਲਦੀ ਹੈ। ਪੜ੍ਹ ਕੇ ਸੁਣਾਉਣ ਲਈ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਦੀਆਂ ਆਵਾਜ਼ਾਂ ਵਰਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।"
 };
 export default strings;
