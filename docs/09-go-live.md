@@ -34,7 +34,7 @@ Check your provider's pricing calculator before you commit.
    terms text in `web/src/components/legal/LegalDoc.tsx` is a starting draft: have a lawyer review it,
    and change `LEGAL_UPDATED` whenever the wording changes.
 6. **Translations.** The 12 Indian-language packs were machine-drafted. Have native speakers review the
-   languages you launch with.
+   languages you launch with, using the review kit in [10-translation-review.md](10-translation-review.md).
 
 Secrets are never typed into chat, committed to Git, or baked into images. They live in
 `deploy/production.env` on the server (Route A) or in Secret Manager (Route B).
