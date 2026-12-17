@@ -65,7 +65,7 @@ export default function Dashboard() {
         <div className="card min-w-0 p-5">
           <h2 className="mb-3 font-semibold">{t("Recently checked")}</h2>
           {d.recent.length === 0 ? (
-            <Empty title={t("No properties checked yet")}>Use the quick lookup or <Link className="text-brand-700" href="/search">search</Link> to start.</Empty>
+            <Empty title={t("No properties checked yet")}>{t("Use the quick lookup above to start, or open")} <Link className="text-brand-700" href="/search">{t("Property search")}</Link>.</Empty>
           ) : (
             <ul className="divide-y divide-slate-100">
               {d.recent.map((p: any) => (

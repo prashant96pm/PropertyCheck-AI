@@ -7,11 +7,12 @@ import { useAuth } from "@/components/auth";
 import { ErrorNote } from "@/components/ui";
 import { Logo } from "@/components/Logo";
 import GoogleButton from "@/components/GoogleButton";
-import { useT } from "@/lib/i18n";
+import { LanguageSelect } from "@/components/LanguageSelect";
+import { msg, useT } from "@/lib/i18n";
 
 const DEMO = [
-  ["Home buyer", "buyer@propertycheck.demo"], ["Bank", "bank@propertycheck.demo"], ["NBFC", "nbfc@propertycheck.demo"],
-  ["Legal firm", "legal@propertycheck.demo"], ["Government", "gov@propertycheck.demo"], ["Admin", "admin@propertycheck.demo"],
+  [msg("Home buyer"), "buyer@propertycheck.demo"], [msg("Bank"), "bank@propertycheck.demo"], ["NBFC", "nbfc@propertycheck.demo"],
+  [msg("Legal firm"), "legal@propertycheck.demo"], [msg("Government"), "gov@propertycheck.demo"], [msg("Admin"), "admin@propertycheck.demo"],
 ];
 
 export default function LoginForm() {
@@ -48,7 +49,7 @@ export default function LoginForm() {
   return (
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-brand-50 to-white px-4">
       <div className="w-full max-w-md">
-        <Link href="/" className="mb-6 flex justify-center"><Logo /></Link>
+        <div className="mb-6 flex items-center justify-between gap-3"><Link href="/"><Logo /></Link><LanguageSelect /></div>
         <form onSubmit={submit} className="card space-y-4 p-6">
           <h1 className="text-lg font-semibold">{t("Sign in")}</h1>
           <ErrorNote error={error} />
@@ -59,10 +60,10 @@ export default function LoginForm() {
           <p className="text-center text-sm text-slate-500">{t("New here?")} <Link className="font-medium text-brand-700" href="/register">{t("Create an account")}</Link></p>
         </form>
         <div className="card mt-4 p-4">
-          <p className="text-xs font-medium text-slate-500">Demo accounts (seeded locally, password Demo@12345)</p>
+          <p className="text-xs font-medium text-slate-500">{t("Demo accounts (seeded locally, password {password})", { password: "Demo@12345" })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {DEMO.map(([label, em]) => (
-              <button key={em} className="btn-secondary px-3 py-1 text-xs" onClick={(e) => submit(e, [em, "Demo@12345"])}>{label}</button>
+              <button key={em} className="btn-secondary px-3 py-1 text-xs" onClick={(e) => submit(e, [em, "Demo@12345"])}>{t(label)}</button>
             ))}
           </div>
         </div>

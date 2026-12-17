@@ -4,18 +4,24 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Briefcase, Code2, FileCheck2, Layers } from "lucide-react";
 import { api, fmtDate, inrShort } from "@/lib/api";
 import { Bars, Empty, GradeBadge, GradeBars, MockBadge, PageHeader, Spinner, Stat } from "@/components/ui";
+import { msg, useT } from "@/lib/i18n";
 
 const COPY: Record<string, { title: string; sub: string; caseLabel: string; amount: boolean }> = {
-  bank: { title: "Lending workspace", sub: "Collateral title verification for loan applications and portfolio risk.", caseLabel: "Loan applications", amount: true },
-  nbfc: { title: "Lending workspace", sub: "Collateral title verification for loan applications and portfolio risk.", caseLabel: "Loan applications", amount: true },
-  legal: { title: "Legal workspace", sub: "Matters and title opinions with source-cited findings.", caseLabel: "Matters", amount: false },
-  government: { title: "Government workspace", sub: "Reviews, dispute hotspots and record-quality signals by district.", caseLabel: "Reviews", amount: false },
-  developer: { title: "Acquisition workspace", sub: "Land diligence across sellers and parcels.", caseLabel: "Acquisitions", amount: true },
-  enterprise: { title: "Enterprise workspace", sub: "Property diligence for your teams.", caseLabel: "Cases", amount: true },
+  bank: { title: msg("Lending workspace"), sub: msg("Collateral title verification for loan applications and portfolio risk."), caseLabel: msg("Loan applications"), amount: true },
+  nbfc: { title: msg("Lending workspace"), sub: msg("Collateral title verification for loan applications and portfolio risk."), caseLabel: msg("Loan applications"), amount: true },
+  legal: { title: msg("Legal workspace"), sub: msg("Matters and title opinions with source-cited findings."), caseLabel: msg("Matters"), amount: false },
+  government: { title: msg("Government workspace"), sub: msg("Reviews, dispute hotspots and record-quality signals by district."), caseLabel: msg("Reviews"), amount: false },
+  developer: { title: msg("Acquisition workspace"), sub: msg("Land diligence across sellers and parcels."), caseLabel: msg("Acquisitions"), amount: true },
+  enterprise: { title: msg("Enterprise workspace"), sub: msg("Property diligence for your teams."), caseLabel: msg("Cases"), amount: true },
 };
 const STATUSES = ["open", "under_review", "on_hold", "approved", "rejected", "disbursed", "closed"];
+const STATUS_LABEL: Record<string, string> = {
+  open: msg("Open"), under_review: msg("Under review"), on_hold: msg("On hold"), approved: msg("Approved"), rejected: msg("Rejected"), disbursed: msg("Disbursed"), closed: msg("Closed"),
+};
 
 export default function OrgPage() {
+  const { t } = useT();
+  const statusName = (s: string) => t(STATUS_LABEL[s] || s.replace("_", " "));
   const [d, setD] = useState<any>(null);
   const [cases, setCases] = useState<any[]>([]);
   const [gov, setGov] = useState<any[] | null>(null);
@@ -34,42 +40,42 @@ export default function OrgPage() {
 
   return (
     <>
-      <PageHeader title={`${d.org.name}`} subtitle={`${c.title}. ${c.sub}`} actions={<>
-        <Link href="/org/bulk" className="btn-secondary"><Layers className="h-4 w-4" /> Bulk verify</Link>
+      <PageHeader title={`${d.org.name}`} subtitle={`${t(c.title)}. ${t(c.sub)}`} actions={<>
+        <Link href="/org/bulk" className="btn-secondary"><Layers className="h-4 w-4" /> {t("Bulk verify")}</Link>
         <Link href="/developers" className="btn-secondary"><Code2 className="h-4 w-4" /> API</Link>
-        <Link href="/search" className="btn-primary"><FileCheck2 className="h-4 w-4" /> New check</Link>
+        <Link href="/search" className="btn-primary"><FileCheck2 className="h-4 w-4" /> {t("New check")}</Link>
       </>} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <Stat label={c.caseLabel} value={d.totals.cases} icon={Briefcase} />
-        <Stat label="Open / under review" value={d.totals.open_cases} />
-        <Stat label="Verifications (30 days)" value={d.totals.verifications_30d} />
-        <Stat label="API calls (30 days)" value={d.totals.api_calls_30d} />
-        {c.amount ? <Stat label="High-risk exposure" value={inrShort(d.totals.high_risk_exposure_inr)} hint="HIGH + CRITICAL cases" icon={AlertTriangle} /> : <Stat label="Plan" value={d.org.plan} />}
+        <Stat label={t(c.caseLabel)} value={d.totals.cases} icon={Briefcase} />
+        <Stat label={t("Open / under review")} value={d.totals.open_cases} />
+        <Stat label={t("Verifications (30 days)")} value={d.totals.verifications_30d} />
+        <Stat label={t("API calls (30 days)")} value={d.totals.api_calls_30d} />
+        {c.amount ? <Stat label={t("High-risk exposure")} value={inrShort(d.totals.high_risk_exposure_inr)} hint={t("HIGH + CRITICAL cases")} icon={AlertTriangle} /> : <Stat label={t("Plan")} value={d.org.plan} />}
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">Cases by risk grade</h3><GradeBars counts={d.by_grade} /></div>
-        <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">Cases by state</h3><Bars data={d.by_state.map((s: any) => ({ label: s.state, value: s.count }))} /></div>
-        <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">Cases by status</h3><Bars data={Object.entries(d.by_status).map(([k, v]) => ({ label: k.replace("_", " "), value: v as number }))} /></div>
+        <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Cases by risk grade")}</h3><GradeBars counts={d.by_grade} /></div>
+        <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Cases by state")}</h3><Bars data={d.by_state.map((s: any) => ({ label: s.state, value: s.count }))} /></div>
+        <div className="card p-5"><h3 className="mb-3 text-sm font-semibold">{t("Cases by status")}</h3><Bars data={Object.entries(d.by_status).map(([k, v]) => ({ label: statusName(k), value: v as number }))} /></div>
       </div>
 
       {gov && (
         <div className="card mt-6 overflow-x-auto">
-          <div className="border-b border-slate-100 px-5 py-3 font-semibold">District risk hotspots (all assessed parcels)</div>
-          <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">District</th><th className="th">Parcels assessed</th><th className="th">Average risk</th><th className="th">High / critical</th></tr></thead>
+          <div className="border-b border-slate-100 px-5 py-3 font-semibold">{t("District risk hotspots (all assessed parcels)")}</div>
+          <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">{t("District")}</th><th className="th">{t("Parcels assessed")}</th><th className="th">{t("Average risk")}</th><th className="th">{t("High / critical")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">{gov.slice(0, 15).map((g) => <tr key={g.state + g.district}><td className="td">{g.district}, {g.state}</td><td className="td">{g.parcels_assessed}</td><td className="td">{g.avg_risk}</td><td className="td">{g.high_risk}</td></tr>)}</tbody></table>
         </div>
       )}
 
       <div className="card mt-6 overflow-x-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
-          <span className="font-semibold">{c.caseLabel}</span>
-          <select className="input w-auto" value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="">All statuses</option>{STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+          <span className="font-semibold">{t(c.caseLabel)}</span>
+          <select aria-label={t("Filter by status")} className="input w-auto" value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="">{t("All statuses")}</option>{STATUSES.map((s) => <option key={s} value={s}>{statusName(s)}</option>)}
           </select>
         </div>
-        {cases.length === 0 ? <div className="p-5"><Empty title="No cases yet">Open a property and use “Add to case”.</Empty></div> : (
+        {cases.length === 0 ? <div className="p-5"><Empty title={t("No cases yet")}>{t("Open a property and use “Add to case”.")}</Empty></div> : (
           <table className="w-full">
-            <thead className="bg-slate-50"><tr><th className="th">Reference</th><th className="th">Applicant / client</th><th className="th">Property</th>{c.amount && <th className="th">Amount</th>}<th className="th">Risk</th><th className="th">Status</th><th className="th">Updated</th></tr></thead>
+            <thead className="bg-slate-50"><tr><th className="th">{t("Reference")}</th><th className="th">{t("Applicant / client")}</th><th className="th">{t("Property")}</th>{c.amount && <th className="th">{t("Amount")}</th>}<th className="th">{t("Risk")}</th><th className="th">{t("Status")}</th><th className="th">{t("Updated")}</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {cases.map((x) => (
                 <tr key={x.id}>
@@ -79,8 +85,8 @@ export default function OrgPage() {
                   {c.amount && <td className="td">{inrShort(x.amount_inr)}</td>}
                   <td className="td"><GradeBadge grade={x.risk_grade} /></td>
                   <td className="td">
-                    <select className="input w-auto py-1 text-xs" value={x.status} onChange={async (e) => { await api(`/org/cases/${x.id}`, { method: "PATCH", body: { status: e.target.value } }); load(); }}>
-                      {STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+                    <select aria-label={t("Status")} className="input w-auto py-1 text-xs" value={x.status} onChange={async (e) => { await api(`/org/cases/${x.id}`, { method: "PATCH", body: { status: e.target.value } }); load(); }}>
+                      {STATUSES.map((s) => <option key={s} value={s}>{statusName(s)}</option>)}
                     </select>
                   </td>
                   <td className="td text-xs">{fmtDate(x.updated_at)}</td>

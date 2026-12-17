@@ -50,7 +50,7 @@ class KeyIn(BaseModel):
 
 class WebhookIn(BaseModel):
     url: HttpUrl
-    events: list[str] = ["bulk_job.completed", "verification.completed"]
+    events: list[str] = ["bulk_job.completed", "verification.completed", "watch.changed"]
 
 
 @router.get("")

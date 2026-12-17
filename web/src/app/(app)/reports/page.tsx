@@ -9,7 +9,7 @@ import { useT } from "@/lib/i18n";
 const VERDICT_LABEL: Record<string, string> = { CLEAR: "Go", CONDITIONAL: "Go with conditions", NOT_RECOMMENDED: "No-go" };
 
 export default function ReportsPage() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [rows, setRows] = useState<any[] | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const load = useCallback(() => api("/reports").then(setRows), []);
@@ -33,7 +33,8 @@ export default function ReportsPage() {
                   <td className="td">{fmtDate(r.created_at)}</td>
                   <td className="td">
                     <div className="flex flex-wrap gap-2">
-                      <a className="btn-secondary px-3 py-1 text-xs" href={`/api/reports/${r.id}/pdf`} target="_blank"><Download className="h-3 w-3" /> PDF</a>
+                      <a className="btn-secondary px-3 py-1 text-xs" href={`/api/reports/${r.id}/pdf?lang=${lang}`} target="_blank"><Download className="h-3 w-3" /> PDF</a>
+                      {lang !== "en" && <a className="btn-ghost px-3 py-1 text-xs" href={`/api/reports/${r.id}/pdf?lang=en`} target="_blank">{t("PDF in English")}</a>}
                       {r.share_token ? (
                         <>
                           <button className="btn-secondary px-3 py-1 text-xs" onClick={() => { navigator.clipboard.writeText(link(r.share_token)); setCopied(r.id); }}><Copy className="h-3 w-3" /> {copied === r.id ? t("Copied") : t("Copy link")}</button>

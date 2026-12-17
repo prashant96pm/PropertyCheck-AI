@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { User } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 declare global {
   interface Window { google?: any }
@@ -25,10 +26,11 @@ function loadGsi(): Promise<void> {
 export default function GoogleButton({ onSignedIn, onError, accountType = "individual", organizationName, text = "signin_with" }: {
   onSignedIn: (u: User) => void; onError: (msg: string) => void; accountType?: string; organizationName?: string; text?: "signin_with" | "signup_with";
 }) {
+  const { t, lang } = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [clientId, setClientId] = useState<string | null>(null);
-  const opts = useRef({ accountType, organizationName });
-  opts.current = { accountType, organizationName };
+  const opts = useRef({ accountType, organizationName, lang });
+  opts.current = { accountType, organizationName, lang };
 
   useEffect(() => {
     api<{ google_client_id: string | null }>("/auth/config").then((c) => setClientId(c.google_client_id)).catch(() => {});
@@ -44,25 +46,25 @@ export default function GoogleButton({ onSignedIn, onError, accountType = "indiv
           client_id: clientId,
           callback: async ({ credential }: { credential: string }) => {
             try {
-              const r = await api("/auth/google", { method: "POST", body: { credential, account_type: opts.current.accountType, organization_name: opts.current.organizationName || null } });
+              const r = await api("/auth/google", { method: "POST", body: { credential, account_type: opts.current.accountType, organization_name: opts.current.organizationName || null, preferred_language: opts.current.lang } });
               onSignedIn(r.user);
             } catch (e: any) {
               onError(e.message);
             }
           },
         });
-        window.google.accounts.id.renderButton(ref.current, { theme: "outline", size: "large", width: 360, text });
+        window.google.accounts.id.renderButton(ref.current, { theme: "outline", size: "large", width: 360, text, locale: lang });
       })
       .catch((e) => onError(e.message));
     return () => {
       cancelled = true;
     };
-  }, [clientId, text, onSignedIn, onError]);
+  }, [clientId, text, lang, onSignedIn, onError]);
 
   if (!clientId) return null;
   return (
     <>
-      <div className="flex items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-slate-200" />or<span className="h-px flex-1 bg-slate-200" /></div>
+      <div className="flex items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-slate-200" />{t("or")}<span className="h-px flex-1 bg-slate-200" /></div>
       <div ref={ref} className="flex justify-center" />
     </>
   );

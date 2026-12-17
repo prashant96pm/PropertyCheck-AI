@@ -25,6 +25,9 @@ export const LANGUAGES = [
 ] as const;
 export type Lang = (typeof LANGUAGES)[number]["code"];
 export const isLang = (v: unknown): v is Lang => LANGUAGES.some((l) => l.code === v);
+/** Marks an English string for translation where t() runs later (e.g. in a lookup table), so
+ * `npm run check:i18n` sees it. Returns the string unchanged. */
+export const msg = (s: string) => s;
 export const languageLabel = (code: string) => LANGUAGES.find((l) => l.code === code)?.label ?? code;
 
 const LOADERS: Record<Exclude<Lang, "en">, () => Promise<{ default: Record<string, string> }>> = {

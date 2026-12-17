@@ -9,7 +9,8 @@ import {
 import { useAuth } from "./auth";
 import { Spinner } from "./ui";
 import { Logo } from "./Logo";
-import { LANGUAGES, isLang, useT, type Lang } from "@/lib/i18n";
+import { isLang, useT, type Lang } from "@/lib/i18n";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import { api } from "@/lib/api";
 
 const ORG_LABEL: Record<string, string> = {
@@ -21,7 +22,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { t, lang, setLang } = useT();
+  const { t, setLang } = useT();
 
   useEffect(() => {
     if (!loading && !user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
@@ -34,10 +35,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const pref = user?.preferred_language;
     if (isLang(pref) && !localStorage.getItem("pc_lang")) setLang(pref);
   }, [user?.preferred_language, setLang]);
-  const changeLang = (l: Lang) => {
-    setLang(l);
-    api("/auth/me", { method: "PATCH", body: { preferred_language: l } }).catch(() => {});
-  };
+  const saveLang = (l: Lang) => api("/auth/me", { method: "PATCH", body: { preferred_language: l } }).catch(() => {});
 
   if (loading || !user) return <Spinner label={t("Checking your session…")} />;
 
@@ -96,9 +94,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <FileSearch className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
             <input name="q" placeholder={t("Search owner, survey no, village, address…")} aria-label={t("Search owner, survey no, village, address…")} className="input pl-9" />
           </form>
-          <select aria-label={t("Language")} className="input w-auto py-1.5 text-sm" value={lang} onChange={(e) => changeLang(e.target.value as Lang)}>
-            {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-          </select>
+          <LanguageSelect onChange={saveLang} />
           <Link href="/watchlist" className="btn-ghost px-2" aria-label={t("Notifications")}><Bell className="h-5 w-5" /></Link>
           <Link href="/assistant" className="btn-primary hidden sm:inline-flex"><Bot className="h-4 w-4" /> {t("Ask BhuVani")}</Link>
         </header>

@@ -52,8 +52,8 @@ export default function QuickLookup({ compact = false }: { compact?: boolean }) 
           {st?.districts.map((d) => <option key={d}>{d}</option>)}
         </select>
       </div>
-      <div><label className="label" htmlFor="ql-3">{t("Village / locality")}</label><input id="ql-3" className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder="e.g. Hebbal" /></div>
-      <div><label className="label" htmlFor="ql-4">{t("Survey / gut / khasra no.")}</label><input id="ql-4" className="input" required value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} placeholder="e.g. 42/1" /></div>
+      <div><label className="label" htmlFor="ql-3">{t("Village / locality")}</label><input id="ql-3" className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder={t("e.g. {name}", { name: "Hebbal" })} /></div>
+      <div><label className="label" htmlFor="ql-4">{t("Survey / gut / khasra no.")}</label><input id="ql-4" className="input" required value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} placeholder={t("e.g. {name}", { name: "42/1" })} /></div>
       <div className={compact ? "" : "sm:col-span-2"}>
         <button className="btn-primary w-full" disabled={busy || !f.district || (st && !st.available)}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("Retrieving records…")}</> : t("Retrieve EC, {ror} & more", { ror: st?.ror_name || "RoR" })}</button>
       </div>

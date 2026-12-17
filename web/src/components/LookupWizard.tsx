@@ -140,8 +140,8 @@ export default function LookupWizard({ initial }: { initial?: { survey_no?: stri
           <form onSubmit={retrieve} className="grid gap-4 sm:grid-cols-2">
             <h2 className="text-lg font-semibold sm:col-span-2">{t("Enter land details")}</h2>
             <div><label className="label" htmlFor="lw-1">{t("Taluk / hobli / mandal (optional)")}</label><input id="lw-1" className="input" value={f.taluk} onChange={(e) => setF({ ...f, taluk: e.target.value })} /></div>
-            <div><label className="label" htmlFor="lw-2">{t("Village / locality")}</label><input id="lw-2" className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder="e.g. Hebbal" /></div>
-            <div><label className="label" htmlFor="lw-3">{t("Survey / gut / khasra no.")}</label><input id="lw-3" className="input" required value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} placeholder="e.g. 42/1" /></div>
+            <div><label className="label" htmlFor="lw-2">{t("Village / locality")}</label><input id="lw-2" className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder={t("e.g. {name}", { name: "Hebbal" })} /></div>
+            <div><label className="label" htmlFor="lw-3">{t("Survey / gut / khasra no.")}</label><input id="lw-3" className="input" required value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} placeholder={t("e.g. {name}", { name: "42/1" })} /></div>
             <div><label className="label" htmlFor="lw-4">{t("Khata / patta no. (optional)")}</label><input id="lw-4" className="input" value={f.khata_no} onChange={(e) => setF({ ...f, khata_no: e.target.value })} /></div>
             <div className="sm:col-span-2">
               <button className="btn-primary w-full py-3" disabled={busy}>

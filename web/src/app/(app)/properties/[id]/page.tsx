@@ -14,6 +14,7 @@ import PropertyMap from "@/components/MapLazy";
 import ChatPanel from "@/components/ChatPanel";
 import DocumentUploader from "@/components/DocumentUploader";
 import { isLang, languageLabel, useT } from "@/lib/i18n";
+import { factorDetail, localSummary } from "@/lib/report-text";
 
 const TABS = [
   ["overview", "Overview", ShieldCheck], ["records", "Records", FileText], ["chain", "Title chain", GitBranch], ["encumbrances", "Encumbrances & litigation", Landmark],
@@ -104,7 +105,7 @@ export default function PropertyPage() {
   const toggleWatch = () => action("watch", async () => { await api(`/watchlist/${id}`, { method: data.watching ? "DELETE" : "POST" }); await load(); });
   const report = () => action("report", async () => {
     const r = await api(`/properties/${id}/reports`, { method: "POST" });
-    window.open(`/api/reports/${r.id}/pdf`, "_blank");
+    window.open(`/api/reports/${r.id}/pdf?lang=${lang}`, "_blank");
     setNotice(t("Report generated. It's also saved under Reports."));
   });
   const addCase = () => action("case", async () => {
@@ -170,9 +171,7 @@ export default function PropertyPage() {
 function Overview({ p, a, assess, busy, stateInfo }: { p: Property; a: Assessment | null; assess: () => void; busy: boolean; stateInfo: any }) {
   const V = a ? VERDICT[a.verdict] : null;
   const { t, tf, tx, has } = useT();
-  // Assessments made before params existed keep their English text until re-run.
-  const detail = (code: string, params: Record<string, any> | undefined, fallback: string) =>
-    params === undefined ? fallback : tx(`detail.${code}`, { ...params, kind: params.kind ? tx(`kind.${params.kind}`, undefined, params.kind) : undefined }, fallback);
+  const detail = (code: string, params: Record<string, any> | undefined, fallback: string) => factorDetail(tx, code, params, fallback);
   const summary = a ? localSummary(a, tx, tf, has) : null;
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -440,23 +439,6 @@ function CoverageNote({ checked, source }: { checked?: string[] | null; source: 
         { what: missing.map((m) => t(DATASET_LABEL[m])).join(", ") })}
     </div>
   );
-}
-
-type Tx = (key: string, vars: Record<string, any> | undefined, fallback: string) => string;
-
-/** The rules-based summary, phrased in the user's language from the assessment's facts. English (and any
- * language without the summary templates) shows the server's text, which may be Gemini-written. */
-function localSummary(a: Assessment, tx: Tx, tf: (code: string, fallback: string) => string, has: (k: string) => boolean): string {
-  if (!has("summary.score")) return a.summary || "";
-  const chain = (a.title_chain || {}) as any;
-  const parts = [tx(`summary.${a.verdict}`, undefined, ""), tx("summary.score", { score: a.score, grade: tx(`grade.${a.grade}`, undefined, a.grade) }, "")];
-  if (a.factors.some((f) => f.code === "EC_NOT_CHECKED")) parts.push(tx("summary.chain_not_checked", undefined, ""));
-  else if (chain.breaks?.length) parts.push(tx("summary.chain_breaks", { n: chain.total_transfers, from: chain.covered_from, breaks: chain.breaks.length }, ""));
-  else parts.push(tx("summary.chain_ok", { n: chain.total_transfers, from: chain.covered_from }, ""));
-  const issues = Array.from(new Set(a.factors.map((f) => tf(f.code, f.title)))).slice(0, 4).join("; ");
-  if (issues) parts.push(tx("summary.issues", { issues }, ""));
-  if (a.based_on_mock_data) parts.push(tx("summary.mock", undefined, ""));
-  return parts.filter(Boolean).join(" ");
 }
 
 function DocTracker({ records, stateInfo, onOpen }: { records: LandRecord[]; stateInfo: any; onOpen: (doc: string) => void }) {
