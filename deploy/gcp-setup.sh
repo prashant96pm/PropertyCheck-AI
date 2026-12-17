@@ -9,7 +9,8 @@
 #   PROJECT=my-project ./deploy/gcp-setup.sh secret SUREPASS_API_TOKEN      # add/rotate an optional secret (asks for the value)
 #
 # Settings (environment variables): PROJECT (required), REGION (asia-south1), DB_TIER (db-custom-1-3840),
-# ADMIN_EMAILS, WEB_ORIGIN, SAMPLE_DATA (false), AI_ENABLED (false).
+# ADMIN_EMAILS, WEB_ORIGIN, SAMPLE_DATA (false), AI_ENABLED (false), and the site operator details
+# SITE_OPERATOR_NAME, SITE_CONTACT_EMAIL, SITE_GRIEVANCE_OFFICER, SITE_ADDRESS, SITE_JURISDICTION.
 set -euo pipefail
 
 PROJECT="${PROJECT:?set PROJECT to your Google Cloud project id}"
@@ -88,7 +89,7 @@ base() {
 deploy() {
   local tag; tag="$(git rev-parse --short HEAD 2>/dev/null || date +%Y%m%d%H%M)"
   $G builds submit --region="$REGION" --config deploy/cloudbuild.yaml --service-account="projects/${PROJECT}/serviceAccounts/${DEPLOYER_SA}" \
-    --substitutions="^;^_REGION=${REGION};_SQL_INSTANCE=${SQL_CONN};_BACKEND_SA=${BACKEND_SA};_BUCKET=${BUCKET};_TAG=${tag};_ADMIN_EMAILS=${ADMIN_EMAILS:-};_WEB_ORIGIN=${WEB_ORIGIN:-};_SAMPLE_DATA=${SAMPLE_DATA:-false};_AI_ENABLED=${AI_ENABLED:-false}" .
+    --substitutions="^;^_REGION=${REGION};_SQL_INSTANCE=${SQL_CONN};_BACKEND_SA=${BACKEND_SA};_BUCKET=${BUCKET};_TAG=${tag};_ADMIN_EMAILS=${ADMIN_EMAILS:-};_WEB_ORIGIN=${WEB_ORIGIN:-};_SAMPLE_DATA=${SAMPLE_DATA:-false};_AI_ENABLED=${AI_ENABLED:-false};_SITE_OPERATOR=${SITE_OPERATOR_NAME:-};_SITE_EMAIL=${SITE_CONTACT_EMAIL:-};_SITE_GRIEVANCE_OFFICER=${SITE_GRIEVANCE_OFFICER:-};_SITE_ADDRESS=${SITE_ADDRESS:-};_SITE_JURISDICTION=${SITE_JURISDICTION:-}" .
 }
 
 schedule() {

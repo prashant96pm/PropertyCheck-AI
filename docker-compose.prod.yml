@@ -26,6 +26,12 @@ x-backend-env: &backend-env
   AI_ENABLED: ${AI_ENABLED:-false}
   GEMINI_API_KEY: ${GEMINI_API_KEY:-}
   GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+  SITE_OPERATOR_NAME: ${SITE_OPERATOR_NAME:-}
+  SITE_CONTACT_EMAIL: ${SITE_CONTACT_EMAIL:-}
+  SITE_GRIEVANCE_OFFICER: ${SITE_GRIEVANCE_OFFICER:-}
+  SITE_GRIEVANCE_EMAIL: ${SITE_GRIEVANCE_EMAIL:-}
+  SITE_ADDRESS: ${SITE_ADDRESS:-}
+  SITE_JURISDICTION: ${SITE_JURISDICTION:-}
 
 x-logging: &logging
   driver: json-file
@@ -59,7 +65,7 @@ services:
   web:
     build:
       context: ./web
-      args: { API_URL: http://backend:8000 }
+      args: { API_URL: "http://backend:8000", SITE_URL: "https://${DOMAIN:?set DOMAIN}" }
     restart: unless-stopped
     depends_on:
       backend: { condition: service_healthy }

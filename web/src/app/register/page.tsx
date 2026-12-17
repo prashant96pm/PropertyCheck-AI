@@ -65,6 +65,12 @@ export default function RegisterPage() {
           )}
           <button className="btn-primary w-full" disabled={busy}>{busy ? t("Creating…") : t("Create account")}</button>
           <GoogleButton text="signup_with" accountType={f.account_type} organizationName={f.organization_name} onSignedIn={onGoogle} onError={setError} />
+          <p className="text-center text-xs text-slate-500">
+            {t("By creating an account you agree to the {terms} and the {privacy}.").split(/(\{terms\}|\{privacy\})/).map((part, i) =>
+              part === "{terms}" ? <Link key={i} className="underline" href="/terms">{t("Terms of use")}</Link>
+              : part === "{privacy}" ? <Link key={i} className="underline" href="/privacy">{t("Privacy policy")}</Link>
+              : part)}
+          </p>
           <p className="text-center text-sm text-slate-500">{t("Have an account?")} <Link className="font-medium text-brand-700" href="/login">{t("Sign in")}</Link></p>
         </form>
       </div>

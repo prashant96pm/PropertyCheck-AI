@@ -16,6 +16,11 @@ substitutions:
   _SAMPLE_DATA: "false"  # "true" only for a staging project; sample records are labelled as such
   _AI_ENABLED: "false"   # "true" turns on Gemini (Vertex AI) for BhuVani; off = built-in rules engine
   _MIN_INSTANCES: "1"    # 0 saves money but the first request after idle is slow
+  _SITE_OPERATOR: ""     # legal name of who runs the site (privacy policy, terms, contact pages)
+  _SITE_EMAIL: ""        # contact and grievance email
+  _SITE_GRIEVANCE_OFFICER: ""
+  _SITE_ADDRESS: ""      # postal address; commas are fine, semicolons are not
+  _SITE_JURISDICTION: "" # city whose courts hear disputes
   _TAG: ""               # image tag; defaults to the commit (SHORT_SHA) or the build id
 steps:
   - id: tag
@@ -54,7 +59,7 @@ steps:
           --execution-environment gen2 \
           --add-volume name=storage,type=cloud-storage,bucket=${_BUCKET} --add-volume-mount volume=storage,mount-path=/app/storage \
           --set-secrets DATABASE_URL=pc-database-url:latest,JWT_SECRET=pc-jwt-secret:latest \
-          "--set-env-vars=^;^ENVIRONMENT=production;COOKIE_SECURE=true;RUN_MIGRATIONS=false;SEED_DEMO_DATA=false;LOG_FORMAT=json;APP_VERSION=$$(cat /workspace/tag);GOOGLE_CLOUD_PROJECT=$PROJECT_ID;GOOGLE_CLOUD_LOCATION=${_REGION};AI_ENABLED=${_AI_ENABLED};SAMPLE_DATA_ENABLED=${_SAMPLE_DATA};BOOTSTRAP_ADMIN_EMAILS=${_ADMIN_EMAILS};CORS_ORIGINS=${_WEB_ORIGIN}" \
+          "--set-env-vars=^;^ENVIRONMENT=production;COOKIE_SECURE=true;RUN_MIGRATIONS=false;SEED_DEMO_DATA=false;LOG_FORMAT=json;APP_VERSION=$$(cat /workspace/tag);GOOGLE_CLOUD_PROJECT=$PROJECT_ID;GOOGLE_CLOUD_LOCATION=${_REGION};AI_ENABLED=${_AI_ENABLED};SAMPLE_DATA_ENABLED=${_SAMPLE_DATA};BOOTSTRAP_ADMIN_EMAILS=${_ADMIN_EMAILS};CORS_ORIGINS=${_WEB_ORIGIN};SITE_OPERATOR_NAME=${_SITE_OPERATOR};SITE_CONTACT_EMAIL=${_SITE_EMAIL};SITE_GRIEVANCE_OFFICER=${_SITE_GRIEVANCE_OFFICER};SITE_ADDRESS=${_SITE_ADDRESS};SITE_JURISDICTION=${_SITE_JURISDICTION}" \
           --cpu 1 --memory 1Gi --concurrency 40 --min-instances ${_MIN_INSTANCES} --max-instances 10 \
           --allow-unauthenticated
         gcloud run services describe propertycheck-api --region ${_REGION} --format='value(status.url)' > /workspace/api_url
@@ -79,7 +84,7 @@ steps:
   - id: web-image
     name: gcr.io/cloud-builders/docker
     entrypoint: bash
-    args: ["-c", "img=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/web:$$(cat /workspace/tag) && docker build --build-arg API_URL=$$(cat /workspace/api_url) -t $$img web && docker push $$img"]
+    args: ["-c", "img=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/web:$$(cat /workspace/tag) && docker build --build-arg API_URL=$$(cat /workspace/api_url) --build-arg SITE_URL=${_WEB_ORIGIN} -t $$img web && docker push $$img"]
 
   - id: web
     name: gcr.io/google.com/cloudsdktool/cloud-sdk

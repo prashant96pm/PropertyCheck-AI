@@ -67,6 +67,15 @@ class Settings(BaseSettings):
     watch_max_properties_per_run: int = 500
     cron_secret: str | None = None
 
+    # Who runs this site. Shown on the privacy policy, terms and contact pages. Required in production
+    # by India's DPDP Act (a contact for privacy questions and grievances).
+    site_operator_name: str | None = None      # legal name of the company or person running the site
+    site_contact_email: str | None = None
+    site_grievance_officer: str | None = None  # name of the grievance officer
+    site_grievance_email: str | None = None    # defaults to site_contact_email
+    site_address: str | None = None            # postal address
+    site_jurisdiction: str | None = None       # city whose courts hear disputes, e.g. "Bengaluru"
+
     public_api_rate_per_minute: int = 120
     login_attempts_per_15min: int = 10
     # Emails that become platform admins on registration. Outside production the first user is also made admin.
@@ -97,6 +106,8 @@ def get_settings() -> Settings:
             raise RuntimeError("COOKIE_SECURE must be true in production")
         if any("localhost" in o or "127.0.0.1" in o for o in s.cors_origin_list):
             logging.getLogger("propertycheck").warning("CORS_ORIGINS still lists localhost in production: %s", s.cors_origins)
+        if not (s.site_operator_name and s.site_contact_email):
+            logging.getLogger("propertycheck").warning("SITE_OPERATOR_NAME and SITE_CONTACT_EMAIL are not set: the privacy policy and contact pages show no operator details")
         if s.cron_secret and len(s.cron_secret) < 24:
             raise RuntimeError("CRON_SECRET must be at least 24 characters")
     s.storage_dir.mkdir(parents=True, exist_ok=True)

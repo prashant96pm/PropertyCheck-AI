@@ -50,7 +50,7 @@ class ProfileIn(BaseModel):
 
 def serialize_user(u: User) -> dict:
     org = u.organization
-    return {"id": u.id, "email": u.email, "name": u.name, "role": u.role, "preferred_language": u.preferred_language,
+    return {"id": u.id, "email": u.email, "name": u.name, "role": u.role, "preferred_language": u.preferred_language, "has_password": bool(u.password_hash),
             "organization": {"id": org.id, "name": org.name, "org_type": org.org_type, "plan": org.plan} if org else None,
             "created_at": u.created_at.isoformat()}
 

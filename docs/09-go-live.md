@@ -28,7 +28,12 @@ Check your provider's pricing calculator before you commit.
      sample data in the UI, the PDFs and the API.
 4. **AI.** BhuVani runs on the built-in rules engine by default (`AI_ENABLED=false`). Turning on Gemini is
    a separate step.
-5. **Translations.** The 12 Indian-language packs were machine-drafted. Have native speakers review the
+5. **Operator details and legal pages.** The privacy policy, terms and contact pages show who runs the
+   site from `SITE_OPERATOR_NAME`, `SITE_CONTACT_EMAIL`, `SITE_GRIEVANCE_OFFICER`, `SITE_ADDRESS` and
+   `SITE_JURISDICTION`. India's DPDP Act expects a named contact for privacy grievances. The policy and
+   terms text in `web/src/components/legal/LegalDoc.tsx` is a starting draft: have a lawyer review it,
+   and change `LEGAL_UPDATED` whenever the wording changes.
+6. **Translations.** The 12 Indian-language packs were machine-drafted. Have native speakers review the
    languages you launch with.
 
 Secrets are never typed into chat, committed to Git, or baked into images. They live in
@@ -63,7 +68,7 @@ chmod 600 deploy/production.env
 nano deploy/production.env
 ```
 
-Fill in `DOMAIN` and `BOOTSTRAP_ADMIN_EMAILS`. Generate each secret with `openssl rand -hex 32` and paste
+Fill in `DOMAIN`, `BOOTSTRAP_ADMIN_EMAILS` and the `SITE_*` operator details. Generate each secret with `openssl rand -hex 32` and paste
 it in for `POSTGRES_PASSWORD`, `JWT_SECRET` and `CRON_SECRET`. Leave the Surepass and AI lines empty for now.
 `deploy/production.env` is gitignored, so it never leaves the server.
 
@@ -137,7 +142,9 @@ This creates:
 ### B2. Deploy
 
 ```bash
-ADMIN_EMAILS=you@example.com ./deploy/gcp-setup.sh deploy
+ADMIN_EMAILS=you@example.com SITE_OPERATOR_NAME="Your Company Pvt Ltd" SITE_CONTACT_EMAIL=support@example.in \
+  SITE_GRIEVANCE_OFFICER="Full Name" SITE_ADDRESS="Street, City, State PIN" SITE_JURISDICTION=Bengaluru \
+  ./deploy/gcp-setup.sh deploy
 ```
 
 Cloud Build runs these steps in order:
@@ -237,5 +244,7 @@ Point a free uptime monitor (UptimeRobot, Better Stack, or Google Cloud Monitori
 - [ ] Uptime monitor set on `/api/health`
 - [ ] Watchlist schedule set (Route A: the `scheduler` service; Route B: `gcp-setup.sh schedule`)
 - [ ] Translations reviewed for the languages you launch with
-- [ ] Privacy policy and terms pages written and linked (the content is yours to provide)
+- [ ] `SITE_*` operator details set, so the privacy, terms and contact pages name you and your grievance officer
+- [ ] Privacy policy and terms reviewed by a lawyer (draft text is in `web/src/components/legal/LegalDoc.tsx`)
 - [ ] Google sign-in client ID set, if you want the Google button
+- [ ] Search engines: submit `https://your-domain/sitemap.xml` in Google Search Console

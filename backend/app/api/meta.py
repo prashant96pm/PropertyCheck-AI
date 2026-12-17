@@ -33,6 +33,17 @@ def health():
     return JSONResponse(body, status_code=200 if db_ok else 503)
 
 
+@router.get("/meta/site")
+def site_info():
+    """Operator details for the privacy policy, terms and contact pages. Missing values come back as null."""
+    from app.core.config import get_settings
+
+    s = get_settings()
+    return {"operator": s.site_operator_name, "contact_email": s.site_contact_email, "grievance_officer": s.site_grievance_officer,
+            "grievance_email": s.site_grievance_email or s.site_contact_email, "address": s.site_address, "jurisdiction": s.site_jurisdiction,
+            "ai_enabled": llm.enabled(), "sample_data": s.sample_data, "google_sign_in": bool(s.google_oauth_client_id)}
+
+
 @router.get("/meta/coverage")
 def get_coverage():
     return {"states": coverage(), "connectors": [c.status() for c in connectors()]}
