@@ -8,16 +8,15 @@ from fastapi.responses import JSONResponse
 from app.api import admin, assistant, auth, dashboard, documents, meta, org, properties, public_v1, reports, watch
 from app.core.config import get_settings
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-settings = get_settings()
+settings = get_settings()  # also sets up logging (LOG_FORMAT)
 
 app = FastAPI(
     title="PropertyCheck AI API",
-    version="3.0.0",
     description="Property intelligence for India: land records, title chain, risk and fraud scoring, AI assistant, reports and B2B APIs. "
                 "Records marked is_mock=true are synthetic sample data, not government records.",
-    docs_url="/api/docs",
-    openapi_url="/api/openapi.json",
+    version=settings.app_version,
+    docs_url="/api/docs" if settings.api_docs_enabled else None,
+    openapi_url="/api/openapi.json" if settings.api_docs_enabled else None,
 )
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
@@ -28,6 +27,8 @@ async def security_headers(request: Request, call_next):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if settings.cookie_secure:
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return resp
 
 

@@ -17,20 +17,17 @@ cd backend && python -m venv .venv && .venv/bin/pip install -r requirements.txt
 cd ../web && npm install && npm run dev   # API_URL defaults to http://localhost:8000
 ```
 
-## Google Cloud (Cloud Run + Cloud SQL + Vertex AI)
-1. Cloud SQL for PostgreSQL 16; enable the `postgis` and `pg_trgm` extensions (both are supported on Cloud SQL).
-2. Secret Manager: `pc-database-url` (`postgresql+psycopg://USER:PASS@/propertycheck?host=/cloudsql/PROJECT:REGION:INSTANCE`), `pc-jwt-secret`.
-3. Service account for the backend with `roles/cloudsql.client`, `roles/aiplatform.user`, `roles/secretmanager.secretAccessor`.
-4. `gcloud builds submit --config deploy/cloudbuild.yaml --substitutions=_REGION=asia-south1,_SQL_INSTANCE=PROJECT:asia-south1:pc-db`
-5. Map a domain to the `propertycheck-web` service. `ENVIRONMENT=production` (set in cloudbuild.yaml) refuses to start without a 32+ character `JWT_SECRET` and `COOKIE_SECURE=true`, disables demo seeding and first-user-admin; set `BOOTSTRAP_ADMIN_EMAILS` to the email(s) that should become platform admins on sign-up.
-6. Storage: `STORAGE_DIR` is local disk by default; for multiple instances mount a Cloud Storage bucket (Cloud Run volume mount) at the same path.
-7. For heavy bulk volume, move `bulk.run_job` to Cloud Tasks / a worker service (the function is already self-contained).
+## Production
+Production hosting, HTTPS, secrets, backups and monitoring are in the [go-live guide](09-go-live.md). It covers two routes: one server with `docker-compose.prod.yml`, or Google Cloud Run with `deploy/gcp-setup.sh` and `deploy/cloudbuild.yaml`.
+
+For heavy bulk volume, move `bulk.run_job` to Cloud Tasks or a worker service (the function is already self-contained).
 
 ## Scheduled watchlist re-checks
 Watched properties are re-fetched once every `WATCH_CHECK_INTERVAL_HOURS` (default 24). Each property is fetched once per run, however many people watch it. Every watcher gets an in-app alert describing what changed: owner, new transfers, new or released mortgages, new or closed court cases, and a change in risk grade. Org watchers also get a signed `watch.changed` webhook. If a source fails, the error shows on the watchlist and the check retries on the next run.
 
-- Cloud Run: set `CRON_SECRET` (in Secret Manager), then create a Cloud Scheduler job, for example hourly: `POST https://<api>/api/internal/watch/run`, header `X-Cron-Secret: <secret>`. Only properties that are due get checked.
-- Anywhere else: run `python -m app.jobs.watch_runner` from cron.
+- Cloud Run: `deploy/gcp-setup.sh schedule` runs the `propertycheck-watch` job daily from Cloud Scheduler.
+- `docker-compose.prod.yml`: the `scheduler` service runs it every `WATCH_EVERY_HOURS`.
+- Anywhere else: run `python -m app.jobs.watch_runner` (or `./docker-entrypoint.sh watch` in the image) from cron, or call `POST /api/internal/watch/run` with header `X-Cron-Secret` once `CRON_SECRET` is set. Only properties that are due get checked.
 - Admins can trigger a run with `POST /api/admin/watch/run`.
 
 ## Google sign-in
@@ -47,6 +44,7 @@ Scanned PDFs and photos are read with Gemini when it's enabled. Otherwise Tesser
 |---|---|---|
 | Backend (pytest, real PostGIS) | `cd backend && .venv/bin/pytest -q` | auth, retrieval, state record names, search (fuzzy, radius, bbox), title chain, risk & fraud paths, ownership, BhuVani fallback + memory, document cross-checks, PDF + share links, watchlist, org cases, API keys + scopes + revocation, public API, bulk (API + CSV), admin RBAC |
 | Frontend type-check & build | `cd web && npx tsc --noEmit && npm run build` | All routes compile and prerender |
-| CI | `.github/workflows/ci.yml` | Both of the above on every push / PR |
+| i18n | `cd web && npm run check:i18n` | Every language has every key and placeholder; backend copies are fresh |
+| CI | `.github/workflows/ci.yml` | All of the above, plus Docker image builds and a production-stack smoke test, on every push / PR |
 
-Results at hand-off: **36 backend tests passing** (incl. security: webhook SSRF blocking, login throttling, production secret guard); Next.js production build passing; browser walkthrough (landing, demo login, bank workspace, search + retrieve, property tabs, BhuVani, bulk, developers, coverage, admin, government workspace, mobile) completed with no runtime errors. The Dockerfiles and Cloud Build pipeline were written but not built in the development sandbox (its network blocks Debian package mirrors), so run `docker compose up --build` once locally to confirm.
+Results at the latest hand-off: **72 backend tests passing**, including security (webhook SSRF blocking, login throttling, production secret guards), all 12 languages, and deployment plumbing (health checks, JSON logs, start-up scripts). The Next.js production build and i18n checks pass. CI also builds both Docker images and starts the production compose stack to check its health endpoints.

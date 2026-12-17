@@ -30,3 +30,27 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run check:i18n
       - run: npm run build
+  docker:
+    # Builds both production images and checks the compose files, so a broken Dockerfile fails the PR,
+    # not the deploy. Images are not pushed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f docker-compose.yml config -q
+      - run: docker compose -f docker-compose.prod.yml --env-file deploy/production.env.example config -q
+      - run: docker build -t propertycheck-backend:ci backend
+      - run: docker build --build-arg API_URL=http://backend:8000 -t propertycheck-web:ci web
+      - name: Smoke-test the production stack
+        run: |
+          cp deploy/production.env.example /tmp/ci.env
+          sed -i "s/^DOMAIN=.*/DOMAIN=localhost/; s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/; s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/; s/^CRON_SECRET=.*/CRON_SECRET=$(openssl rand -hex 32)/" /tmp/ci.env
+          docker compose -f docker-compose.prod.yml --env-file /tmp/ci.env up -d --build db backend web
+          for i in $(seq 1 60); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' propertycheck-backend-1 2>/dev/null || true)
+            [ "$s" = healthy ] && break; sleep 5
+          done
+          docker compose -f docker-compose.prod.yml --env-file /tmp/ci.env exec -T backend python -c "import urllib.request,json; print(json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health')))"
+          docker compose -f docker-compose.prod.yml --env-file /tmp/ci.env exec -T web wget -q -O /dev/null http://127.0.0.1:3000/
+          docker compose -f docker-compose.prod.yml --env-file /tmp/ci.env exec -T web wget -q -O - http://127.0.0.1:3000/api/health
+      - if: failure()
+        run: docker compose -f docker-compose.prod.yml --env-file /tmp/ci.env logs --tail 200
