@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     google_cloud_location: str = "asia-south1"
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.8-flash"
+    # Where Vertex AI serves Gemini. "global" has every current model; a regional location such as
+    # asia-south1 keeps processing in that region where the model is offered there.
+    gemini_location: str = "global"
+    gemini_thinking_level: str = "low"  # minimal | low | medium | high: more thinking is slower and costs more
+    gemini_timeout_seconds: int = 45
     ai_enabled: bool = True
 
     # Land-record connectors. "mock" serves clearly labelled synthetic data.

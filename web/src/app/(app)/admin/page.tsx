@@ -31,6 +31,11 @@ export default function AdminPage() {
   const [orgs, setOrgs] = useState<any[]>([]);
   const [audit, setAudit] = useState<any[]>([]);
   const [q, setQ] = useState("");
+  const [aiCheck, setAiCheck] = useState<{ ok: boolean; model: string; reply_ms?: number; tool_ms?: number; error?: string } | "running" | null>(null);
+  const testGemini = () => {
+    setAiCheck("running");
+    api("/admin/ai/check", { method: "POST" }).then(setAiCheck).catch((e) => setAiCheck({ ok: false, model: "", error: e.message }));
+  };
   const load = useCallback(() => {
     api("/admin/stats").then(setS);
     api(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`).then(setUsers);
@@ -48,7 +53,14 @@ export default function AdminPage() {
 
   return (
     <>
-      <PageHeader title={t("Administration")} subtitle={t("AI backend: {backend}", { backend: t(AI_BACKEND[s.ai_backend] ?? s.ai_backend) })} />
+      <PageHeader title={t("Administration")} subtitle={t("AI backend: {backend}", { backend: t(AI_BACKEND[s.ai_backend] ?? s.ai_backend) })}
+        actions={<button className="btn-secondary" disabled={aiCheck === "running"} onClick={testGemini}>{aiCheck === "running" ? t("Testing Gemini…") : t("Test Gemini")}</button>} />
+      {aiCheck && aiCheck !== "running" && (
+        <p role="status" className={`-mt-3 mb-5 rounded-lg px-3 py-2 text-sm ${aiCheck.ok ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
+          {aiCheck.ok ? t("Gemini works ({model}): reply in {ms} ms, tool call in {tool} ms. BhuVani is using it.", { model: aiCheck.model, ms: aiCheck.reply_ms ?? 0, tool: aiCheck.tool_ms ?? 0 })
+            : t("Gemini isn't working, so BhuVani uses the rules engine. Reason: {error}", { error: aiCheck.error ?? "" })}
+        </p>
+      )}
       <div role="tablist" aria-label={t("Admin sections")} className="mb-5 flex flex-wrap gap-2">{TABS.map(([k, l]) => (
         <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "btn-primary" : "btn-secondary"} onClick={() => setTab(k)}>{t(l)}</button>))}</div>
       {tab === "usage" && (!usage ? <Spinner /> : (

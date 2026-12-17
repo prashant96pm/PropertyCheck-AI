@@ -1253,6 +1253,10 @@ const strings: Record<string, string> = {
   "Listening… speak now": "শুনি আছোঁ… এতিয়া কওক",
   "Stop listening": "শুনা বন্ধ কৰক",
   "Speak your question": "আপোনাৰ প্ৰশ্ন কওক",
-  "If you use voice input with BhuVani, your browser's own speech service turns your speech into text. In Chrome and Edge this audio is processed by Google or Microsoft under their terms. We receive only the text. Read-aloud uses the voices on your device.": "আপুনি BhuVani-ৰ সৈতে ভইচ ইনপুট ব্যৱহাৰ কৰিলে, আপোনাৰ ব্ৰাউজাৰৰ নিজা স্পীচ সেৱাই আপোনাৰ কথাক লিখনিলৈ ৰূপান্তৰ কৰে। Chrome আৰু Edge-ত এই অডিঅ' Google বা Microsoft-এ তেওঁলোকৰ চৰ্ত অনুসৰি প্ৰক্ৰিয়া কৰে। আমি কেৱল লিখনিখিনি পাওঁ। পঢ়ি শুনাবলৈ আপোনাৰ ডিভাইচৰ কণ্ঠ ব্যৱহাৰ কৰা হয়।"
+  "If you use voice input with BhuVani, your browser's own speech service turns your speech into text. In Chrome and Edge this audio is processed by Google or Microsoft under their terms. We receive only the text. Read-aloud uses the voices on your device.": "আপুনি BhuVani-ৰ সৈতে ভইচ ইনপুট ব্যৱহাৰ কৰিলে, আপোনাৰ ব্ৰাউজাৰৰ নিজা স্পীচ সেৱাই আপোনাৰ কথাক লিখনিলৈ ৰূপান্তৰ কৰে। Chrome আৰু Edge-ত এই অডিঅ' Google বা Microsoft-এ তেওঁলোকৰ চৰ্ত অনুসৰি প্ৰক্ৰিয়া কৰে। আমি কেৱল লিখনিখিনি পাওঁ। পঢ়ি শুনাবলৈ আপোনাৰ ডিভাইচৰ কণ্ঠ ব্যৱহাৰ কৰা হয়।",
+  "Test Gemini": "Gemini পৰীক্ষা কৰক",
+  "Testing Gemini…": "Gemini পৰীক্ষা চলি আছে…",
+  "Gemini works ({model}): reply in {ms} ms, tool call in {tool} ms. BhuVani is using it.": "Gemini চলি আছে ({model}): উত্তৰ {ms} ms-ত, টুল কল {tool} ms-ত। BhuVani-য়ে ইয়াক ব্যৱহাৰ কৰিছে।",
+  "Gemini isn't working, so BhuVani uses the rules engine. Reason: {error}": "Gemini চলা নাই, সেয়ে BhuVani-য়ে নিয়ম ইঞ্জিন ব্যৱহাৰ কৰিছে। কাৰণ: {error}"
 };
 export default strings;

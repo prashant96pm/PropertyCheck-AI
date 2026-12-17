@@ -26,8 +26,8 @@ Check your provider's pricing calculator before you commit.
    - Connect Surepass before launch (see [docs/07-integrations.md](07-integrations.md)), or
    - Run a **staging** site with `SAMPLE_DATA_ENABLED=true`. Every sample record stays labelled as
      sample data in the UI, the PDFs and the API.
-4. **AI.** BhuVani runs on the built-in rules engine by default (`AI_ENABLED=false`). Turning on Gemini is
-   a separate step.
+4. **AI.** BhuVani runs on the built-in rules engine by default (`AI_ENABLED=false`). To turn on Gemini,
+   follow [11-turn-on-gemini.md](11-turn-on-gemini.md).
 5. **Operator details and legal pages.** The privacy policy, terms and contact pages show who runs the
    site from `SITE_OPERATOR_NAME`, `SITE_CONTACT_EMAIL`, `SITE_GRIEVANCE_OFFICER`, `SITE_ADDRESS` and
    `SITE_JURISDICTION`. India's DPDP Act expects a named contact for privacy grievances. The policy and
