@@ -1253,6 +1253,10 @@ const strings: Record<string, string> = {
   "Listening… speak now": "ଶୁଣୁଛି… ଏବେ କୁହନ୍ତୁ",
   "Stop listening": "ଶୁଣିବା ବନ୍ଦ କରନ୍ତୁ",
   "Speak your question": "ଆପଣଙ୍କ ପ୍ରଶ୍ନ କୁହନ୍ତୁ",
-  "If you use voice input with BhuVani, your browser's own speech service turns your speech into text. In Chrome and Edge this audio is processed by Google or Microsoft under their terms. We receive only the text. Read-aloud uses the voices on your device.": "ଯଦି ଆପଣ BhuVani ସହ ଭଏସ ଇନପୁଟ ବ୍ୟବହାର କରନ୍ତି, ଆପଣଙ୍କ ବ୍ରାଉଜରର ନିଜସ୍ୱ ସ୍ପିଚ ସେବା ଆପଣଙ୍କ କଥାକୁ ଲେଖାରେ ପରିଣତ କରେ। Chrome ଓ Edgeରେ ଏହି ଅଡିଓ Google କିମ୍ବା Microsoft ସେମାନଙ୍କ ସର୍ତ୍ତ ଅନୁଯାୟୀ ପ୍ରକ୍ରିୟାକରଣ କରନ୍ତି। ଆମେ କେବଳ ଲେଖା ପାଉ। ପଢ଼ି ଶୁଣାଇବା ପାଇଁ ଆପଣଙ୍କ ଡିଭାଇସର ସ୍ୱର ବ୍ୟବହାର ହୁଏ।"
+  "If you use voice input with BhuVani, your browser's own speech service turns your speech into text. In Chrome and Edge this audio is processed by Google or Microsoft under their terms. We receive only the text. Read-aloud uses the voices on your device.": "ଯଦି ଆପଣ BhuVani ସହ ଭଏସ ଇନପୁଟ ବ୍ୟବହାର କରନ୍ତି, ଆପଣଙ୍କ ବ୍ରାଉଜରର ନିଜସ୍ୱ ସ୍ପିଚ ସେବା ଆପଣଙ୍କ କଥାକୁ ଲେଖାରେ ପରିଣତ କରେ। Chrome ଓ Edgeରେ ଏହି ଅଡିଓ Google କିମ୍ବା Microsoft ସେମାନଙ୍କ ସର୍ତ୍ତ ଅନୁଯାୟୀ ପ୍ରକ୍ରିୟାକରଣ କରନ୍ତି। ଆମେ କେବଳ ଲେଖା ପାଉ। ପଢ଼ି ଶୁଣାଇବା ପାଇଁ ଆପଣଙ୍କ ଡିଭାଇସର ସ୍ୱର ବ୍ୟବହାର ହୁଏ।",
+  "Test Gemini": "Gemini ପରୀକ୍ଷା କରନ୍ତୁ",
+  "Testing Gemini…": "Gemini ପରୀକ୍ଷା ଚାଲିଛି…",
+  "Gemini works ({model}): reply in {ms} ms, tool call in {tool} ms. BhuVani is using it.": "Gemini କାମ କରୁଛି ({model}): ଉତ୍ତର {ms} msରେ, ଟୁଲ କଲ {tool} msରେ। BhuVani ଏହାକୁ ବ୍ୟବହାର କରୁଛି।",
+  "Gemini isn't working, so BhuVani uses the rules engine. Reason: {error}": "Gemini କାମ କରୁନାହିଁ, ତେଣୁ BhuVani ନିୟମ ଇଞ୍ଜିନ ବ୍ୟବହାର କରୁଛି। କାରଣ: {error}"
 };
 export default strings;

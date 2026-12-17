@@ -65,6 +65,12 @@ def _per_user(db: Session, since: datetime) -> dict[str, dict[str, int]]:
 USAGE_KEYS = ("lookups", "reports", "documents", "questions", "owner_checks")
 
 
+@router.post("/ai/check")
+def ai_check(_: User = Depends(require_admin)):
+    """Make two small live Gemini calls and report whether BhuVani can use Gemini."""
+    return llm.check()
+
+
 @router.get("/usage")
 def usage(days: int = Query(30, ge=1, le=365), admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     """Product usage for the admin dashboard: totals and daily trend for the window, active users,
