@@ -1,3 +1,5 @@
+import { L, intlLocale, loc } from "./locale-state";
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -26,17 +28,20 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   return (ct.includes("application/json") ? res.json() : res.text()) as Promise<T>;
 }
 
+export { loc };
+
 export const inr = (v?: number | null) =>
   v == null ? "-" : "₹" + v.toLocaleString("en-IN");
 
 export const inrShort = (v?: number | null) => {
   if (v == null) return "-";
-  if (v >= 1e7) return `₹${(v / 1e7).toFixed(2)} Cr`;
-  if (v >= 1e5) return `₹${(v / 1e5).toFixed(1)} L`;
+  const unit = (n: string, u: string) => (L.dict[`₹{n} ${u}`] ?? `₹{n} ${u}`).replace("{n}", n);
+  if (v >= 1e7) return unit((v / 1e7).toFixed(2), "Cr");
+  if (v >= 1e5) return unit((v / 1e5).toFixed(1), "L");
   return inr(v);
 };
 
 export const fmtDate = (s?: string | null) =>
-  s ? new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+  s ? new Date(s).toLocaleDateString(intlLocale(), { day: "2-digit", month: "short", year: "numeric" }) : "-";
 
 export const sqmToSqft = (m?: number | null) => (m ? Math.round(m * 10.7639).toLocaleString("en-IN") : "-");

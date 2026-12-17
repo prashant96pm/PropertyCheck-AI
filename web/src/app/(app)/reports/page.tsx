@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Copy, Download, Link2, Link2Off } from "lucide-react";
 import { api, fmtDate } from "@/lib/api";
 import { Empty, GradeBadge, MockBadge, PageHeader, Spinner } from "@/components/ui";
-import { useT } from "@/lib/i18n";
+import { loc, useT } from "@/lib/i18n";
 
 const VERDICT_LABEL: Record<string, string> = { CLEAR: "Go", CONDITIONAL: "Go with conditions", NOT_RECOMMENDED: "No-go" };
 
 export default function ReportsPage() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [rows, setRows] = useState<any[] | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const load = useCallback(() => api("/reports").then(setRows), []);
@@ -28,12 +28,13 @@ export default function ReportsPage() {
             <tbody className="divide-y divide-slate-100">
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="td"><Link className="font-medium" href={`/properties/${r.property_id}`}>{r.address}</Link>{r.is_mock && <MockBadge className="ml-2" />}</td>
+                  <td className="td"><Link className="font-medium" href={`/properties/${r.property_id}`}>{loc(r.address)}</Link>{r.is_mock && <MockBadge className="ml-2" />}</td>
                   <td className="td"><GradeBadge grade={r.grade} score={r.score} /><div className="text-xs text-slate-500">{r.verdict ? t(VERDICT_LABEL[r.verdict] || r.verdict) : null}</div></td>
                   <td className="td">{fmtDate(r.created_at)}</td>
                   <td className="td">
                     <div className="flex flex-wrap gap-2">
-                      <a className="btn-secondary px-3 py-1 text-xs" href={`/api/reports/${r.id}/pdf`} target="_blank"><Download className="h-3 w-3" /> PDF</a>
+                      <a className="btn-secondary px-3 py-1 text-xs" href={`/api/reports/${r.id}/pdf?lang=${lang}`} target="_blank"><Download className="h-3 w-3" /> PDF</a>
+                      {lang !== "en" && <a className="btn-ghost px-3 py-1 text-xs" href={`/api/reports/${r.id}/pdf?lang=en`} target="_blank">{t("PDF in English")}</a>}
                       {r.share_token ? (
                         <>
                           <button className="btn-secondary px-3 py-1 text-xs" onClick={() => { navigator.clipboard.writeText(link(r.share_token)); setCopied(r.id); }}><Copy className="h-3 w-3" /> {copied === r.id ? t("Copied") : t("Copy link")}</button>

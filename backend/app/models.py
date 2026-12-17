@@ -314,6 +314,8 @@ class Notification(Base):
     kind: Mapped[str] = mapped_column(String(30))
     title: Mapped[str] = mapped_column(String(200))
     body: Mapped[str] = mapped_column(Text)
+    # {"title": {code, params}, "changes": [{code, params, text}]}: lets the app show the alert in each user's language
+    data: Mapped[dict | None] = mapped_column(JSONB)
     read: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 

@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Bot, Loader2, Send, User as UserIcon } from "lucide-react";
 import { api } from "@/lib/api";
-import { useT } from "@/lib/i18n";
+import { loc, msg, useT } from "@/lib/i18n";
 
 type Msg = { id: string; role: "user" | "assistant"; content: string; citations?: any[]; tool_calls?: any[] };
 
@@ -18,8 +18,13 @@ const SUGGESTIONS_PROPERTY = [
 const SUGGESTIONS_GENERAL = [
   "Which states and documents do you cover?",
   "What is an Encumbrance Certificate and why does it matter?",
-  "Karnataka, Bengaluru Urban, village Hebbal, survey no 42/1",
+  msg("Karnataka, Bengaluru Urban, village Hebbal, survey no 42/1"),
 ];
+
+/** Citation labels BhuVani uses besides record names. */
+const CITE_KINDS: Record<string, string> = { property: msg("Property"), Deed: msg("Deed"), "Court case": msg("Court case"), "Risk assessment": msg("Risk assessment"), "Ownership verification": msg("Ownership verification") };
+
+const suggestionKeys = new Set([...SUGGESTIONS_PROPERTY, ...SUGGESTIONS_GENERAL]);
 
 export default function ChatPanel({ conversationId, propertyId, onConversation, height = 560, initialQuestion }: {
   conversationId?: string | null; propertyId?: string | null; onConversation?: (id: string) => void; height?: number; initialQuestion?: string;
@@ -105,12 +110,12 @@ export default function ChatPanel({ conversationId, propertyId, onConversation, 
             <div className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm ${m.role === "user" ? "bg-brand-700 text-white" : "bg-slate-50 text-slate-800 ring-1 ring-slate-200"}`}>
               {m.role === "assistant" ? (
                 <div className="prose-chat"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
-              ) : m.content}
+              ) : suggestionKeys.has(m.content) ? t(m.content) : m.content}
               {m.role === "assistant" && m.citations && m.citations.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1 border-t border-slate-200 pt-2">
                   {m.citations.slice(0, 10).map((c, i) => (
-                    <span key={i} className={`rounded px-1.5 py-0.5 text-[10px] ${c.is_mock ? "bg-orange-50 text-orange-800" : "bg-brand-50 text-brand-800"}`} title={c.office || ""}>
-                      {c.kind}{c.reference ? ` · ${c.reference}` : ""}
+                    <span key={i} className={`rounded px-1.5 py-0.5 text-[10px] ${c.is_mock ? "bg-orange-50 text-orange-800" : "bg-brand-50 text-brand-800"}`} title={loc(c.office || "")}>
+                      {CITE_KINDS[c.kind] ? t(CITE_KINDS[c.kind]) : loc(c.kind)}{c.reference ? ` · ${c.reference}` : ""}
                     </span>
                   ))}
                 </div>

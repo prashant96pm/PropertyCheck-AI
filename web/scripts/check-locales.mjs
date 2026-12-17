@@ -1,8 +1,10 @@
 // Checks the UI translations: same keys in every language, matching {placeholders},
-// every t("...") key used in the code is translated, and no stale product names.
+// every t("...") / msg("...") key used in the code is translated, no stale product names, and the server's
+// copy (backend/app/i18n) is current.
 // Run: npm run check:i18n
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { backendLocales, outDir } from "./export-backend-locales.mjs";
 
 const root = new URL("../src/", import.meta.url).pathname;
 const dir = join(root, "lib/locales");
@@ -23,7 +25,12 @@ function walk(d, out = []) {
   return out;
 }
 const used = new Set();
-for (const f of walk(root)) for (const m of readFileSync(f, "utf8").matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)) used.add(m[1].replace(/\\"/g, '"'));
+for (const f of walk(root)) {
+  const src = readFileSync(f, "utf8");
+  for (const m of src.matchAll(/\b(?:t|msg)\(\s*"((?:[^"\\]|\\.)*)"/g)) used.add(m[1].replace(/\\"/g, '"'));
+  // Components that translate their own text props: <PageHeader title="…" subtitle="…">, <Empty title="…">, <Stat label="…" hint="…">
+  for (const tag of src.matchAll(/<(?:PageHeader|Empty|Stat)\b[^>]*>/g)) for (const m of tag[0].matchAll(/\b(?:title|subtitle|label|hint)="([^"]+)"/g)) used.add(m[1]);
+}
 
 const errors = [];
 const warnings = [];
@@ -39,6 +46,9 @@ for (const lang of langs) {
     if (v === source && /[a-z]{4,}\s+[a-z]{4,}/i.test(v)) warnings.push(`${lang}: "${k}" looks untranslated`);
   }
   for (const k of used) if (!(k in d)) errors.push(`${lang}: code uses t("${k}") but it has no translation`);
+}
+for (const [f, body] of Object.entries(backendLocales())) {
+  if (!existsSync(join(outDir, f)) || readFileSync(join(outDir, f), "utf8") !== body) errors.push(`backend/app/i18n/${f} is out of date: run npm run export:i18n`);
 }
 for (const w of warnings) console.warn("warn:", w);
 if (errors.length) {

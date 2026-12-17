@@ -63,14 +63,15 @@ export function ErrorNote({ error }: { error?: string | null }) {
 }
 
 export function Stat({ label, value, hint, icon: Icon }: { label: string; value: React.ReactNode; hint?: string; icon?: any }) {
+  const { t } = useT();
   return (
     <div className="card p-4">
       <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-        {label}
+        {t(label)}
         {Icon && <Icon className="h-4 w-4 text-brand-600" />}
       </div>
       <div className="mt-1 text-2xl font-semibold text-slate-900">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-slate-500">{hint}</div>}
+      {hint && <div className="mt-0.5 text-xs text-slate-500">{t(hint)}</div>}
     </div>
   );
 }
@@ -99,11 +100,11 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
 }
 
 export function RiskGauge({ score, grade }: { score: number; grade: string }) {
-  const { t } = useT();
+  const { t, tx } = useT();
   const color = { LOW: "#15803d", MEDIUM: "#ca8a04", HIGH: "#ea580c", CRITICAL: "#b91c1c" }[grade] || "#334155";
   const r = 42, c = Math.PI * r;
   return (
-    <svg viewBox="0 0 100 60" className="h-28 w-44" role="img" aria-label={`Risk score ${score} of 100, ${grade}`}>
+    <svg viewBox="0 0 100 60" className="h-28 w-44" role="img" aria-label={t("Risk score {score} of 100, {grade}", { score, grade: tx(`grade.${grade}`, undefined, grade) })}>
       <path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="#e2e8f0" strokeWidth="9" strokeLinecap="round" />
       <path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(score / 100) * c} ${c}`} />
       <text x="50" y="46" textAnchor="middle" className="fill-slate-900" fontSize="18" fontWeight="600">{score}</text>
@@ -114,8 +115,9 @@ export function RiskGauge({ score, grade }: { score: number; grade: string }) {
 
 /** Single-series bar chart (one hue; values in text ink; per-bar hover tooltip). */
 export function Bars({ data, format = (v: number) => String(v) }: { data: { label: string; value: number }[]; format?: (v: number) => string }) {
+  const { t } = useT();
   const max = Math.max(1, ...data.map((d) => d.value));
-  if (!data.length) return <p className="text-sm text-slate-500">No data yet.</p>;
+  if (!data.length) return <p className="text-sm text-slate-500">{t("No data yet.")}</p>;
   return (
     <div className="space-y-2">
       {data.map((d) => (
@@ -133,14 +135,16 @@ export function Bars({ data, format = (v: number) => String(v) }: { data: { labe
 
 /** Grade distribution using reserved status colours, always with a text label. */
 export function GradeBars({ counts }: { counts: Record<string, number> }) {
+  const { t, tx } = useT();
+  const name = (g: string) => (g === "UNSCORED" ? t("Not assessed") : tx(`grade.${g}`, undefined, g));
   const order = ["LOW", "MEDIUM", "HIGH", "CRITICAL", "UNSCORED"];
   const fill: Record<string, string> = { LOW: "bg-green-700", MEDIUM: "bg-amber-500", HIGH: "bg-orange-600", CRITICAL: "bg-red-700", UNSCORED: "bg-slate-400" };
   const max = Math.max(1, ...Object.values(counts));
   return (
     <div className="space-y-2">
       {order.filter((g) => counts[g]).map((g) => (
-        <div key={g} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2" title={`${g}: ${counts[g]}`}>
-          <span className="text-xs font-medium text-slate-600">{g}</span>
+        <div key={g} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2" title={`${name(g)}: ${counts[g]}`}>
+          <span className="text-xs font-medium text-slate-600">{name(g)}</span>
           <div className="h-3 rounded-r bg-slate-100"><div className={clsx("h-3 rounded-r", fill[g])} style={{ width: `${(counts[g] / max) * 100}%` }} /></div>
           <span className="text-right text-xs tabular-nums text-slate-700">{counts[g]}</span>
         </div>

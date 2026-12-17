@@ -56,13 +56,13 @@ def check_now(property_id: str, user: User = Depends(get_current_user), db: Sess
         n = check_watch(db, w)
     except ConnectorError as e:
         raise HTTPException(502, f"Record source unavailable: {e}")
-    return {"changed": n is not None, "notification": {"title": n.title, "body": n.body} if n else None}
+    return {"changed": n is not None, "notification": {"title": n.title, "body": n.body, "data": n.data} if n else None}
 
 
 @router.get("/notifications")
 def notifications(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     rows = db.scalars(select(Notification).where(Notification.user_id == user.id).order_by(Notification.created_at.desc()).limit(50))
-    return [{"id": n.id, "kind": n.kind, "title": n.title, "body": n.body, "read": n.read, "property_id": n.property_id, "created_at": n.created_at.isoformat()} for n in rows]
+    return [{"id": n.id, "kind": n.kind, "title": n.title, "body": n.body, "data": n.data, "read": n.read, "property_id": n.property_id, "created_at": n.created_at.isoformat()} for n in rows]
 
 
 @router.post("/notifications/read-all")

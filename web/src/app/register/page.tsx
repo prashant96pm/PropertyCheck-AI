@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/components/auth";
 import { ErrorNote } from "@/components/ui";
 import { Logo } from "@/components/Logo";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import GoogleButton from "@/components/GoogleButton";
 import { useT } from "@/lib/i18n";
 
@@ -16,7 +17,7 @@ const TYPES = [
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { t } = useT();
+  const { t, lang } = useT();
   const { setUser } = useAuth();
   const [f, setF] = useState({ name: "", email: "", password: "", account_type: "individual", organization_name: "" });
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export default function RegisterPage() {
     setBusy(true);
     setError(null);
     try {
-      const r = await api("/auth/register", { method: "POST", body: { ...f, organization_name: f.organization_name || null } });
+      const r = await api("/auth/register", { method: "POST", body: { ...f, organization_name: f.organization_name || null, preferred_language: lang } });
       setUser(r.user);
       router.push("/dashboard");
     } catch (err: any) {
@@ -46,7 +47,7 @@ export default function RegisterPage() {
   return (
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-brand-50 to-white px-4 py-10">
       <div className="w-full max-w-md">
-        <Link href="/" className="mb-6 flex justify-center"><Logo /></Link>
+        <div className="mb-6 flex items-center justify-between gap-3"><Link href="/"><Logo /></Link><LanguageSelect /></div>
         <form onSubmit={submit} className="card space-y-4 p-6">
           <h1 className="text-lg font-semibold">{t("Create your account")}</h1>
           <ErrorNote error={error} />

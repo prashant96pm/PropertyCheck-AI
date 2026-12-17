@@ -22,6 +22,8 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:3000"
     storage_dir: Path = BASE_DIR / "storage"
+    # Noto fonts for PDF reports in Indian languages (Debian/Ubuntu package fonts-noto-core)
+    report_font_dir: Path = Path("/usr/share/fonts/truetype/noto")
     max_upload_mb: int = 15
 
     # Gemini. Vertex AI is preferred (GOOGLE_CLOUD_PROJECT + ADC); an API key works for local dev.

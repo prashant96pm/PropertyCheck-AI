@@ -19,12 +19,16 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 settings = get_settings()
 
 
+LangCode = Literal["en", "hi", "bn", "mr", "te", "ta", "gu", "kn", "ml", "or", "pa", "as", "kok"]
+
+
 class RegisterIn(BaseModel):
     name: str = Field(min_length=2, max_length=200)
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     account_type: str = "individual"
     organization_name: str | None = None
+    preferred_language: LangCode | None = None  # the language picked on the sign-up page
 
 
 class LoginIn(BaseModel):
@@ -36,11 +40,12 @@ class GoogleIn(BaseModel):
     credential: str = Field(min_length=20, max_length=4096)
     account_type: str = "individual"
     organization_name: str | None = None
+    preferred_language: LangCode | None = None
 
 
 class ProfileIn(BaseModel):
     name: str | None = None
-    preferred_language: Literal["en", "hi", "bn", "mr", "te", "ta", "gu", "kn", "ml", "or", "pa", "as", "kok"] | None = None
+    preferred_language: LangCode | None = None
 
 
 def serialize_user(u: User) -> dict:
@@ -57,7 +62,8 @@ def _session_response(response: Response, user: User) -> dict:
     return {"access_token": token, "token_type": "bearer", "user": serialize_user(user)}
 
 
-def _create_user(db: Session, name: str, email: str, password_hash: str | None, account_type: str, organization_name: str | None) -> User:
+def _create_user(db: Session, name: str, email: str, password_hash: str | None, account_type: str, organization_name: str | None,
+                 language: str | None = None) -> User:
     if account_type not in ORG_TYPES:
         raise HTTPException(400, f"account_type must be one of {ORG_TYPES}")
     org = None
@@ -72,7 +78,8 @@ def _create_user(db: Session, name: str, email: str, password_hash: str | None, 
     admins = {e.strip().lower() for e in settings.bootstrap_admin_emails.split(",") if e.strip()}
     first_user = settings.environment != "production" and db.scalar(select(func.count(User.id))) == 0
     make_admin = first_user or email.lower() in admins
-    user = User(name=name, email=email.lower(), password_hash=password_hash, role="admin" if make_admin else role, org_id=org.id if org else None)
+    user = User(name=name, email=email.lower(), password_hash=password_hash, role="admin" if make_admin else role, org_id=org.id if org else None,
+                preferred_language=language or "en")
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -83,7 +90,7 @@ def _create_user(db: Session, name: str, email: str, password_hash: str | None, 
 def register(body: RegisterIn, response: Response, request: Request, db: Session = Depends(get_db)):
     if db.scalar(select(User).where(func.lower(User.email) == body.email.lower())):
         raise HTTPException(409, "An account with this email already exists")
-    user = _create_user(db, body.name, body.email, hash_password(body.password), body.account_type, body.organization_name)
+    user = _create_user(db, body.name, body.email, hash_password(body.password), body.account_type, body.organization_name, body.preferred_language)
     audit(db, "user.register", user.id, user.org_id, user.id, request.client.host if request.client else None, account_type=body.account_type)
     return _session_response(response, user)
 
@@ -144,7 +151,7 @@ def google_sign_in(body: GoogleIn, response: Response, request: Request, db: Ses
     user = db.scalar(select(User).where(func.lower(User.email) == email))
     created = user is None
     if created:
-        user = _create_user(db, info.get("name") or email.split("@")[0], email, None, body.account_type, body.organization_name)
+        user = _create_user(db, info.get("name") or email.split("@")[0], email, None, body.account_type, body.organization_name, body.preferred_language)
     if not user.is_active:
         raise HTTPException(403, "Account disabled")
     user.last_login_at = datetime.now(timezone.utc)
