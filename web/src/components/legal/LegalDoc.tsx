@@ -32,6 +32,7 @@ export const PRIVACY: { title: string; intro: string; sections: Section[] } = {
     { h: msg("Who processes it for us"), p: [
       msg("Cloud hosting providers run our servers, database and file storage, in India where available."),
       msg("When AI features are turned on, the text needed to answer you is sent to Google's Gemini service through Google Cloud. When record retrieval uses a licensed provider, the property details you enter are sent to that provider."),
+      msg("If you use voice input with BhuVani, your browser's own speech service turns your speech into text. In Chrome and Edge this audio is processed by Google or Microsoft under their terms. We receive only the text. Read-aloud uses the voices on your device."),
       msg("Each provider may use the data only to provide its service to us."),
     ] },
     { h: msg("Cookies and browser storage"), p: [

@@ -1241,6 +1241,18 @@ const strings: Record<string, string> = {
   "Postal address": "തപാൽ വിലാസം",
   "the operator of this site": "ഈ സൈറ്റിന്റെ നടത്തിപ്പുകാർ",
   "the operator's registered office": "നടത്തിപ്പുകാരുടെ രജിസ്റ്റർ ചെയ്ത ഓഫീസ്",
-  "Last updated: {date}": "അവസാനം പുതുക്കിയത്: {date}"
+  "Last updated: {date}": "അവസാനം പുതുക്കിയത്: {date}",
+  "Microphone access is blocked. Allow it for this site in your browser settings.": "മൈക്രോഫോൺ അനുമതി തടഞ്ഞിരിക്കുന്നു. ബ്രൗസർ ക്രമീകരണങ്ങളിൽ ഈ സൈറ്റിന് അനുമതി നൽകുക.",
+  "I didn't hear anything. Tap the mic and try again.": "എനിക്ക് ഒന്നും കേട്ടില്ല. മൈക്ക് തൊട്ട് വീണ്ടും ശ്രമിക്കുക.",
+  "Your browser can't recognise speech in this language yet. Please type your question.": "നിങ്ങളുടെ ബ്രൗസറിന് ഇതുവരെ ഈ ഭാഷയിലെ സംസാരം തിരിച്ചറിയാൻ കഴിയില്ല. ദയവായി ചോദ്യം ടൈപ്പ് ചെയ്യുക.",
+  "Voice input needs an internet connection. Please try again.": "വോയ്‌സ് ഇൻപുട്ടിന് ഇന്റർനെറ്റ് കണക്ഷൻ ആവശ്യമാണ്. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+  "Voice input stopped unexpectedly. Please try again.": "വോയ്‌സ് ഇൻപുട്ട് അപ്രതീക്ഷിതമായി നിന്നു. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+  "No voice for this language is installed on this device.": "ഈ ഉപകരണത്തിൽ ഈ ഭാഷയ്ക്കുള്ള ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല.",
+  "Stop reading": "വായന നിർത്തുക",
+  "Read aloud": "ഉറക്കെ വായിക്കുക",
+  "Listening… speak now": "കേൾക്കുന്നു… ഇപ്പോൾ സംസാരിക്കൂ",
+  "Stop listening": "കേൾക്കുന്നത് നിർത്തുക",
+  "Speak your question": "നിങ്ങളുടെ ചോദ്യം പറയൂ",
+  "If you use voice input with BhuVani, your browser's own speech service turns your speech into text. In Chrome and Edge this audio is processed by Google or Microsoft under their terms. We receive only the text. Read-aloud uses the voices on your device.": "BhuVani-യിൽ വോയ്‌സ് ഇൻപുട്ട് ഉപയോഗിച്ചാൽ, നിങ്ങളുടെ ബ്രൗസറിന്റെ സ്വന്തം സ്പീച്ച് സേവനം നിങ്ങളുടെ സംസാരം ടെക്സ്റ്റാക്കി മാറ്റും. Chrome-ലും Edge-ലും ഈ ഓഡിയോ Google അല്ലെങ്കിൽ Microsoft അവരുടെ നിബന്ധനകൾ പ്രകാരം പ്രോസസ് ചെയ്യുന്നു. ഞങ്ങൾക്ക് ടെക്സ്റ്റ് മാത്രമേ ലഭിക്കൂ. ഉറക്കെ വായിക്കാൻ നിങ്ങളുടെ ഉപകരണത്തിലെ ശബ്ദങ്ങൾ ഉപയോഗിക്കുന്നു."
 };
 export default strings;

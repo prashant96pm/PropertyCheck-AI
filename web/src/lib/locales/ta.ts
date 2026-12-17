@@ -1241,6 +1241,18 @@ const strings: Record<string, string> = {
   "Postal address": "அஞ்சல் முகவரி",
   "the operator of this site": "இந்தத் தளத்தின் நடத்துநர்",
   "the operator's registered office": "நடத்துநரின் பதிவு அலுவலகம்",
-  "Last updated: {date}": "கடைசியாகப் புதுப்பிக்கப்பட்டது: {date}"
+  "Last updated: {date}": "கடைசியாகப் புதுப்பிக்கப்பட்டது: {date}",
+  "Microphone access is blocked. Allow it for this site in your browser settings.": "மைக்ரோஃபோன் அனுமதி தடுக்கப்பட்டுள்ளது. உங்கள் உலாவி அமைப்புகளில் இந்தத் தளத்திற்கு அனுமதிக்கவும்.",
+  "I didn't hear anything. Tap the mic and try again.": "எனக்கு எதுவும் கேட்கவில்லை. மைக்கைத் தட்டி மீண்டும் முயலவும்.",
+  "Your browser can't recognise speech in this language yet. Please type your question.": "உங்கள் உலாவியால் இன்னும் இந்த மொழியில் பேச்சை அடையாளம் காண முடியாது. உங்கள் கேள்வியைத் தட்டச்சு செய்யவும்.",
+  "Voice input needs an internet connection. Please try again.": "குரல் உள்ளீட்டிற்கு இணைய இணைப்பு தேவை. மீண்டும் முயலவும்.",
+  "Voice input stopped unexpectedly. Please try again.": "குரல் உள்ளீடு எதிர்பாராமல் நின்றுவிட்டது. மீண்டும் முயலவும்.",
+  "No voice for this language is installed on this device.": "இந்தச் சாதனத்தில் இந்த மொழிக்கான குரல் நிறுவப்படவில்லை.",
+  "Stop reading": "வாசிப்பதை நிறுத்து",
+  "Read aloud": "உரக்க வாசி",
+  "Listening… speak now": "கேட்கிறேன்… இப்போது பேசுங்கள்",
+  "Stop listening": "கேட்பதை நிறுத்து",
+  "Speak your question": "உங்கள் கேள்வியைப் பேசுங்கள்",
+  "If you use voice input with BhuVani, your browser's own speech service turns your speech into text. In Chrome and Edge this audio is processed by Google or Microsoft under their terms. We receive only the text. Read-aloud uses the voices on your device.": "BhuVani-யுடன் குரல் உள்ளீட்டைப் பயன்படுத்தினால், உங்கள் உலாவியின் சொந்தப் பேச்சு சேவை உங்கள் பேச்சை உரையாக மாற்றும். Chrome மற்றும் Edge-இல் இந்த ஒலியை Google அல்லது Microsoft தங்கள் விதிமுறைகளின்படி செயலாக்குகின்றன. எங்களுக்கு உரை மட்டுமே கிடைக்கும். உரக்க வாசிக்க உங்கள் சாதனத்தில் உள்ள குரல்கள் பயன்படுத்தப்படும்."
 };
 export default strings;
