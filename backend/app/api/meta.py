@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.ai import llm
@@ -9,15 +10,27 @@ from app.db import engine
 router = APIRouter(tags=["meta"])
 
 
+@router.get("/health/live")
+def live():
+    """Liveness: the process is up. No database call, so a slow database never restarts the container."""
+    return {"status": "ok"}
+
+
 @router.get("/health")
 def health():
+    """Readiness: the database answers. Returns 503 when it does not, so load balancers and uptime checks notice."""
+    from app.core.config import get_settings
+
     db_ok = True
     try:
         with engine.connect() as c:
             c.execute(text("SELECT 1"))
     except Exception:
         db_ok = False
-    return {"status": "ok" if db_ok else "degraded", "database": db_ok, "ai": llm.backend_name()}
+    s = get_settings()
+    body = {"status": "ok" if db_ok else "degraded", "database": db_ok, "ai": llm.backend_name(),
+            "version": s.app_version, "environment": s.environment}
+    return JSONResponse(body, status_code=200 if db_ok else 503)
 
 
 @router.get("/meta/coverage")

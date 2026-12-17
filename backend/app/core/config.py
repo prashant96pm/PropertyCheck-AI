@@ -1,4 +1,5 @@
 """Application settings, loaded from environment variables (and an optional .env file)."""
+import logging
 from functools import lru_cache
 from pathlib import Path
 
@@ -12,6 +13,10 @@ class Settings(BaseSettings):
 
     app_name: str = "PropertyCheck AI"
     environment: str = "development"  # development | test | production
+    app_version: str = "3.0.0"  # set to the git commit at build time (see deploy/cloudbuild.yaml)
+    log_format: str = "text"  # text | json (json suits Cloud Logging and most log collectors)
+    log_level: str = "INFO"
+    api_docs_enabled: bool = True  # /api/docs; turn off if you do not want the public API explorer
     database_url: str = "postgresql+psycopg://pc:pc@localhost:5432/propertycheck"
 
     jwt_secret: str = "change-me-in-production"
@@ -82,10 +87,17 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     s = Settings()
+    from app.core.logging import setup_logging  # here, so even start-up warnings use LOG_FORMAT
+
+    setup_logging(s.log_format, s.log_level)
     if s.environment == "production":
         if s.jwt_secret == "change-me-in-production" or len(s.jwt_secret) < 32:
             raise RuntimeError("JWT_SECRET must be set to a random value of at least 32 characters in production")
         if not s.cookie_secure:
             raise RuntimeError("COOKIE_SECURE must be true in production")
+        if any("localhost" in o or "127.0.0.1" in o for o in s.cors_origin_list):
+            logging.getLogger("propertycheck").warning("CORS_ORIGINS still lists localhost in production: %s", s.cors_origins)
+        if s.cron_secret and len(s.cron_secret) < 24:
+            raise RuntimeError("CRON_SECRET must be at least 24 characters")
     s.storage_dir.mkdir(parents=True, exist_ok=True)
     return s

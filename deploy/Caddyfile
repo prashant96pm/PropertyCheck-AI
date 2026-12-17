@@ -1,0 +1,12 @@
+# Caddy gets and renews the HTTPS certificate for DOMAIN on its own (Let's Encrypt).
+# Point the domain's DNS A record at this server before the first start.
+{$DOMAIN} {
+	encode zstd gzip
+	# Everything goes to the web app; it forwards /api/* to the backend inside the private network,
+	# so the session cookie stays same-origin.
+	reverse_proxy web:3000
+	log {
+		output stdout
+		format json
+	}
+}

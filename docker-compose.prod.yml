@@ -1,0 +1,116 @@
+# Single-server production: one VM with Docker (any provider). Caddy terminates HTTPS for DOMAIN.
+#   cp deploy/production.env.example deploy/production.env   # then fill it in
+#   docker compose -f docker-compose.prod.yml --env-file deploy/production.env up -d --build
+# Full steps: docs/09-go-live.md
+name: propertycheck
+
+x-backend-env: &backend-env
+  ENVIRONMENT: production
+  DATABASE_URL: postgresql+psycopg://pc:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/propertycheck
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+  CRON_SECRET: ${CRON_SECRET:-}
+  COOKIE_SECURE: "true"
+  CORS_ORIGINS: https://${DOMAIN:?set DOMAIN}
+  BOOTSTRAP_ADMIN_EMAILS: ${BOOTSTRAP_ADMIN_EMAILS:-}
+  SAMPLE_DATA_ENABLED: ${SAMPLE_DATA_ENABLED:-false}
+  SEED_DEMO_DATA: "false"
+  STORAGE_DIR: /app/storage
+  LOG_FORMAT: json
+  WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+  SUREPASS_API_TOKEN: ${SUREPASS_API_TOKEN:-}
+  SUREPASS_LAND_RECORD_PATH: ${SUREPASS_LAND_RECORD_PATH:-}
+  SUREPASS_LAND_STATES: ${SUREPASS_LAND_STATES:-}
+  SUREPASS_ECOURTS_PATH: ${SUREPASS_ECOURTS_PATH:-}
+  GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+  GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-asia-south1}
+  AI_ENABLED: ${AI_ENABLED:-false}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: propertycheck
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pc -d propertycheck"]
+      interval: 10s
+      retries: 30
+    # No published port: only the other containers can reach the database.
+    logging: *logging
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment: *backend-env
+    volumes: [storage:/app/storage]
+    depends_on:
+      db: { condition: service_healthy }
+    logging: *logging
+
+  web:
+    build:
+      context: ./web
+      args: { API_URL: http://backend:8000 }
+    restart: unless-stopped
+    depends_on:
+      backend: { condition: service_healthy }
+    logging: *logging
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment: { DOMAIN: "${DOMAIN:?set DOMAIN}" }
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+    logging: *logging
+
+  # Re-checks watchlisted properties and sends alerts.
+  scheduler:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "false"
+    entrypoint: ["sh", "-c", "while true; do sleep $$(( ${WATCH_EVERY_HOURS:-24} * 3600 )); ./docker-entrypoint.sh watch || echo 'watch run failed' >&2; done"]
+    healthcheck: { disable: true }
+    depends_on:
+      backend: { condition: service_healthy }
+    logging: *logging
+
+  # Nightly pg_dump into ./deploy/backups on the host.
+  backup:
+    image: postgis/postgis:16-3.5
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: pc
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      PGDATABASE: propertycheck
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    entrypoint: ["/backup.sh"]
+    volumes:
+      - ./deploy/backup/backup.sh:/backup.sh:ro
+      - ./deploy/backup/restore.sh:/restore.sh:ro
+      - ./deploy/backups:/backups
+    depends_on:
+      db: { condition: service_healthy }
+    logging: *logging
+
+volumes:
+  pgdata:
+  storage:
+  caddy_data:
+  caddy_config:
