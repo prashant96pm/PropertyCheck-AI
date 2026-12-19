@@ -44,6 +44,21 @@ def site_info():
             "ai_enabled": llm.enabled(), "sample_data": s.sample_data, "google_sign_in": bool(s.google_oauth_client_id)}
 
 
+@router.get("/meta/demo-logins")
+def demo_logins():
+    """One-click demo accounts for the sign-in page. The admin is offered only while it still uses the
+    shared demo password, i.e. until ADMIN_PASSWORD is set."""
+    from app.core.config import get_settings
+    from app.seed import ADMIN_EMAIL, DEMO_DOMAIN
+
+    s = get_settings()
+    if not s.show_demo_logins or not s.sample_data:
+        return {"show": False, "accounts": []}
+    roles = ["buyer", "bank", "nbfc", "legal", "gov"] + ([] if s.admin_password else ["admin"])
+    accounts = [{"role": r, "email": ADMIN_EMAIL if r == "admin" else r + DEMO_DOMAIN} for r in roles]
+    return {"show": True, "password": s.demo_password, "accounts": accounts}
+
+
 @router.get("/meta/coverage")
 def get_coverage():
     return {"states": coverage(), "connectors": [c.status() for c in connectors()]}

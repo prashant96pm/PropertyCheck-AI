@@ -4,13 +4,37 @@ import random
 from sqlalchemy import func, select
 
 from app.connectors.states import STATES
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 from app.db import SessionLocal, ensure_extensions
 from app.models import CaseFile, Organization, User
 from app.services import analysis
 from app.services import records as rs
 
-DEMO_PASSWORD = "Demo@12345"
+DEMO_DOMAIN = "@propertycheck.demo"
+ADMIN_EMAIL = "admin" + DEMO_DOMAIN
+
+
+def is_demo_account(email: str | None) -> bool:
+    return bool(email) and email.lower().endswith(DEMO_DOMAIN)
+
+
+def sync_demo_passwords(db) -> int:
+    """Apply ADMIN_PASSWORD (demo admin) and DEMO_PASSWORD (the other demo accounts) to an existing
+    database, so a password set after the first start still takes effect. Unset values change nothing."""
+    from app.core.config import get_settings
+
+    s = get_settings()
+    changed = 0
+    for u in db.scalars(select(User).where(func.lower(User.email).like("%" + DEMO_DOMAIN))):
+        if u.email.lower() == ADMIN_EMAIL:
+            want = s.admin_password
+        else:
+            want = s.demo_password if "demo_password" in s.model_fields_set else None
+        if want and not (u.password_hash and verify_password(want, u.password_hash)):
+            u.password_hash = hash_password(want)
+            changed += 1
+    db.commit()
+    return changed
 VILLAGES = {
     "KA": ["Hebbal", "Yelahanka", "Varthur", "Hoskote"], "MH": ["Wagholi", "Hinjewadi", "Kharadi", "Manjari"], "TN": ["Sholinganallur", "Thoraipakkam", "Perungudi"],
     "TG": ["Kondapur", "Gachibowli", "Madhapur", "Kokapet"], "AP": ["Gajuwaka", "Madhurawada", "Mangalagiri"], "GJ": ["Bopal", "Thaltej", "Gota"],
@@ -32,8 +56,11 @@ def seed(n_parcels: int = 60) -> None:
     db = SessionLocal()
     try:
         if db.scalar(select(func.count(User.id))):
-            print("Database already has users; skipping seed.")
+            n = sync_demo_passwords(db)
+            print(f"Database already has users; skipping seed. Demo passwords updated: {n}")
             return
+        demo_pw = get_settings().demo_password
+        admin_pw = get_settings().admin_password or demo_pw
         orgs = {
             "bank": Organization(name="Demo Bank Ltd (sample)", org_type="bank", plan="enterprise", monthly_quota=50000),
             "nbfc": Organization(name="Demo Housing Finance (sample)", org_type="nbfc", plan="business", monthly_quota=10000),
@@ -43,12 +70,12 @@ def seed(n_parcels: int = 60) -> None:
         db.add_all(orgs.values())
         db.flush()
         users = [
-            User(name="Platform Admin", email="admin@propertycheck.demo", role="admin", password_hash=hash_password(DEMO_PASSWORD)),
-            User(name="Priya Buyer", email="buyer@propertycheck.demo", role="user", password_hash=hash_password(DEMO_PASSWORD)),
-            User(name="Bank Credit Officer", email="bank@propertycheck.demo", role="org_admin", org_id=orgs["bank"].id, password_hash=hash_password(DEMO_PASSWORD)),
-            User(name="NBFC Underwriter", email="nbfc@propertycheck.demo", role="org_admin", org_id=orgs["nbfc"].id, password_hash=hash_password(DEMO_PASSWORD)),
-            User(name="Advocate Desk", email="legal@propertycheck.demo", role="org_admin", org_id=orgs["legal"].id, password_hash=hash_password(DEMO_PASSWORD)),
-            User(name="Revenue Officer", email="gov@propertycheck.demo", role="org_admin", org_id=orgs["government"].id, password_hash=hash_password(DEMO_PASSWORD)),
+            User(name="Platform Admin", email=ADMIN_EMAIL, role="admin", password_hash=hash_password(admin_pw)),
+            User(name="Priya Buyer", email="buyer@propertycheck.demo", role="user", password_hash=hash_password(demo_pw)),
+            User(name="Bank Credit Officer", email="bank@propertycheck.demo", role="org_admin", org_id=orgs["bank"].id, password_hash=hash_password(demo_pw)),
+            User(name="NBFC Underwriter", email="nbfc@propertycheck.demo", role="org_admin", org_id=orgs["nbfc"].id, password_hash=hash_password(demo_pw)),
+            User(name="Advocate Desk", email="legal@propertycheck.demo", role="org_admin", org_id=orgs["legal"].id, password_hash=hash_password(demo_pw)),
+            User(name="Revenue Officer", email="gov@propertycheck.demo", role="org_admin", org_id=orgs["government"].id, password_hash=hash_password(demo_pw)),
         ]
         db.add_all(users)
         db.commit()
@@ -69,7 +96,7 @@ def seed(n_parcels: int = 60) -> None:
                                 applicant_name=p.current_owner, amount_inr=rnd.randint(15, 250) * 100000 if kind == "loan" else None,
                                 status=rnd.choice(["under_review", "approved", "on_hold", "rejected", "open"]), risk_grade=ra.grade, assigned_to=users[uid].id))
         db.commit()
-        print(f"Seeded {len(users)} users, {len(orgs)} orgs, {len(props)} mock parcels. Demo password: {DEMO_PASSWORD}")
+        print(f"Seeded {len(users)} users, {len(orgs)} orgs, {len(props)} mock parcels. Demo password: {demo_pw}" + (" (admin uses ADMIN_PASSWORD)" if get_settings().admin_password else ""))
     finally:
         db.close()
 

@@ -35,6 +35,23 @@ services:
     depends_on: [backend]
     ports: ["3000:3000"]
 
+  # Share the demo on the internet (see docs/13-share-a-demo.md). Off unless you pick a profile.
+  # Quick link, changes on every restart:   docker compose --profile share up -d
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [share]
+    command: tunnel --no-autoupdate --url http://web:3000
+    depends_on: [web]
+    restart: unless-stopped
+  # Fixed address on your own domain:      docker compose --profile share-fixed up -d   (needs tunnel.env)
+  tunnel-fixed:
+    image: cloudflare/cloudflared:latest
+    profiles: [share-fixed]
+    command: tunnel --no-autoupdate run
+    env_file: [./tunnel.env]  # TUNNEL_TOKEN=... from the Cloudflare dashboard; never commit it
+    depends_on: [web]
+    restart: unless-stopped
+
 volumes:
   pgdata:
   storage:

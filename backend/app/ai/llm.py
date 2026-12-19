@@ -38,6 +38,25 @@ def backend_name() -> str:
     return "vertex-ai" if s.google_cloud_project else "gemini-api"
 
 
+_calls = {"day": "", "n": 0}
+
+
+def _within_daily_limit() -> bool:
+    """AI_DAILY_CALL_LIMIT caps Gemini calls per day (counted per server process), so a public demo
+    link can't run up a large bill. Over the limit, callers get None and use their non-AI fallback."""
+    limit = get_settings().ai_daily_call_limit
+    if limit <= 0:
+        return True
+    today = time.strftime("%Y-%m-%d")
+    if _calls["day"] != today:
+        _calls.update(day=today, n=0)
+    if _calls["n"] >= limit:
+        log.warning("AI_DAILY_CALL_LIMIT (%s) reached; using fallbacks until tomorrow", limit)
+        return False
+    _calls["n"] += 1
+    return True
+
+
 def client():
     global _client
     if _client is None:
@@ -60,7 +79,7 @@ def _config(system: str | None, json_mode: bool = False, **extra):
 
 
 def generate(prompt: str, system: str | None = None, json_mode: bool = False) -> str | None:
-    if not enabled():
+    if not enabled() or not _within_daily_limit():
         return None
     try:
         r = client().models.generate_content(model=get_settings().gemini_model, contents=prompt, config=_config(system, json_mode))
@@ -72,7 +91,7 @@ def generate(prompt: str, system: str | None = None, json_mode: bool = False) ->
 
 def generate_with_parts(parts: list, system: str | None = None, json_mode: bool = False) -> str | None:
     """Multimodal call (e.g. an image of a deed + instructions)."""
-    if not enabled():
+    if not enabled() or not _within_daily_limit():
         return None
     try:
         r = client().models.generate_content(model=get_settings().gemini_model, contents=parts, config=_config(system, json_mode))
@@ -89,7 +108,7 @@ def image_part(data: bytes, mime: str):
 def chat_with_tools(system: str, history: list[tuple[str, str]], message: str, tools: list[Callable]) -> str | None:
     """Multi-turn chat with automatic function calling. history = [(role, text)] with role user|assistant.
     The SDK runs the tool calls and returns the model's final answer (thought signatures are handled by the SDK)."""
-    if not enabled():
+    if not enabled() or not _within_daily_limit():
         return None
     try:
         contents = [types.Content(role="user" if r == "user" else "model", parts=[types.Part(text=t)]) for r, t in history]

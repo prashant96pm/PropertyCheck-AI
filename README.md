@@ -15,7 +15,7 @@ Property intelligence for India: search land records across states, retrieve EC 
 docker compose up --build
 # http://localhost:3000  ·  API docs http://localhost:8000/api/docs
 ```
-Demo logins (password `Demo@12345`): `buyer@`, `bank@`, `nbfc@`, `legal@`, `gov@`, `admin@propertycheck.demo`. Manual setup without Docker: [docs/08-deployment-and-testing.md](docs/08-deployment-and-testing.md).
+Demo logins (password `Demo@12345`): `buyer@`, `bank@`, `nbfc@`, `legal@`, `gov@`, `admin@propertycheck.demo`. Before sharing a demo link, read [docs/13-share-a-demo.md](docs/13-share-a-demo.md). Manual setup without Docker: [docs/08-deployment-and-testing.md](docs/08-deployment-and-testing.md).
 
 To enable Gemini: set `GOOGLE_CLOUD_PROJECT` (+ ADC) or `GEMINI_API_KEY` in `backend/.env` (see `backend/.env.example`).
 
