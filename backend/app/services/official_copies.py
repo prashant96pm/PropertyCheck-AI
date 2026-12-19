@@ -38,7 +38,7 @@ def _start_of_day() -> datetime:
 def status() -> dict:
     s = get_settings()
     m = ld.mode()
-    return {"provider": "landeed", "mode": m, "is_mock": m == "mock" or not ld.paid_allowed(), "paid_allowed": ld.paid_allowed(), "enabled": m != "off", "states": sorted(ld.live_states()) if m != "off" else [],
+    return {"provider": "landeed", "mode": m, "is_mock": m == "mock" or not ld.paid_allowed(), "paid_allowed": ld.paid_allowed(), "lookups_live": m == "live", "enabled": m != "off", "states": sorted(ld.live_states()) if m != "off" else [],
             "price_per_document_paise": ld.price_per_document_paise(), "max_amount_paise": s.landeed_max_amount_paise,
             "daily_budget_paise": s.landeed_daily_budget_paise, "key_set": bool(s.landeed_api_key)}
 

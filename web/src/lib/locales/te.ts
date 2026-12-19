@@ -1314,6 +1314,7 @@ const strings: Record<string, string> = {
   "{n} entries": "{n} నమోదులు",
   "{n} court cases": "{n} కోర్టు కేసులు",
   "No cases found": "కేసులు ఏవీ లేవు",
-  "{n} mutation entries": "{n} మ్యుటేషన్ నమోదులు"
+  "{n} mutation entries": "{n} మ్యుటేషన్ నమోదులు",
+  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "గ్రామం మరియు సర్వే జాబితాలు Landeed నుండి ఉచితంగా ప్రత్యక్షంగా వస్తాయి. ప్రతులు ఇంకా నమూనాలే: చెల్లింపు శోధన జరగదు, ఎలాంటి రుసుము వసూలు చేయబడదు."
 };
 export default strings;

@@ -8,7 +8,7 @@ import { msg, useT } from "@/lib/i18n";
 
 type Field = { name: string; label: string; required: boolean; type: string; choices: (string | number)[] | null; from_list: string | null; filled_by_list: string | null };
 type Product = { code: string; kind: string; name: string; expected_minutes?: number; address: { list: string; level: string } | null; one_of: string[] | null; price_paise: number; fields: Field[]; defaults: Record<string, string> };
-type Options = { mode: string; is_mock: boolean; enabled: boolean; state: string; address_query: string; products: Product[]; price_per_document_paise: number };
+type Options = { mode: string; is_mock: boolean; lookups_live?: boolean; enabled: boolean; state: string; address_query: string; products: Product[]; price_per_document_paise: number };
 type Address = { address_id: number; display: string; list: string; level: string };
 type Copy = { id: string; product: string; name: string; kind: string; address_display?: string; status: string; outcome?: string | null; failure?: string | null;
   price_paise: number; charged_paise: number; document_id?: string | null; is_mock: boolean; created_at: string;
@@ -73,7 +73,9 @@ export default function OfficialCopies({ propertyId, onStored }: { propertyId: s
         <p className="mt-1 text-sm text-slate-600">
           {t("Get a fresh copy of a land record straight from the state's own system, through our records partner Landeed. Each copy costs {price} if it is found, and nothing if there is no record.", { price: rupees(opts.price_per_document_paise) })}
         </p>
-        {opts.is_mock && <p className="mt-2 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-900">{t("Practice mode: no live search is made and nothing is charged. Files are samples, not government records.")}</p>}
+        {opts.is_mock && <p className="mt-2 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-900">{opts.lookups_live
+          ? t("Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.")
+          : t("Practice mode: no live search is made and nothing is charged. Files are samples, not government records.")}</p>}
       </div>
       <ErrorNote error={error} />
       {!opts.enabled ? <Empty title={t("Official copies are not turned on.")} /> : opts.products.length === 0 ? (

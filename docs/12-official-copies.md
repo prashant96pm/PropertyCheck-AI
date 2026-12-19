@@ -49,7 +49,9 @@ mapped state.
 1. Create an account on the Landeed developer dashboard with a work email and make an API key.
    It is shown once.
 2. Save it as the `LANDEED_API_KEY` environment variable (in the cloud environment settings, or in
-   `deploy/production.env`). Never commit it or paste it into chat.
+   `deploy/production.env`, or `backend/.env` for the local Docker setup). Never commit it or paste it into chat.
+   With only the key set, the village and survey pick-lists come live from Landeed for free and
+   the copies stay samples.
 3. Restart the API. **Admin → Official copies** shows the mode, wallet balance and today's spend.
 4. When you are ready to pay for real copies, set `LANDEED_ALLOW_PAID_REQUESTS=true` and restart.
 5. Before opening it to everyone, order one copy per state yourself and check that it reads

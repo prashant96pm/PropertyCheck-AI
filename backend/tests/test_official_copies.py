@@ -203,4 +203,4 @@ def test_live_mode_still_blocks_paid_calls(client, user_headers, prop, monkeypat
     o = client.post("/api/official-copies", headers=user_headers, json=body).json()
     assert o["is_mock"] is True and o["outcome"] == "found" and o["charged_paise"] == 0
     opts = client.get(f"/api/properties/{prop['id']}/official-copies/options", headers=user_headers).json()
-    assert opts["mode"] == "live" and opts["is_mock"] is True and opts["paid_allowed"] is False
+    assert opts["mode"] == "live" and opts["is_mock"] is True and opts["paid_allowed"] is False and opts["lookups_live"] is True
