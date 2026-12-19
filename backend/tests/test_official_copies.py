@@ -204,3 +204,51 @@ def test_live_mode_still_blocks_paid_calls(client, user_headers, prop, monkeypat
     assert o["is_mock"] is True and o["outcome"] == "found" and o["charged_paise"] == 0
     opts = client.get(f"/api/properties/{prop['id']}/official-copies/options", headers=user_headers).json()
     assert opts["mode"] == "live" and opts["is_mock"] is True and opts["paid_allowed"] is False and opts["lookups_live"] is True
+
+
+def test_place_finder_uses_free_lookups(client, user_headers):
+    r = client.get("/api/places/search", params={"state": "KA", "q": "Hebbal, Yelahanka, Bengaluru North, Bengaluru Urban"}, headers=user_headers)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["is_mock"] is True and d["product"] == "ka.rtc" and len(d["places"]) == 1
+    p = d["places"][0]
+    assert p["village"] == "Hebbal" and p["district"] == "Bengaluru North" and p["is_sample"] is True  # mock keeps the first 3 parts
+    assert d["survey_list"] is False
+    # Maharashtra's 7/12 has a survey-number list
+    mh = client.get("/api/places/search", params={"state": "MH", "q": "Wagholi, Haveli, Pune"}, headers=user_headers).json()
+    assert mh["survey_list"] is True and mh["places"][0]["taluk"] == "Haveli" and mh["places"][0]["district"] == "Pune"
+    s = client.get("/api/places/survey-numbers", params={"state": "MH", "address_id": mh["places"][0]["address_id"]}, headers=user_headers).json()
+    assert s["available"] and [o["value"] for o in s["options"]] == ["12", "12/1", "12/2"]
+    assert client.get("/api/places/survey-numbers", params={"state": "KA", "address_id": 1}, headers=user_headers).json()["available"] is False
+
+
+def test_place_finder_checks_input_and_needs_sign_in(client, user_headers, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    assert TestClient(app).get("/api/places/search", params={"state": "KA", "q": "Hebbal"}).status_code == 401  # fresh client: no session cookie
+    assert client.get("/api/places/search", params={"state": "KA", "q": "H"}, headers=user_headers).json()["detail"]["code"] == "query_too_short"
+    assert client.get("/api/places/search", params={"state": "ZZ", "q": "Hebbal"}, headers=user_headers).json()["detail"]["code"] == "no_place_list"
+    monkeypatch.setattr(get_settings(), "landeed_mode", "off")
+    assert client.get("/api/places/search", params={"state": "KA", "q": "Hebbal"}, headers=user_headers).status_code == 503
+
+
+def test_place_finder_goes_live_with_a_key_and_never_posts(client, user_headers, monkeypatch):
+    s = get_settings()
+    monkeypatch.setattr(s, "landeed_mode", "live")
+    monkeypatch.setattr(s, "landeed_api_key", "lk_test_not_real")
+    seen = []
+
+    def answer(request):
+        seen.append((request.method, request.url.path, request.headers.get("authorization")))
+        return httpx.Response(200, json={"match": "ambiguous", "address": None, "message": None, "candidates": [
+            {"address_id": 11, "display": "Hebbal, Kasaba, Bengaluru North, Bengaluru Urban", "level": "village"},
+            {"address_id": 12, "display": "Hebbal, Hunsur, Mysuru", "level": "village"}]})
+
+    real_init = ld.LandeedClient.__init__
+    monkeypatch.setattr(ld.LandeedClient, "__init__", lambda self, transport=None, force_mock=False: real_init(self, transport=httpx.MockTransport(answer), force_mock=force_mock))
+    monkeypatch.setattr(httpx.Client, "send", _REAL_SEND)
+    d = client.get("/api/places/search", params={"state": "KA", "q": "Hebbal"}, headers=user_headers).json()
+    assert d["is_mock"] is False and [p["district"] for p in d["places"]] == ["Bengaluru Urban", "Mysuru"]
+    assert d["places"][1]["taluk"] == "Hunsur" and d["places"][0]["is_sample"] is False
+    assert seen == [("GET", "/api/v1/developer/addresses", "Bearer lk_test_not_real")]

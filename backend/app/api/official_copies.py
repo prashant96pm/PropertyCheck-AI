@@ -107,3 +107,22 @@ def file(copy_id: str, user: User = Depends(get_current_user), db: Session = Dep
 @router.get("/admin/official-copies")
 def admin_summary(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
     return oc.admin_summary(db)
+
+
+@router.get("/places/search")
+def search_places(state: str = Query(min_length=2, max_length=2), q: str = Query(max_length=200), user: User = Depends(get_current_user)):
+    """Find a village in the state's official list (free lookup, no document is ordered)."""
+    try:
+        return oc.find_places(state.upper(), q)
+    except oc.CopyError as e:
+        raise _err(e) from e
+
+
+@router.get("/places/survey-numbers")
+def place_survey_numbers(state: str = Query(min_length=2, max_length=2), address_id: int = Query(gt=0), q: str | None = Query(None, max_length=50),
+                         user: User = Depends(get_current_user)):
+    """Survey numbers recorded for a village, where the state's list has them (free lookup)."""
+    try:
+        return oc.survey_numbers(state.upper(), address_id, q)
+    except oc.CopyError as e:
+        raise _err(e) from e

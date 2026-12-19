@@ -1315,6 +1315,13 @@ const strings: Record<string, string> = {
   "{n} court cases": "{n} കോടതി കേസുകൾ",
   "No cases found": "കേസുകളൊന്നും കണ്ടെത്തിയില്ല",
   "{n} mutation entries": "{n} പോക്കുവരവ് എൻട്രികൾ",
-  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "വില്ലേജ്, സർവേ പട്ടികകൾ Landeed-ൽ നിന്ന് സൗജന്യമായി നേരിട്ട് ലഭിക്കുന്നു. പകർപ്പുകൾ ഇപ്പോഴും സാമ്പിളുകളാണ്: പണമടച്ചുള്ള തിരയൽ നടത്തുന്നില്ല, ഒരു തുകയും ഈടാക്കുന്നില്ല."
+  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "വില്ലേജ്, സർവേ പട്ടികകൾ Landeed-ൽ നിന്ന് സൗജന്യമായി നേരിട്ട് ലഭിക്കുന്നു. പകർപ്പുകൾ ഇപ്പോഴും സാമ്പിളുകളാണ്: പണമടച്ചുള്ള തിരയൽ നടത്തുന്നില്ല, ഒരു തുകയും ഈടാക്കുന്നില്ല.",
+  "Find the village in the official list": "ഔദ്യോഗിക പട്ടികയിൽ വില്ലേജ് തിരയുക",
+  "Village name": "വില്ലേജിന്റെ പേര്",
+  "Free lookup in the state's official village list. It doesn't order any document.": "സംസ്ഥാനത്തിന്റെ ഔദ്യോഗിക വില്ലേജ് പട്ടികയിൽ സൗജന്യ തിരയൽ. ഇത് ഒരു രേഖയും ഓർഡർ ചെയ്യുന്നില്ല.",
+  "No matching village. Check the spelling or try a nearby place.": "പൊരുത്തപ്പെടുന്ന വില്ലേജ് കണ്ടെത്തിയില്ല. അക്ഷരത്തെറ്റ് പരിശോധിക്കുക അല്ലെങ്കിൽ അടുത്തുള്ള സ്ഥലം ശ്രമിക്കുക.",
+  "Selected: {place}": "തിരഞ്ഞെടുത്തത്: {place}",
+  "Show survey numbers": "സർവേ നമ്പറുകൾ കാണിക്കുക",
+  "Pick a survey number": "സർവേ നമ്പർ തിരഞ്ഞെടുക്കുക"
 };
 export default strings;
