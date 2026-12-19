@@ -1307,6 +1307,13 @@ const strings: Record<string, string> = {
   "No requests yet.": "এখনও কোনো অনুরোধ নেই।",
   "Charged": "চার্জ",
   "Sample, no charge": "নমুনা, কোনো চার্জ নেই",
-  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "পেইড অনুরোধ বন্ধ আছে। প্রতিটি অনুরোধের উত্তর Landeed-এর ডকুমেন্টেশনের উদাহরণ ডেটা দিয়ে দেওয়া হয় এবং কোনো চার্জ নেই।"
+  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "পেইড অনুরোধ বন্ধ আছে। প্রতিটি অনুরোধের উত্তর Landeed-এর ডকুমেন্টেশনের উদাহরণ ডেটা দিয়ে দেওয়া হয় এবং কোনো চার্জ নেই।",
+  "Added to the risk check": "ঝুঁকি যাচাইয়ে যোগ করা হয়েছে",
+  "Couldn't be read automatically. Check the copy yourself.": "স্বয়ংক্রিয়ভাবে পড়া যায়নি। কপিটি নিজে যাচাই করুন।",
+  "Owner: {name}": "মালিক: {name}",
+  "{n} entries": "{n}টি এন্ট্রি",
+  "{n} court cases": "{n}টি আদালতের মামলা",
+  "No cases found": "কোনো মামলা পাওয়া যায়নি",
+  "{n} mutation entries": "{n}টি নামজারি এন্ট্রি"
 };
 export default strings;

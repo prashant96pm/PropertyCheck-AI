@@ -1307,6 +1307,13 @@ const strings: Record<string, string> = {
   "No requests yet.": "இன்னும் கோரிக்கைகள் இல்லை.",
   "Charged": "கட்டணம்",
   "Sample, no charge": "மாதிரி, கட்டணம் இல்லை",
-  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "கட்டணக் கோரிக்கைகள் முடக்கப்பட்டுள்ளன. ஒவ்வொரு கோரிக்கைக்கும் Landeed ஆவணத்தின் எடுத்துக்காட்டுத் தரவு மூலம் பதில் அளிக்கப்படும், கட்டணம் இல்லை."
+  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "கட்டணக் கோரிக்கைகள் முடக்கப்பட்டுள்ளன. ஒவ்வொரு கோரிக்கைக்கும் Landeed ஆவணத்தின் எடுத்துக்காட்டுத் தரவு மூலம் பதில் அளிக்கப்படும், கட்டணம் இல்லை.",
+  "Added to the risk check": "இடர் சோதனையில் சேர்க்கப்பட்டது",
+  "Couldn't be read automatically. Check the copy yourself.": "தானாகப் படிக்க முடியவில்லை. நகலை நீங்களே சரிபார்க்கவும்.",
+  "Owner: {name}": "உரிமையாளர்: {name}",
+  "{n} entries": "{n} பதிவுகள்",
+  "{n} court cases": "{n} நீதிமன்ற வழக்குகள்",
+  "No cases found": "வழக்குகள் எதுவும் இல்லை",
+  "{n} mutation entries": "{n} பெயர் மாற்றப் பதிவுகள்"
 };
 export default strings;

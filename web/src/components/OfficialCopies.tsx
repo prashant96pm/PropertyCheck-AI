@@ -11,7 +11,20 @@ type Product = { code: string; kind: string; name: string; expected_minutes?: nu
 type Options = { mode: string; is_mock: boolean; enabled: boolean; state: string; address_query: string; products: Product[]; price_per_document_paise: number };
 type Address = { address_id: number; display: string; list: string; level: string };
 type Copy = { id: string; product: string; name: string; kind: string; address_display?: string; status: string; outcome?: string | null; failure?: string | null;
-  price_paise: number; charged_paise: number; document_id?: string | null; is_mock: boolean; created_at: string };
+  price_paise: number; charged_paise: number; document_id?: string | null; is_mock: boolean; created_at: string;
+  facts_status?: "applied" | "needs_review" | null;
+  facts?: { owners?: string[]; entries?: unknown[]; cases?: unknown[] } | null };
+
+/** One line on what was read from the copy. */
+function factsLine(c: Copy, t: (k: string, p?: Record<string, string | number>) => string): string | null {
+  const f = c.facts;
+  if (!f) return null;
+  if (c.kind === "ROR") return f.owners?.length ? t("Owner: {name}", { name: f.owners.join(", ") }) : null;
+  if (c.kind === "EC") return f.entries?.length ? t("{n} entries", { n: f.entries.length }) : t("Nil encumbrance");
+  if (c.kind === "COURT_CASES") return f.cases?.length ? t("{n} court cases", { n: f.cases.length }) : t("No cases found");
+  if (c.kind === "MUTATION") return t("{n} mutation entries", { n: f.entries?.length ?? 0 });
+  return null;
+}
 
 const KIND: Record<string, string> = { ROR: msg("Land record"), EC: msg("Encumbrance certificate"), COURT_CASES: msg("Court cases"), MUTATION: msg("Mutation / transactions") };
 const rupees = (paise: number) => "₹" + (paise / 100).toLocaleString("en-IN");
@@ -108,6 +121,8 @@ function CopyRow({ c }: { c: Copy }) {
         <p className="font-medium">{c.name} {c.is_mock && <MockBadge className="ml-1" />}</p>
         <p className="text-xs text-slate-500">{c.address_display ? `${c.address_display} · ` : ""}{fmtDate(c.created_at)}</p>
         {c.failure && !running && <p className="text-xs text-amber-800">{c.failure}</p>}
+        {c.facts_status === "applied" && <p className="text-xs text-emerald-800">{t("Added to the risk check")}{factsLine(c, t) ? ` · ${factsLine(c, t)}` : ""}</p>}
+        {c.facts_status === "needs_review" && <p className="text-xs text-amber-800">{t("Couldn't be read automatically. Check the copy yourself.")}</p>}
       </div>
       <div className="flex items-center gap-3">
         <span className={clsx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",

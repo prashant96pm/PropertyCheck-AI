@@ -110,6 +110,9 @@ def retrieve_property(db: Session, q: ParcelQuery, user_id: str | None = None, f
                 return existing
             raise
     _apply_bundle(db, prop, bundle, user_id)
+    from app.services.copy_facts import apply_to_property
+
+    apply_to_property(db, prop)  # official copies outrank the connector's data for the kinds they cover
     db.commit()
     db.refresh(prop)
     return prop

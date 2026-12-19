@@ -239,11 +239,17 @@ def _apply(db: Session, order: OfficialCopy, data: dict, c: ld.LandeedClient) ->
 def _store_file(db: Session, order: OfficialCopy, f: dict, c: ld.LandeedClient) -> None:
     from app.services.documents import process_document
 
-    try:
-        content, mime = c.download(f["url"])
-    except ld.LandeedError as e:
-        log.warning("official copy %s: download failed (%s); a later read gives a fresh link", order.id, e.code)
-        return
+    from app.services import copy_facts
+
+    if order.is_mock:
+        # Practice mode: a sample copy built from the property's own sample records, so reading it round-trips.
+        content, mime = copy_facts.sample_copy_pdf(db, order), "application/pdf"
+    else:
+        try:
+            content, mime = c.download(f["url"])
+        except ld.LandeedError as e:
+            log.warning("official copy %s: download failed (%s); a later read gives a fresh link", order.id, e.code)
+            return
     s = get_settings()
     folder = s.storage_dir / "official-copies" / order.property_id
     folder.mkdir(parents=True, exist_ok=True)
@@ -257,9 +263,11 @@ def _store_file(db: Session, order: OfficialCopy, f: dict, c: ld.LandeedClient) 
     order.document_id = doc.id
     db.commit()
     try:
-        process_document(db, doc, content)
-    except Exception:  # extraction is best effort; the stored copy stays
-        log.exception("official copy %s: document processing failed", order.id)
+        doc = process_document(db, doc, content)
+        copy_facts.read_copy(db, order, doc.extracted_text or "")
+    except Exception:  # reading is best effort; the stored copy stays
+        db.rollback()
+        log.exception("official copy %s: reading the copy failed", order.id)
 
 
 def poll_open(db: Session, limit: int = 100) -> dict:
@@ -280,6 +288,8 @@ def serialize(o: OfficialCopy) -> dict:
             "kind": o.kind, "address_id": o.address_id, "address_display": o.address_display, "fields": o.fields, "status": o.status,
             "outcome": o.outcome, "failure": o.failure, "price_paise": o.price_paise, "charged_paise": o.charged_paise,
             "document_id": o.document_id, "is_mock": o.is_mock, "created_at": o.created_at.isoformat(),
+            "facts_status": o.facts_status, "facts": {k: v for k, v in (o.facts or {}).items() if not k.startswith("_")} or None,
+            "read_by": (o.facts or {}).get("_method"),
             "settled_at": o.settled_at.isoformat() if o.settled_at else None}
 
 

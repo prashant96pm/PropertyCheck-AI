@@ -90,13 +90,32 @@ catalogue, saved in `backend/app/connectors/data/landeed_products.json`.
 
 Punjab and Himachal Pradesh have no ready product yet.
 
-## What is not done yet
+## How a copy feeds the risk score
 
-- A copy is stored and read, but its contents do not yet replace the property's records or feed
-  the risk score automatically. Each state's document layout needs to be checked against a real
-  copy first (step 4 above).
-- Landeed returns files, not structured data. Ask them whether structured output, webhooks or a
-  free sandbox are available.
+After a copy is stored, `backend/app/services/copy_facts.py` reads it:
+
+| Copy | What is read | What it replaces |
+|---|---|---|
+| Land record (RTC, 7/12, patta, ...) | owners, extent, classification, government land, liabilities | the revenue record and the current owner |
+| EC | period and every entry (date, nature, parties, document number, amount) | the title chain (sales, gifts, partitions) and mortgages; a later release entry closes a mortgage. Marks EC as checked. |
+| Court cases | each case, or "no cases found" | the court cases. Marks court cases as checked. |
+| Mutation | each entry and whether it is certified or pending | mutation status of the matching deeds |
+
+- With Gemini on, Gemini reads the copy into a fixed shape and is told never to guess.
+  Without it, a rules reader handles copies written as "Label: value" lines.
+- A copy nothing could read is marked **needs review**, changes nothing, and the tab says so.
+- The newest readable copy of each kind wins, and it is applied again after every record refresh,
+  so a reload from the connector never drops it.
+- Records made from a copy are named "... (official copy)", point back to the copy, and carry its
+  sample flag. In practice mode the copy is built from the property's own sample records, so the
+  risk result stays the same and only the source changes.
+
+Re-run the risk assessment after a copy arrives to include it.
+
+## Still to check
+
+Real copies differ by state. Before relying on them, order one real copy per state (after setting
+`LANDEED_ALLOW_PAID_REQUESTS=true`) and check that the owners, entries and cases were read correctly.
 
 ## Tests
 

@@ -1307,6 +1307,13 @@ const strings: Record<string, string> = {
   "No requests yet.": "હજુ કોઈ વિનંતી નથી.",
   "Charged": "ચાર્જ",
   "Sample, no charge": "નમૂના, ચાર્જ નહીં",
-  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "ચુકવણીવાળી વિનંતીઓ બંધ છે. દરેક વિનંતીનો જવાબ Landeed ના દસ્તાવેજીકરણના ઉદાહરણ ડેટાથી અપાય છે અને કોઈ ચાર્જ લાગતો નથી."
+  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "ચુકવણીવાળી વિનંતીઓ બંધ છે. દરેક વિનંતીનો જવાબ Landeed ના દસ્તાવેજીકરણના ઉદાહરણ ડેટાથી અપાય છે અને કોઈ ચાર્જ લાગતો નથી.",
+  "Added to the risk check": "જોખમ તપાસમાં ઉમેર્યું",
+  "Couldn't be read automatically. Check the copy yourself.": "આપમેળે વાંચી શકાયું નહીં. નકલ જાતે તપાસો.",
+  "Owner: {name}": "માલિક: {name}",
+  "{n} entries": "{n} નોંધો",
+  "{n} court cases": "{n} કોર્ટ કેસ",
+  "No cases found": "કોઈ કેસ મળ્યો નથી",
+  "{n} mutation entries": "{n} ફેરફાર નોંધો"
 };
 export default strings;

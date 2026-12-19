@@ -398,6 +398,8 @@ class OfficialCopy(Base):
     price_paise: Mapped[int] = mapped_column(Integer, default=0)
     charged_paise: Mapped[int] = mapped_column(Integer, default=0)
     document_id: Mapped[str | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"))
+    facts: Mapped[dict | None] = mapped_column(JSONB)  # what was read from the copy (see services/copy_facts.py)
+    facts_status: Mapped[str | None] = mapped_column(String(20))  # applied | needs_review
     is_mock: Mapped[bool] = mapped_column(Boolean, default=False)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
