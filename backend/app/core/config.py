@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     api_docs_enabled: bool = True  # /api/docs; turn off if you do not want the public API explorer
     database_url: str = "postgresql+psycopg://pc:pc@localhost:5432/propertycheck"
 
-    jwt_secret: str = "change-me-in-production"
+    jwt_secret: str = "change-me-in-production"  # outside production a weak or well-known value is replaced (see _local_jwt_secret)
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 60 * 24
     cookie_name: str = "pc_session"
@@ -100,6 +100,13 @@ class Settings(BaseSettings):
     login_attempts_per_15min: int = 10
     # Emails that become platform admins on registration. Outside production the first user is also made admin.
     bootstrap_admin_emails: str = ""
+    # Demo accounts (seeded outside production). Before sharing a demo link, set ADMIN_PASSWORD: the
+    # demo admin then signs in only with it and is no longer offered on the sign-in page.
+    demo_password: str = "Demo@12345"
+    admin_password: str | None = None
+    show_demo_logins: bool = True  # one-click demo buttons on the sign-in page
+    # Gemini calls allowed per day across the site (0 = no limit). Over the limit, features use their non-AI fallback.
+    ai_daily_call_limit: int = 0
     allow_private_webhook_urls: bool = False  # only for local testing of webhooks
 
     @property
@@ -111,6 +118,30 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+KNOWN_WEAK_JWT_SECRETS = {"", "change-me-in-production", "dev-only-change-me", "replace-with-64-random-chars", "changeme", "secret"}
+
+
+def _local_jwt_secret(storage_dir: Path) -> str:
+    """A random signing key kept in the storage folder, so sessions survive restarts. The default
+    secrets are public (they are in this repository), so anyone could forge a session with them."""
+    import os
+    import secrets
+
+    path = storage_dir / ".jwt_secret"
+    if path.exists() and len(path.read_text().strip()) >= 32:
+        return path.read_text().strip()
+    tmp = storage_dir / f".jwt_secret.{os.getpid()}.{secrets.token_hex(4)}"
+    tmp.write_text(secrets.token_urlsafe(48))
+    os.chmod(tmp, 0o600)
+    try:
+        os.replace(tmp, path) if path.exists() else os.link(tmp, path)  # link: atomic, first writer wins
+    except FileExistsError:
+        pass
+    finally:
+        tmp.unlink(missing_ok=True)
+    return path.read_text().strip()
 
 
 @lru_cache
@@ -131,4 +162,6 @@ def get_settings() -> Settings:
         if s.cron_secret and len(s.cron_secret) < 24:
             raise RuntimeError("CRON_SECRET must be at least 24 characters")
     s.storage_dir.mkdir(parents=True, exist_ok=True)
+    if s.environment != "production" and (s.jwt_secret in KNOWN_WEAK_JWT_SECRETS or len(s.jwt_secret) < 32):
+        s.jwt_secret = _local_jwt_secret(s.storage_dir)
     return s

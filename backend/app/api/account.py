@@ -78,6 +78,10 @@ def _remove_file(path: str | None) -> None:
 def delete_my_account(body: DeleteIn, response: Response, request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Delete the account and the personal data tied to it. Records fetched from land-record sources stay,
     because they are not the person's data and other users rely on them; they lose the link to this person."""
+    from app.seed import is_demo_account
+
+    if is_demo_account(user.email):
+        raise HTTPException(403, {"code": "demo_account", "message": "Demo accounts are shared and can't be deleted"})
     ok = verify_password(body.confirm, user.password_hash) if user.password_hash else body.confirm.strip().lower() == user.email.lower()
     if not ok:
         raise HTTPException(403, {"code": "confirm_failed", "message": "Confirmation did not match"})
