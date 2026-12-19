@@ -1315,6 +1315,13 @@ const strings: Record<string, string> = {
   "{n} court cases": "{n}ଟି କୋର୍ଟ ମାମଲା",
   "No cases found": "କୌଣସି ମାମଲା ମିଳିଲା ନାହିଁ",
   "{n} mutation entries": "{n}ଟି ମ୍ୟୁଟେସନ ପ୍ରବିଷ୍ଟି",
-  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "ଗାଁ ଓ ସର୍ଭେ ତାଲିକା Landeed ରୁ ମାଗଣାରେ ସିଧାସଳଖ ଆସେ। ନକଲଗୁଡ଼ିକ ଏବେ ବି ନମୁନା: କୌଣସି ଦେୟଯୁକ୍ତ ସନ୍ଧାନ କରାଯାଏ ନାହିଁ ଏବଂ କୌଣସି ଶୁଳ୍କ ଲାଗେ ନାହିଁ।"
+  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "ଗାଁ ଓ ସର୍ଭେ ତାଲିକା Landeed ରୁ ମାଗଣାରେ ସିଧାସଳଖ ଆସେ। ନକଲଗୁଡ଼ିକ ଏବେ ବି ନମୁନା: କୌଣସି ଦେୟଯୁକ୍ତ ସନ୍ଧାନ କରାଯାଏ ନାହିଁ ଏବଂ କୌଣସି ଶୁଳ୍କ ଲାଗେ ନାହିଁ।",
+  "Find the village in the official list": "ସରକାରୀ ତାଲିକାରେ ଗାଁ ଖୋଜନ୍ତୁ",
+  "Village name": "ଗାଁର ନାମ",
+  "Free lookup in the state's official village list. It doesn't order any document.": "ରାଜ୍ୟର ସରକାରୀ ଗାଁ ତାଲିକାରେ ମାଗଣା ସନ୍ଧାନ। ଏହା କୌଣସି ଦଲିଲ ଅର୍ଡର କରେ ନାହିଁ।",
+  "No matching village. Check the spelling or try a nearby place.": "ମେଳ ଖାଉଥିବା ଗାଁ ମିଳିଲା ନାହିଁ। ବନାନ ଯାଞ୍ଚ କରନ୍ତୁ କିମ୍ବା ନିକଟସ୍ଥ ସ୍ଥାନ ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "Selected: {place}": "ବଛାଯାଇଛି: {place}",
+  "Show survey numbers": "ସର୍ଭେ ନମ୍ବର ଦେଖାନ୍ତୁ",
+  "Pick a survey number": "ସର୍ଭେ ନମ୍ବର ବାଛନ୍ତୁ"
 };
 export default strings;

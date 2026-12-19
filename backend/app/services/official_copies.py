@@ -308,3 +308,64 @@ def admin_summary(db: Session) -> dict:
     recent = db.scalars(select(OfficialCopy).order_by(OfficialCopy.created_at.desc()).limit(20))
     out["recent"] = [serialize(o) for o in recent]
     return out
+
+
+# ---------------------------------------------------------------------------
+# Place finder for the records search (free calls only: GET /addresses and GET /options)
+# ---------------------------------------------------------------------------
+def _ror_product(state_code: str) -> tuple[ld.ProductChoice, dict]:
+    if ld.mode() == "off":
+        raise CopyError(503, "not_enabled", "The official village list is not turned on.")
+    for choice in ld.PRODUCTS.get(state_code, ()):
+        info = ld.product_info(choice.code)
+        if choice.kind == "ROR" and info and info["status"] == "ready":
+            return choice, info
+    raise CopyError(404, "no_place_list", "There is no official village list for this state yet.")
+
+
+def _place(addr: dict, levels: list[str]) -> dict:
+    display = (addr.get("display") or "").strip()
+    sample = display.endswith("(sample)")
+    parts = [p.strip() for p in display.removesuffix("(sample)").split(",") if p.strip()]
+    village = parts[0] if parts else ""
+    # display runs from the smallest level to the largest, e.g. "Village, Hobli, Taluk, District"
+    district = parts[-1] if len(parts) >= 3 or (len(parts) == 2 and levels[-1:] == ["district"]) else None
+    taluk = parts[-2] if len(parts) >= 3 else (parts[1] if len(parts) == 2 and district is None else None)
+    return {"address_id": addr.get("address_id"), "display": display, "village": village, "taluk": taluk, "district": district,
+            "level": addr.get("level"), "is_sample": sample}
+
+
+def find_places(state_code: str, q: str) -> dict:
+    """Look a village up in the state's official list. Free: no document is requested."""
+    q = (q or "").strip()
+    if len(q) < 2:
+        raise CopyError(422, "query_too_short", "Type at least 2 letters of the village name.")
+    choice, info = _ror_product(state_code)
+    levels = (info.get("address") or {}).get("levels") or []
+    c = _client()
+    try:
+        r = c.addresses(choice.code, q)
+    except ld.LandeedError as e:
+        raise _wrap(e) from e
+    finally:
+        c.close()
+    found = ([r["address"]] if r.get("address") else []) + list(r.get("candidates") or [])
+    places = [_place(a, levels) for a in found if isinstance(a, dict) and a.get("address_id")]
+    return {"match": r.get("match"), "places": places[:20], "message": r.get("message"), "product": choice.code,
+            "survey_list": bool(info.get("lists")), "is_mock": c.is_mock}
+
+
+def survey_numbers(state_code: str, address_id: int, q: str | None) -> dict:
+    """Survey numbers recorded for a village, where the state's list has them (for example Maharashtra). Free."""
+    choice, info = _ror_product(state_code)
+    lists = info.get("lists") or []
+    if not lists:
+        return {"options": [], "available": False, "is_mock": ld.mode() == "mock"}
+    c = _client()
+    try:
+        r = c.options(choice.code, lists[0], address_id, q)
+    except ld.LandeedError as e:
+        raise _wrap(e) from e
+    finally:
+        c.close()
+    return {"options": (r.get("options") or [])[:200], "available": True, "is_mock": c.is_mock}

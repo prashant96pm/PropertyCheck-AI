@@ -1315,6 +1315,13 @@ const strings: Record<string, string> = {
   "{n} court cases": "{n}টা আদালতৰ গোচৰ",
   "No cases found": "কোনো গোচৰ পোৱা নগ'ল",
   "{n} mutation entries": "{n}টা নামজাৰী প্ৰৱিষ্টি",
-  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "গাঁও আৰু ছাৰ্ভে তালিকা Landeedৰ পৰা বিনামূলীয়াকৈ পোনপটীয়াকৈ আহে। কপিবোৰ এতিয়াও নমুনা: কোনো মাচুলযুক্ত সন্ধান কৰা নহয় আৰু কোনো মাচুল লোৱা নহয়।"
+  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "গাঁও আৰু ছাৰ্ভে তালিকা Landeedৰ পৰা বিনামূলীয়াকৈ পোনপটীয়াকৈ আহে। কপিবোৰ এতিয়াও নমুনা: কোনো মাচুলযুক্ত সন্ধান কৰা নহয় আৰু কোনো মাচুল লোৱা নহয়।",
+  "Find the village in the official list": "চৰকাৰী তালিকাত গাঁও বিচাৰক",
+  "Village name": "গাঁৱৰ নাম",
+  "Free lookup in the state's official village list. It doesn't order any document.": "ৰাজ্যৰ চৰকাৰী গাঁও তালিকাত বিনামূলীয়া সন্ধান। ইয়াৰ দ্বাৰা কোনো নথি অৰ্ডাৰ কৰা নহয়।",
+  "No matching village. Check the spelling or try a nearby place.": "মিল থকা কোনো গাঁও পোৱা নগ'ল। বানান পৰীক্ষা কৰক বা ওচৰৰ ঠাই এটা চেষ্টা কৰক।",
+  "Selected: {place}": "বাছনি কৰা: {place}",
+  "Show survey numbers": "ছাৰ্ভে নম্বৰ দেখুৱাওক",
+  "Pick a survey number": "ছাৰ্ভে নম্বৰ বাছক"
 };
 export default strings;

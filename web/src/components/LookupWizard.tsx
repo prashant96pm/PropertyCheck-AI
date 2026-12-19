@@ -6,6 +6,7 @@ import { ArrowLeft, Check, FileCheck2, FileClock, FileSearch, FileText, Landmark
 import { api } from "@/lib/api";
 import { loc, useT } from "@/lib/i18n";
 import { ErrorNote } from "./ui";
+import PlaceFinder from "./PlaceFinder";
 
 type Cov = { state_code: string; state: string; districts: string[]; ror_name: string; urban_record: string; live: boolean; available: boolean };
 
@@ -139,6 +140,13 @@ export default function LookupWizard({ initial }: { initial?: { survey_no?: stri
         {step === 3 && st && (
           <form onSubmit={retrieve} className="grid gap-4 sm:grid-cols-2">
             <h2 className="text-lg font-semibold sm:col-span-2">{t("Enter land details")}</h2>
+            <PlaceFinder key={state} state={state} district={district} initial={f.village}
+              onPlace={(p) => {
+                setF((x) => ({ ...x, village: p.village || x.village, taluk: p.taluk || x.taluk }));
+                const d = p.district && st.districts.find((n) => n.toLowerCase() === p.district!.toLowerCase());
+                if (d) setDistrict(d);
+              }}
+              onSurvey={(n) => setF((x) => ({ ...x, survey_no: n }))} />
             <div><label className="label" htmlFor="lw-1">{t("Taluk / hobli / mandal (optional)")}</label><input id="lw-1" className="input" value={f.taluk} onChange={(e) => setF({ ...f, taluk: e.target.value })} /></div>
             <div><label className="label" htmlFor="lw-2">{t("Village / locality")}</label><input id="lw-2" className="input" required minLength={2} value={f.village} onChange={(e) => setF({ ...f, village: e.target.value })} placeholder={t("e.g. {name}", { name: loc("Hebbal") })} /></div>
             <div><label className="label" htmlFor="lw-3">{t("Survey / gut / khasra no.")}</label><input id="lw-3" className="input" required value={f.survey_no} onChange={(e) => setF({ ...f, survey_no: e.target.value })} placeholder={t("e.g. {name}", { name: "42/1" })} /></div>

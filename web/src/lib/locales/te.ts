@@ -1315,6 +1315,13 @@ const strings: Record<string, string> = {
   "{n} court cases": "{n} కోర్టు కేసులు",
   "No cases found": "కేసులు ఏవీ లేవు",
   "{n} mutation entries": "{n} మ్యుటేషన్ నమోదులు",
-  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "గ్రామం మరియు సర్వే జాబితాలు Landeed నుండి ఉచితంగా ప్రత్యక్షంగా వస్తాయి. ప్రతులు ఇంకా నమూనాలే: చెల్లింపు శోధన జరగదు, ఎలాంటి రుసుము వసూలు చేయబడదు."
+  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "గ్రామం మరియు సర్వే జాబితాలు Landeed నుండి ఉచితంగా ప్రత్యక్షంగా వస్తాయి. ప్రతులు ఇంకా నమూనాలే: చెల్లింపు శోధన జరగదు, ఎలాంటి రుసుము వసూలు చేయబడదు.",
+  "Find the village in the official list": "అధికారిక జాబితాలో గ్రామాన్ని వెతకండి",
+  "Village name": "గ్రామం పేరు",
+  "Free lookup in the state's official village list. It doesn't order any document.": "రాష్ట్ర అధికారిక గ్రామ జాబితాలో ఉచిత శోధన. ఇది ఏ పత్రాన్నీ ఆర్డర్ చేయదు.",
+  "No matching village. Check the spelling or try a nearby place.": "సరిపోలే గ్రామం లేదు. స్పెల్లింగ్ తనిఖీ చేయండి లేదా దగ్గరి ప్రదేశాన్ని ప్రయత్నించండి.",
+  "Selected: {place}": "ఎంచుకున్నది: {place}",
+  "Show survey numbers": "సర్వే నంబర్లు చూపించు",
+  "Pick a survey number": "సర్వే నంబర్ ఎంచుకోండి"
 };
 export default strings;

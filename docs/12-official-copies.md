@@ -123,3 +123,13 @@ Real copies differ by state. Before relying on them, order one real copy per sta
 
 `backend/tests/test_official_copies.py` runs only against the mock. It fails if any request leaves
 the process.
+
+## Finding the village in the records search
+
+**Get land records → Land details** has a "Find the village in the official list" box. It calls
+Landeed's free `GET /addresses` with the state's record-of-rights product. When a state's list also
+has survey numbers (Maharashtra's 7/12, Madhya Pradesh's khasra), it calls the free `GET /options`.
+The chosen place fills the village, taluk and district. No document is ordered, and the records
+shown afterwards are still sample data unless a live source is set up for that state. Without a key
+the lookups use the practice stand-in and are labelled as sample data.
+API: `GET /api/places/search?state=KA&q=…` and `GET /api/places/survey-numbers?state=MH&address_id=…` (sign-in needed).
