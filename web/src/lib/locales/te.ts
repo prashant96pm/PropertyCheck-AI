@@ -1307,6 +1307,14 @@ const strings: Record<string, string> = {
   "No requests yet.": "ఇంకా అభ్యర్థనలు లేవు.",
   "Charged": "ఛార్జీ",
   "Sample, no charge": "నమూనా, ఛార్జీ లేదు",
-  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "చెల్లింపు అభ్యర్థనలు ఆఫ్‌లో ఉన్నాయి. ప్రతి అభ్యర్థనకు Landeed డాక్యుమెంటేషన్‌లోని ఉదాహరణ డేటాతో జవాబు ఇవ్వబడుతుంది, ఛార్జీ లేదు."
+  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "చెల్లింపు అభ్యర్థనలు ఆఫ్‌లో ఉన్నాయి. ప్రతి అభ్యర్థనకు Landeed డాక్యుమెంటేషన్‌లోని ఉదాహరణ డేటాతో జవాబు ఇవ్వబడుతుంది, ఛార్జీ లేదు.",
+  "Added to the risk check": "రిస్క్ తనిఖీలో చేర్చబడింది",
+  "Couldn't be read automatically. Check the copy yourself.": "స్వయంచాలకంగా చదవలేకపోయాం. ప్రతిని మీరే తనిఖీ చేయండి.",
+  "Owner: {name}": "యజమాని: {name}",
+  "{n} entries": "{n} నమోదులు",
+  "{n} court cases": "{n} కోర్టు కేసులు",
+  "No cases found": "కేసులు ఏవీ లేవు",
+  "{n} mutation entries": "{n} మ్యుటేషన్ నమోదులు",
+  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "గ్రామం మరియు సర్వే జాబితాలు Landeed నుండి ఉచితంగా ప్రత్యక్షంగా వస్తాయి. ప్రతులు ఇంకా నమూనాలే: చెల్లింపు శోధన జరగదు, ఎలాంటి రుసుము వసూలు చేయబడదు."
 };
 export default strings;

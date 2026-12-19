@@ -1307,6 +1307,14 @@ const strings: Record<string, string> = {
   "No requests yet.": "এতিয়াও কোনো অনুৰোধ নাই।",
   "Charged": "মাচুল",
   "Sample, no charge": "নমুনা, মাচুল নাই",
-  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "মাচুলযুক্ত অনুৰোধ বন্ধ আছে। প্ৰতিটো অনুৰোধৰ উত্তৰ Landeed-ৰ নথিপত্ৰৰ উদাহৰণ তথ্যৰে দিয়া হয় আৰু কোনো মাচুল নালাগে।"
+  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "মাচুলযুক্ত অনুৰোধ বন্ধ আছে। প্ৰতিটো অনুৰোধৰ উত্তৰ Landeed-ৰ নথিপত্ৰৰ উদাহৰণ তথ্যৰে দিয়া হয় আৰু কোনো মাচুল নালাগে।",
+  "Added to the risk check": "বিপদাশংকা পৰীক্ষাত যোগ কৰা হ'ল",
+  "Couldn't be read automatically. Check the copy yourself.": "স্বয়ংক্ৰিয়ভাৱে পঢ়িব পৰা নগ'ল। প্ৰতিলিপিটো নিজে পৰীক্ষা কৰক।",
+  "Owner: {name}": "মালিক: {name}",
+  "{n} entries": "{n}টা প্ৰৱিষ্টি",
+  "{n} court cases": "{n}টা আদালতৰ গোচৰ",
+  "No cases found": "কোনো গোচৰ পোৱা নগ'ল",
+  "{n} mutation entries": "{n}টা নামজাৰী প্ৰৱিষ্টি",
+  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "গাঁও আৰু ছাৰ্ভে তালিকা Landeedৰ পৰা বিনামূলীয়াকৈ পোনপটীয়াকৈ আহে। কপিবোৰ এতিয়াও নমুনা: কোনো মাচুলযুক্ত সন্ধান কৰা নহয় আৰু কোনো মাচুল লোৱা নহয়।"
 };
 export default strings;

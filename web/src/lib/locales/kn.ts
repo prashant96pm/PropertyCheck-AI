@@ -1307,6 +1307,14 @@ const strings: Record<string, string> = {
   "No requests yet.": "ಇನ್ನೂ ವಿನಂತಿಗಳಿಲ್ಲ.",
   "Charged": "ಶುಲ್ಕ",
   "Sample, no charge": "ಮಾದರಿ, ಶುಲ್ಕವಿಲ್ಲ",
-  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "ಶುಲ್ಕದ ವಿನಂತಿಗಳು ಆಫ್ ಆಗಿವೆ. ಪ್ರತಿ ವಿನಂತಿಗೆ Landeed ದಾಖಲಾತಿಯ ಉದಾಹರಣೆ ಡೇಟಾದಿಂದ ಉತ್ತರಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ."
+  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "ಶುಲ್ಕದ ವಿನಂತಿಗಳು ಆಫ್ ಆಗಿವೆ. ಪ್ರತಿ ವಿನಂತಿಗೆ Landeed ದಾಖಲಾತಿಯ ಉದಾಹರಣೆ ಡೇಟಾದಿಂದ ಉತ್ತರಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ.",
+  "Added to the risk check": "ಅಪಾಯ ಪರಿಶೀಲನೆಗೆ ಸೇರಿಸಲಾಗಿದೆ",
+  "Couldn't be read automatically. Check the copy yourself.": "ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಓದಲು ಆಗಲಿಲ್ಲ. ಪ್ರತಿಯನ್ನು ನೀವೇ ಪರಿಶೀಲಿಸಿ.",
+  "Owner: {name}": "ಮಾಲೀಕರು: {name}",
+  "{n} entries": "{n} ನಮೂದುಗಳು",
+  "{n} court cases": "{n} ನ್ಯಾಯಾಲಯ ಪ್ರಕರಣಗಳು",
+  "No cases found": "ಯಾವುದೇ ಪ್ರಕರಣ ಕಂಡುಬಂದಿಲ್ಲ",
+  "{n} mutation entries": "{n} ಮ್ಯುಟೇಶನ್ ನಮೂದುಗಳು",
+  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "ಗ್ರಾಮ ಮತ್ತು ಸರ್ವೆ ಪಟ್ಟಿಗಳು Landeed ನಿಂದ ನೇರವಾಗಿ ಉಚಿತವಾಗಿ ಬರುತ್ತವೆ. ಪ್ರತಿಗಳು ಇನ್ನೂ ಮಾದರಿಗಳು: ಯಾವುದೇ ಪಾವತಿ ಹುಡುಕಾಟ ಮಾಡಲಾಗುವುದಿಲ್ಲ ಮತ್ತು ಯಾವುದೇ ಶುಲ್ಕ ವಿಧಿಸಲಾಗುವುದಿಲ್ಲ."
 };
 export default strings;

@@ -1307,6 +1307,14 @@ const strings: Record<string, string> = {
   "No requests yet.": "अभी कोई अनुरोध नहीं।",
   "Charged": "शुल्क",
   "Sample, no charge": "नमूना, कोई शुल्क नहीं",
-  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "सशुल्क अनुरोध बंद हैं। हर अनुरोध का जवाब Landeed के दस्तावेज़ीकरण के उदाहरण डेटा से दिया जाता है और कोई शुल्क नहीं लगता।"
+  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "सशुल्क अनुरोध बंद हैं। हर अनुरोध का जवाब Landeed के दस्तावेज़ीकरण के उदाहरण डेटा से दिया जाता है और कोई शुल्क नहीं लगता।",
+  "Added to the risk check": "जोखिम जाँच में जोड़ा गया",
+  "Couldn't be read automatically. Check the copy yourself.": "स्वचालित रूप से पढ़ा नहीं जा सका। प्रति स्वयं जाँचें।",
+  "Owner: {name}": "मालिक: {name}",
+  "{n} entries": "{n} प्रविष्टियाँ",
+  "{n} court cases": "{n} अदालती मामले",
+  "No cases found": "कोई मामला नहीं मिला",
+  "{n} mutation entries": "{n} नामांतरण प्रविष्टियाँ",
+  "Village and survey lists come live from Landeed at no cost. Copies are still samples: no paid search is made and nothing is charged.": "गाँव और सर्वे सूचियाँ Landeed से लाइव और मुफ़्त आती हैं। प्रतियाँ अभी भी नमूना हैं: कोई सशुल्क खोज नहीं होती और कोई शुल्क नहीं लगता।"
 };
 export default strings;
