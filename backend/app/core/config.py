@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     landeed_max_amount_paise: int = 10000  # refuse a document that costs more than this (₹100)
     landeed_daily_budget_paise: int = 100000  # stop new live orders once today's charges reach this (₹1,000)
     landeed_user_daily_orders: int = 20  # per user per day
+    # Paid document requests stay blocked until this is true, even with a key: they are answered
+    # by the offline stand-in (documentation example data, no charge) and labelled as samples.
+    landeed_allow_paid_requests: bool = False
 
     # Google sign-in (OAuth client ID of type "Web application"). Off when unset.
     google_oauth_client_id: str | None = None

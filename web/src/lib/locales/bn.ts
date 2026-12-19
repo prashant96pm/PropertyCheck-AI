@@ -1306,6 +1306,7 @@ const strings: Record<string, string> = {
   "Recent requests": "সাম্প্রতিক অনুরোধ",
   "No requests yet.": "এখনও কোনো অনুরোধ নেই।",
   "Charged": "চার্জ",
-  "Sample, no charge": "নমুনা, কোনো চার্জ নেই"
+  "Sample, no charge": "নমুনা, কোনো চার্জ নেই",
+  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "পেইড অনুরোধ বন্ধ আছে। প্রতিটি অনুরোধের উত্তর Landeed-এর ডকুমেন্টেশনের উদাহরণ ডেটা দিয়ে দেওয়া হয় এবং কোনো চার্জ নেই।"
 };
 export default strings;

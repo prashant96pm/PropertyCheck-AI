@@ -16,6 +16,7 @@ def _mock_mode(monkeypatch):
     monkeypatch.setattr(get_settings(), "landeed_mode", "mock")
     monkeypatch.setattr(get_settings(), "landeed_api_key", None)
     monkeypatch.setattr(get_settings(), "landeed_states", "")
+    monkeypatch.setattr(get_settings(), "landeed_allow_paid_requests", False)
     # Belt and braces: any request that is not to the mock host fails the test.
     real = httpx.Client.send
 
@@ -138,9 +139,8 @@ def test_safe_retry_same_uuid_not_charged_twice():
     c = ld.LandeedClient()
     rid = "0193a6c2-0000-7000-8000-000000000001"
     first = c.create_request("ka.rtc", 1, {"entered_survey_no": "7", "selected_surnoc": "*", "selected_hissa": "*"}, rid, max_amount=10000, wait=0)
-    bal = c.wallet()["balance"]
     again = c.create_request("ka.rtc", 1, {"entered_survey_no": "7", "selected_surnoc": "*", "selected_hissa": "*"}, rid, max_amount=10000, wait=0)
-    assert again == first and c.wallet()["balance"] == bal
+    assert again == first
     with pytest.raises(ld.LandeedError) as e:
         c.create_request("ka.rtc", 1, {"entered_survey_no": "8", "selected_surnoc": "*", "selected_hissa": "*"}, rid, max_amount=10000, wait=0)
     assert e.value.status == 409 and e.value.code == "search_log_uuid_reused"
@@ -177,3 +177,30 @@ def test_admin_summary(client, admin_headers, user_headers):
     body = r.json()
     assert body["mode"] == "mock" and body["wallet"]["unit"] == "paise" and body["orders_today"] >= 1
     assert client.get("/api/admin/official-copies", headers=user_headers).status_code == 403
+
+
+def test_mock_answers_are_the_documentation_examples():
+    ex = ld.doc_examples()
+    c = ld.LandeedClient()
+    assert c.wallet() == ex["wallet"]
+    assert c.options("ka.mutation_register", "mutations", 1) == ex["options"]
+    r = c.create_request("ka.rtc", 1, {"entered_survey_no": "5", "selected_surnoc": "*", "selected_hissa": "*"}, "0193a6c2-0000-7000-8000-0000000000aa", max_amount=10000, wait=0)
+    assert set(r) == set(ex["document_request_completed"]) and r["billing"] == ex["document_request_completed"]["billing"]
+
+
+def test_live_mode_still_blocks_paid_calls(client, user_headers, prop, monkeypatch):
+    s = get_settings()
+    monkeypatch.setattr(s, "landeed_mode", "live")
+    monkeypatch.setattr(s, "landeed_api_key", "lk_test_not_real")
+    assert not ld.paid_allowed()
+    with pytest.raises(ld.LandeedError) as e:
+        ld.LandeedClient(transport=httpx.MockTransport(lambda r: httpx.Response(500))).create_request("ka.rtc", 1, {}, "0193a6c2-0000-7000-8000-0000000000bb", 10000)
+    assert e.value.code == "paid_calls_blocked"
+    # An order placed while paid calls are blocked goes to the stand-in, is labelled a sample and costs nothing.
+    # (The autouse guard fails the test if anything reaches api.landeed.com.)
+    body = {"property_id": prop["id"], "product": "ka.rtc", "address_id": 1234567,
+            "fields": {"entered_survey_no": "42", "selected_surnoc": "*", "selected_hissa": "1"}, "confirm_price_paise": 10000}
+    o = client.post("/api/official-copies", headers=user_headers, json=body).json()
+    assert o["is_mock"] is True and o["outcome"] == "found" and o["charged_paise"] == 0
+    opts = client.get(f"/api/properties/{prop['id']}/official-copies/options", headers=user_headers).json()
+    assert opts["mode"] == "live" and opts["is_mock"] is True and opts["paid_allowed"] is False

@@ -215,6 +215,7 @@ function OfficialCopiesAdmin() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-slate-600">{t("Official copies come from Landeed. Mode: {mode}.", { mode: t(MODE[d.mode] ?? d.mode) })} {d.states.length > 0 && t("States: {list}.", { list: d.states.join(", ") })}</p>
+      {!d.paid_allowed && <p className="rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-900">{t("Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.")}</p>}
       {d.wallet_error && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{d.wallet_error}</p>}
       <div className="grid gap-4 sm:grid-cols-4">
         <Stat label={t("Wallet balance")} value={rupees(d.wallet?.balance)} hint={d.wallet ? t("{n} documents left", { n: d.wallet.documents_left }) : undefined} />

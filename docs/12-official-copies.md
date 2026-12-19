@@ -32,8 +32,14 @@ Safeguards:
 |---|---|
 | empty (default) | `live` when `LANDEED_API_KEY` is set, otherwise `mock` when sample data is on, otherwise `off` |
 | `live` | Real searches, charged when found. Needs `LANDEED_API_KEY`; without it the feature is off. |
-| `mock` | Practice mode: a local stand-in answers like the API. No network call, nothing charged. Files say "SAMPLE DOCUMENT - NOT A GOVERNMENT RECORD" and every order is marked as sample data. |
+| `mock` | Practice mode: a local stand-in answers with the documentation's example responses. No network call, nothing charged. Files say "SAMPLE DOCUMENT - NOT A GOVERNMENT RECORD" and every order is marked as sample data. |
 | `off` | The tab says official copies are not turned on. |
+
+**Paid requests are blocked by default.** Until `LANDEED_ALLOW_PAID_REQUESTS=true`, no document
+request is ever sent to Landeed, even in live mode with a key. The offline stand-in answers instead,
+using the example responses copied from Landeed's documentation
+(`backend/app/connectors/data/landeed_doc_examples.json`), and the order is labelled as a sample
+with ₹0 charged. Only the free lookups (villages, pick-lists, wallet) reach Landeed.
 
 `LANDEED_STATES` (for example `KA,MH,TN`) limits which states offer copies. Empty means every
 mapped state.
@@ -45,7 +51,8 @@ mapped state.
 2. Save it as the `LANDEED_API_KEY` environment variable (in the cloud environment settings, or in
    `deploy/production.env`). Never commit it or paste it into chat.
 3. Restart the API. **Admin → Official copies** shows the mode, wallet balance and today's spend.
-4. Before opening it to everyone, order one copy per state yourself and check that it reads
+4. When you are ready to pay for real copies, set `LANDEED_ALLOW_PAID_REQUESTS=true` and restart.
+5. Before opening it to everyone, order one copy per state yourself and check that it reads
    correctly. Use `LANDEED_STATES` to open states one at a time.
 
 Orders usually settle within the 30-second wait. Slower ones are settled by the property page

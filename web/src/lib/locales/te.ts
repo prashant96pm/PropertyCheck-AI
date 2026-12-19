@@ -1306,6 +1306,7 @@ const strings: Record<string, string> = {
   "Recent requests": "ఇటీవలి అభ్యర్థనలు",
   "No requests yet.": "ఇంకా అభ్యర్థనలు లేవు.",
   "Charged": "ఛార్జీ",
-  "Sample, no charge": "నమూనా, ఛార్జీ లేదు"
+  "Sample, no charge": "నమూనా, ఛార్జీ లేదు",
+  "Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.": "చెల్లింపు అభ్యర్థనలు ఆఫ్‌లో ఉన్నాయి. ప్రతి అభ్యర్థనకు Landeed డాక్యుమెంటేషన్‌లోని ఉదాహరణ డేటాతో జవాబు ఇవ్వబడుతుంది, ఛార్జీ లేదు."
 };
 export default strings;

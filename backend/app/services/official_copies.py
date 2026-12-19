@@ -38,7 +38,7 @@ def _start_of_day() -> datetime:
 def status() -> dict:
     s = get_settings()
     m = ld.mode()
-    return {"provider": "landeed", "mode": m, "is_mock": m == "mock", "enabled": m != "off", "states": sorted(ld.live_states()) if m != "off" else [],
+    return {"provider": "landeed", "mode": m, "is_mock": m == "mock" or not ld.paid_allowed(), "paid_allowed": ld.paid_allowed(), "enabled": m != "off", "states": sorted(ld.live_states()) if m != "off" else [],
             "price_per_document_paise": ld.price_per_document_paise(), "max_amount_paise": s.landeed_max_amount_paise,
             "daily_budget_paise": s.landeed_daily_budget_paise, "key_set": bool(s.landeed_api_key)}
 
@@ -76,8 +76,8 @@ def _product_for(prop: Property, code: str) -> tuple[ld.ProductChoice, dict]:
     return choice, info
 
 
-def _client() -> ld.LandeedClient:
-    return ld.LandeedClient()
+def _client(force_mock: bool = False) -> ld.LandeedClient:
+    return ld.LandeedClient(force_mock=force_mock)
 
 
 def _wrap(e: ld.LandeedError) -> CopyError:
@@ -162,7 +162,7 @@ def place_order(db: Session, user: User, prop: Property, code: str, address_id: 
         raise CopyError(409, "price_changed", "The price has changed. Check it and confirm again.")
     if price > s.landeed_max_amount_paise:
         raise CopyError(422, "price_exceeds_max_amount", "The price is above the limit set for this site.")
-    is_mock = ld.mode() == "mock"
+    is_mock = not ld.paid_allowed()  # paid calls blocked: the stand-in answers, nothing is charged
     since = _start_of_day()
     mine = db.scalar(select(func.count()).select_from(OfficialCopy).where(OfficialCopy.user_id == user.id, OfficialCopy.created_at >= since)) or 0
     if mine >= s.landeed_user_daily_orders:
@@ -180,8 +180,8 @@ def place_order(db: Session, user: User, prop: Property, code: str, address_id: 
 
 
 def send(db: Session, order: OfficialCopy) -> OfficialCopy:
-    """Make (or safely repeat) the paid POST for an order that is still 'sending'."""
-    c = _client()
+    """Make (or safely repeat) the paid POST for an order that is still 'sending'. Sample orders go to the stand-in."""
+    c = _client(force_mock=order.is_mock)
     try:
         order.attempts += 1
         try:
@@ -208,7 +208,7 @@ def refresh(db: Session, order: OfficialCopy) -> OfficialCopy:
         return send(db, order)
     if order.status != "processing" and not (order.outcome == "found" and not order.document_id):
         return order
-    c = _client()
+    c = _client(force_mock=order.is_mock)
     try:
         _apply(db, order, c.get_request(order.search_log_uuid), c)
     except ld.LandeedError as e:
