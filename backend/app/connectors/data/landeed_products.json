@@ -1,0 +1,1228 @@
+{
+ "source": "GET https://api.landeed.com/api/v1/developer/products (free catalogue, no key), snapshot 2026-12-19",
+ "price_per_document_paise": 10000,
+ "products": [
+  {
+   "code": "ka.rtc",
+   "name": "Karnataka RTC (pahani)",
+   "state": "ka",
+   "document": "rtc",
+   "status": "ready",
+   "address": {
+    "list": "ka.bhoomi",
+    "level": "village",
+    "levels": [
+     "village",
+     "hobli",
+     "taluk",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "entered_survey_no",
+     "label": "Survey number, digits only (30 for 30/*/4)",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "selected_surnoc",
+     "label": "Surnoc as the RTC shows it; * when there is none",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "selected_hissa",
+     "label": "Hissa number as the RTC shows it; * when there is none",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "ka.ec",
+   "name": "Karnataka encumbrance certificate",
+   "state": "ka",
+   "document": "ec",
+   "status": "ready",
+   "address": {
+    "list": "ka.kaveri",
+    "level": "village",
+    "levels": [
+     "village",
+     "hobli",
+     "taluk",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "property_number",
+     "label": "Survey number as Kaveri keeps it (12*3, 12/3 or 12**)",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "start_date",
+     "label": "First day of the period, as 2004-01-01 (2003-01-01 when left out)",
+     "required": false,
+     "type": "date",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "end_date",
+     "label": "Last day of the period, as 2026-12-10 (today when left out)",
+     "required": false,
+     "type": "date",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 2
+  },
+  {
+   "code": "ka.revenue_court_cases",
+   "name": "Karnataka revenue court cases by survey number",
+   "state": "ka",
+   "document": "court-cases",
+   "status": "ready",
+   "address": {
+    "list": "ka.rdservices",
+    "level": "village",
+    "levels": [
+     "village",
+     "hobli",
+     "taluk",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "survey_no",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "surnoc",
+     "label": "Surnoc; * when there is none",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "hissa",
+     "label": "Hissa number; * when there is none",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "ka.mutation_register",
+   "name": "Karnataka mutation register (MR) extract",
+   "state": "ka",
+   "document": "mutation",
+   "status": "ready",
+   "address": {
+    "list": "ka.bhoomi",
+    "level": "village",
+    "levels": [
+     "village",
+     "hobli",
+     "taluk",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "entered_survey_no",
+     "label": "Survey number, digits only (214 for 214/*/1)",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "selected_identifier",
+     "label": "The mutation entry, picked from the list for that survey number",
+     "required": true,
+     "type": "string",
+     "from_list": "mutations",
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "selected_survey_no",
+     "label": "The survey number of that entry, as the list gives it",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": "mutations",
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [
+    "mutations"
+   ],
+   "expected_minutes": 3
+  },
+  {
+   "code": "mh.seven_by_12",
+   "name": "Maharashtra 7/12 extract (Satbara Utara)",
+   "state": "mh",
+   "document": "7/12",
+   "status": "ready",
+   "address": {
+    "list": "mh.digital_satbara",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "entered_survey_no",
+     "label": "The survey or gat number as written, digits first (123 for 123/2)",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "selected_survey_no",
+     "label": "The survey number exactly as the record lists it in this village",
+     "required": true,
+     "type": "string",
+     "from_list": "survey_numbers",
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [
+    "survey_numbers"
+   ],
+   "expected_minutes": 3
+  },
+  {
+   "code": "mh.ferfar",
+   "name": "Maharashtra ferfar (mutation entry)",
+   "state": "mh",
+   "document": "ferfar",
+   "status": "ready",
+   "address": {
+    "list": "mh.digital_satbara",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "mutation_no",
+     "label": "Mutation (ferfar) number as printed on the 7/12",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "tn.patta_by_survey",
+   "name": "Tamil Nadu patta by survey number",
+   "state": "tn",
+   "document": "patta",
+   "status": "ready",
+   "address": {
+    "list": "tn.revenue_villages",
+    "level": "village",
+    "levels": [
+     "village",
+     "taluk",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "land_type",
+     "label": "Land type: 1 for rural land, 2 for natham (village site) land",
+     "required": true,
+     "type": "integer",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": [
+      1,
+      2
+     ]
+    },
+    {
+     "name": "survey_no",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "subdivision_no",
+     "label": "Subdivision number",
+     "required": false,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "tn.ec_by_survey",
+   "name": "Tamil Nadu EC by survey number",
+   "state": "tn",
+   "document": "ec",
+   "status": "ready",
+   "address": {
+    "list": "tn.registration",
+    "level": "village",
+    "levels": [
+     "village",
+     "sro",
+     "registration_district",
+     "zone"
+    ]
+   },
+   "fields": [
+    {
+     "name": "survey_no",
+     "label": "Survey number, digits only",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "subdivision_no",
+     "label": "Subdivision, letters and digits only (5B)",
+     "required": false,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "start_date",
+     "label": "First day of the period, as 2004-01-01",
+     "required": true,
+     "type": "date",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "end_date",
+     "label": "Last day of the period, as 2026-12-10",
+     "required": true,
+     "type": "date",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "ts.ec_by_survey",
+   "name": "Telangana EC by survey or plot number",
+   "state": "ts",
+   "document": "ec",
+   "status": "ready",
+   "address": {
+    "list": "ts.registration",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "survey_number",
+     "label": "Survey number",
+     "required": false,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "plot_number",
+     "label": "Plot number",
+     "required": false,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": [
+    "survey_number",
+    "plot_number"
+   ],
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "ap.adangal_by_survey",
+   "name": "Andhra Pradesh adangal by old survey number",
+   "state": "ap",
+   "document": "adangal",
+   "status": "ready",
+   "address": {
+    "list": "ap.meebhoomi",
+    "level": "village",
+    "levels": [
+     "village",
+     "mandal",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "survey_lp_no",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "ap.ec_by_survey",
+   "name": "Andhra Pradesh EC by survey number",
+   "state": "ap",
+   "document": "ec",
+   "status": "ready",
+   "address": {
+    "list": "ap.registration",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "survey_number",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "plot_number",
+     "label": "Plot number",
+     "required": false,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "ap.land_disputes",
+   "name": "Andhra Pradesh land disputes by survey number",
+   "state": "ap",
+   "document": "court-cases",
+   "status": "ready",
+   "address": {
+    "list": "ap.meebhoomi",
+    "level": "village",
+    "levels": [
+     "village",
+     "mandal",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "survey_number",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "gj.satbar",
+   "name": "Gujarat 7/12 (satbar)",
+   "state": "gj",
+   "document": "7/12",
+   "status": "ready",
+   "address": {
+    "list": "gj.rural",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "survey_no",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "gj.ferfar",
+   "name": "Gujarat mutation entries (6) by survey number",
+   "state": "gj",
+   "document": "ferfar",
+   "status": "ready",
+   "address": {
+    "list": "gj.rural",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "survey_no",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "rj.old_jamabandi_by_khasra",
+   "name": "Rajasthan old jamabandi by khasra number",
+   "state": "rj",
+   "document": "old-jamabandi",
+   "status": "ready",
+   "address": {
+    "list": "rj.old_jamabandi",
+    "level": "village",
+    "levels": [
+     "village",
+     "tehsil",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "khasra_no",
+     "label": "Khasra number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "up.khasra_khatauni",
+   "name": "Uttar Pradesh khasra khatauni",
+   "state": "up",
+   "document": "khasra-khatauni",
+   "status": "ready",
+   "address": {
+    "list": "up.bhulekh",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "khasra_no",
+     "label": "Khasra number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "up.revenue_court_cases",
+   "name": "Uttar Pradesh revenue court cases by khasra",
+   "state": "up",
+   "document": "court-cases",
+   "status": "ready",
+   "address": {
+    "list": "up.bhulekh",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "khasra_no",
+     "label": "Khasra number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "mp.khasra",
+   "name": "Madhya Pradesh khasra",
+   "state": "mp",
+   "document": "khasra",
+   "status": "ready",
+   "address": {
+    "list": "mp.bhulekh",
+    "level": "village",
+    "levels": [
+     "village",
+     "tehsil",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "parcel_no",
+     "label": "Khasra (survey) number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": "parcels",
+     "choices": null
+    },
+    {
+     "name": "parcel_id",
+     "label": "The parcel's ID, from the list for that khasra number",
+     "required": true,
+     "type": "string",
+     "from_list": "parcels",
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [
+    "parcels"
+   ],
+   "expected_minutes": 3
+  },
+  {
+   "code": "hr.jamabandi_by_khewat",
+   "name": "Haryana jamabandi by khewat number",
+   "state": "hr",
+   "document": "jamabandi",
+   "status": "ready",
+   "address": {
+    "list": "hr.jamabandi_villages",
+    "level": "village",
+    "levels": [
+     "village",
+     "tehsil",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "year",
+     "label": "Jamabandi year, as 2023-2024",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "khewat",
+     "label": "Khewat number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "wb.ror_by_plot",
+   "name": "West Bengal porcha (RoR) by plot",
+   "state": "wb",
+   "document": "ror",
+   "status": "ready",
+   "address": {
+    "list": "wb.mouzas",
+    "level": "mouza",
+    "levels": [
+     "mouza",
+     "block",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "plot_no",
+     "label": "Plot (dag) number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "plot_bata_no",
+     "label": "Bata number of the plot, if it has one",
+     "required": false,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "kl.tax_dues_ownership",
+   "name": "Kerala tax dues and ownership by survey number",
+   "state": "kl",
+   "document": "tax-dues-ownership",
+   "status": "ready",
+   "address": {
+    "list": "kl.revenue_villages",
+    "level": "village",
+    "levels": [
+     "village",
+     "taluk",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "block",
+     "label": "Block number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "survey_no",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "sub_div_no",
+     "label": "Subdivision number",
+     "required": false,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "kl.transaction_report",
+   "name": "Kerala land transaction report by survey number",
+   "state": "kl",
+   "document": "transactions",
+   "status": "ready",
+   "address": {
+    "list": "kl.revenue_villages",
+    "level": "village",
+    "levels": [
+     "village",
+     "taluk",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "block",
+     "label": "Block number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "survey_no",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "sub_div_no",
+     "label": "Subdivision number",
+     "required": false,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "od.unique_plot_id",
+   "name": "Odisha plot record by khatiyan and plot",
+   "state": "od",
+   "document": "ror",
+   "status": "ready",
+   "address": {
+    "list": "od.bhulekh",
+    "level": "village",
+    "levels": [
+     "village",
+     "ri_circle",
+     "tahasil",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "khatiyan_no",
+     "label": "Khatiyan number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "plot_no",
+     "label": "Plot number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "bh.jamabandi_by_plot",
+   "name": "Bihar jamabandi by plot number",
+   "state": "bh",
+   "document": "jamabandi",
+   "status": "ready",
+   "address": {
+    "list": "bh.jamabandi",
+    "level": "mouza",
+    "levels": [
+     "mouza",
+     "halka",
+     "circle",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "plot_no",
+     "label": "Plot number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 5
+  },
+  {
+   "code": "jh.ror",
+   "name": "Jharkhand record of rights (khatiyan)",
+   "state": "jh",
+   "document": "ror",
+   "status": "ready",
+   "address": {
+    "list": "jh.jharbhoomi",
+    "level": "village",
+    "levels": [
+     "village",
+     "halka",
+     "circle",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "khata_no",
+     "label": "Khata number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "volume",
+     "label": "Volume number of the register",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "page_no",
+     "label": "Page number in the register",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "jh.revenue_court_cases",
+   "name": "Jharkhand revenue court cases by plot",
+   "state": "jh",
+   "document": "court-cases",
+   "status": "ready",
+   "address": {
+    "list": "jh.revenue_court",
+    "level": "village",
+    "levels": [
+     "village",
+     "halka",
+     "circle",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "khata_no",
+     "label": "Khata number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "plot_no",
+     "label": "Plot number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "cg.khasra_detail",
+   "name": "Chhattisgarh khasra detail",
+   "state": "cg",
+   "document": "khasra",
+   "status": "ready",
+   "address": {
+    "list": "cg.bhuiyan",
+    "level": "village",
+    "levels": [
+     "village",
+     "tehsil",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "khasra_number",
+     "label": "Khasra number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "cg.mutation_status",
+   "name": "Chhattisgarh mutation status by khasra",
+   "state": "cg",
+   "document": "mutation",
+   "status": "ready",
+   "address": {
+    "list": "cg.bhuiyan",
+    "level": "village",
+    "levels": [
+     "village",
+     "tehsil",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "khasra_number",
+     "label": "Khasra number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "uk.ror_by_khasra",
+   "name": "Uttarakhand khatauni (RoR) by khasra number",
+   "state": "uk",
+   "document": "ror",
+   "status": "ready",
+   "address": {
+    "list": "uk.bhulekh",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "khasra_no",
+     "label": "Khasra number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "ga.property_register",
+   "name": "Goa Form I and XIV",
+   "state": "ga",
+   "document": "property-register",
+   "status": "ready",
+   "address": {
+    "list": "ga.registration",
+    "level": "village",
+    "levels": [
+     "village",
+     "taluka"
+    ]
+   },
+   "fields": [
+    {
+     "name": "survey_no",
+     "label": "Survey number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    },
+    {
+     "name": "sub_div_no",
+     "label": "Subdivision number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "as.jamabandi_by_dag",
+   "name": "Assam jamabandi by dag number",
+   "state": "as",
+   "document": "jamabandi",
+   "status": "ready",
+   "address": {
+    "list": "as.ilrms",
+    "level": "village",
+    "levels": [
+     "village",
+     "subdistrict",
+     "subdivision",
+     "district"
+    ]
+   },
+   "fields": [
+    {
+     "name": "dag_no",
+     "label": "Dag number",
+     "required": true,
+     "type": "string",
+     "from_list": null,
+     "filled_by_list": null,
+     "choices": null
+    }
+   ],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  },
+  {
+   "code": "dl.disputed_properties",
+   "name": "Delhi disputed properties of a locality",
+   "state": "dl",
+   "document": "court-cases",
+   "status": "ready",
+   "address": {
+    "list": "dl.doris_localities",
+    "level": "locality",
+    "levels": [
+     "locality",
+     "sro"
+    ]
+   },
+   "fields": [],
+   "one_of": null,
+   "lists": [],
+   "expected_minutes": 3
+  }
+ ]
+}

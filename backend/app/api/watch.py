@@ -80,7 +80,9 @@ def scheduled_run(x_cron_secret: str | None = Header(None), db: Session = Depend
         raise HTTPException(404, "Not found")
     if not x_cron_secret or not hmac.compare_digest(x_cron_secret, secret):
         raise HTTPException(403, "Forbidden")
-    return run_due_checks(db)
+    from app.services.official_copies import poll_open
+
+    return {**run_due_checks(db), "official_copies": poll_open(db)}
 
 
 @router.post("/admin/watch/run")

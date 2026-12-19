@@ -63,6 +63,18 @@ class Settings(BaseSettings):
     surepass_ecourts_path: str | None = None
     surepass_timeout_seconds: float = 45
 
+    # Landeed Property API (official copies of land records as PDFs, paid per document found).
+    # Mode: live | mock | off. Empty: live when LANDEED_API_KEY is set, mock when sample data is on.
+    landeed_mode: str = ""
+    landeed_api_key: str | None = None
+    landeed_base_url: str = "https://api.landeed.com/api/v1/developer"
+    landeed_states: str = ""  # comma separated state codes to offer; empty = every state with a mapped product
+    landeed_timeout_seconds: float = 30
+    landeed_wait_seconds: int = 30  # Prefer: wait=N on a new request (60 at most)
+    landeed_max_amount_paise: int = 10000  # refuse a document that costs more than this (₹100)
+    landeed_daily_budget_paise: int = 100000  # stop new live orders once today's charges reach this (₹1,000)
+    landeed_user_daily_orders: int = 20  # per user per day
+
     # Google sign-in (OAuth client ID of type "Web application"). Off when unset.
     google_oauth_client_id: str | None = None
 

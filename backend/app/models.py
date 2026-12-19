@@ -374,3 +374,32 @@ class ApiUsage(Base):
     endpoint: Mapped[str] = mapped_column(String(200))
     status_code: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class OfficialCopy(Base):
+    """One request for an official copy of a land record from a paid provider (Landeed).
+
+    The row is written, with its search_log_uuid, before the paid call, so a retry after a
+    timeout re-sends the same id and is never charged twice."""
+    __tablename__ = "official_copies"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=_id("ocp"))
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    property_id: Mapped[str] = mapped_column(ForeignKey("properties.id", ondelete="CASCADE"), index=True)
+    provider: Mapped[str] = mapped_column(String(20), default="landeed")
+    product: Mapped[str] = mapped_column(String(80))
+    kind: Mapped[str] = mapped_column(String(20))  # ROR | EC | COURT_CASES | MUTATION
+    address_id: Mapped[int | None] = mapped_column(BigInteger)
+    address_display: Mapped[str | None] = mapped_column(String(300))
+    fields: Mapped[dict] = mapped_column(JSONB, default=dict)
+    search_log_uuid: Mapped[str] = mapped_column(String(64), unique=True)
+    status: Mapped[str] = mapped_column(String(20), default="sending")  # sending | processing | completed | failed
+    outcome: Mapped[str | None] = mapped_column(String(40))  # found | no_record | source_unavailable | ...
+    failure: Mapped[str | None] = mapped_column(Text)
+    price_paise: Mapped[int] = mapped_column(Integer, default=0)
+    charged_paise: Mapped[int] = mapped_column(Integer, default=0)
+    document_id: Mapped[str | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"))
+    is_mock: Mapped[bool] = mapped_column(Boolean, default=False)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

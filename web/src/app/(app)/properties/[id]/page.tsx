@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
-  AlertOctagon, Bot, CheckCircle2, Download, Eye, EyeOff, FileText, GitBranch, Landmark, Loader2, RefreshCw, Scale, ShieldCheck, Upload, UserCheck, XCircle,
+  AlertOctagon, BadgeCheck, Bot, CheckCircle2, Download, Eye, EyeOff, FileText, GitBranch, Landmark, Loader2, RefreshCw, Scale, ShieldCheck, Upload, UserCheck, XCircle,
 } from "lucide-react";
 import { api, fmtDate, inr, sqmToSqft } from "@/lib/api";
 import type { Assessment, LandRecord, Property, TitleChain } from "@/lib/types";
@@ -13,12 +13,13 @@ import { Empty, ErrorNote, GradeBadge, MockBadge, MockBanner, RiskGauge, SEVERIT
 import PropertyMap from "@/components/MapLazy";
 import ChatPanel from "@/components/ChatPanel";
 import DocumentUploader from "@/components/DocumentUploader";
+import OfficialCopies from "@/components/OfficialCopies";
 import { isLang, languageLabel, loc, msg, useT } from "@/lib/i18n";
 import { factorDetail, localSummary } from "@/lib/report-text";
 
 const TABS = [
   ["overview", "Overview", ShieldCheck], ["records", "Records", FileText], ["chain", "Title chain", GitBranch], ["encumbrances", "Encumbrances & litigation", Landmark],
-  ["verify", "Verify owner", UserCheck], ["documents", "Documents", Upload], ["ask", "Ask BhuVani", Bot],
+  ["verify", "Verify owner", UserCheck], ["official", "Official copies", BadgeCheck], ["documents", "Documents", Upload], ["ask", "Ask BhuVani", Bot],
 ] as const;
 
 const VERDICT: Record<string, { label: string; sub: string; cls: string; icon: any }> = {
@@ -196,6 +197,7 @@ export default function PropertyPage() {
       {tab === "chain" && <ChainTab id={id} />}
       {tab === "encumbrances" && <EncLit id={id} />}
       {tab === "verify" && <Verify id={id} owner={p.current_owner} />}
+      {tab === "official" && <OfficialCopies propertyId={id} onStored={() => setNotice(t("Official copy saved to this property's documents. Re-run the assessment to include it."))} />}
       {tab === "documents" && <DocumentUploader propertyId={id} onProcessed={() => setNotice(t("Document processed. Re-run the assessment to include its cross-checks."))} />}
       {tab === "ask" && <ChatPanel propertyId={id} />}
     </div>
