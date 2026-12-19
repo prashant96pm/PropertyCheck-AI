@@ -10,7 +10,7 @@ import { LANGUAGES, loc, msg, useT } from "@/lib/i18n";
 const METRICS: [string, string][] = [["lookups", msg("Record lookups")], ["assessments", msg("Risk assessments")], ["reports", msg("Reports")], ["documents", msg("Documents read")],
   ["questions", msg("Questions to BhuVani")], ["api_calls", msg("API calls")], ["signups", msg("Sign-ups")]];
 const langName = (c: string, t: (k: string) => string) => (c === "en" ? t("English") : LANGUAGES.find((l) => l.code === c)?.label || c);
-const TABS: [string, string][] = [["usage", msg("Usage")], ["overview", msg("Overview")], ["users", msg("Users")], ["organisations", msg("Organisations")], ["audit", msg("Audit log")], ["connectors", msg("Connectors")]];
+const TABS: [string, string][] = [["usage", msg("Usage")], ["overview", msg("Overview")], ["users", msg("Users")], ["organisations", msg("Organisations")], ["audit", msg("Audit log")], ["connectors", msg("Connectors")], ["copies", msg("Official copies")]];
 const TOTALS: [string, string][] = [["users", msg("Users")], ["organizations", msg("Organisations")], ["properties", msg("Properties")], ["assessments", msg("Risk assessments")], ["reports", msg("Reports")],
   ["documents", msg("Documents")], ["conversations", msg("AI conversations")], ["api_calls", msg("API calls")]];
 const ROLES: [string, string][] = [["user", msg("User")], ["analyst", msg("Analyst")], ["org_admin", msg("Organisation admin")], ["admin", msg("Platform admin")]];
@@ -176,6 +176,7 @@ export default function AdminPage() {
             ))}</tbody></table>
         </div>
       )}
+      {tab === "copies" && <OfficialCopiesAdmin />}
       {tab === "connectors" && (
         <div className="grid gap-4 md:grid-cols-2">
           {s.connectors.map((c: any) => (
@@ -196,5 +197,42 @@ export default function AdminPage() {
         </div>
       )}
     </>
+  );
+}
+
+const rupees = (paise?: number | null) => (paise == null ? "-" : "₹" + (paise / 100).toLocaleString("en-IN"));
+const MODE: Record<string, string> = { live: msg("Live: real searches, charged when found"), mock: msg("Practice: sample files, no charge"), off: msg("Off") };
+
+function OfficialCopiesAdmin() {
+  const { t } = useT();
+  const [d, setD] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    api("/admin/official-copies").then(setD).catch((e) => setError(e.message));
+  }, []);
+  if (error) return <p className="text-sm text-red-700">{error}</p>;
+  if (!d) return <Spinner />;
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-slate-600">{t("Official copies come from Landeed. Mode: {mode}.", { mode: t(MODE[d.mode] ?? d.mode) })} {d.states.length > 0 && t("States: {list}.", { list: d.states.join(", ") })}</p>
+      {!d.paid_allowed && <p className="rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-900">{t("Paid requests are off. Every request is answered with example data from Landeed's documentation and nothing is charged.")}</p>}
+      {d.wallet_error && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{d.wallet_error}</p>}
+      <div className="grid gap-4 sm:grid-cols-4">
+        <Stat label={t("Wallet balance")} value={rupees(d.wallet?.balance)} hint={d.wallet ? t("{n} documents left", { n: d.wallet.documents_left }) : undefined} />
+        <Stat label={t("Spent today")} value={rupees(d.spent_today_paise)} hint={t("Daily limit {amount}", { amount: rupees(d.daily_budget_paise) })} />
+        <Stat label={t("Requests today")} value={d.orders_today} />
+        <Stat label={t("Price per document")} value={rupees(d.price_per_document_paise)} hint={t("Refunded unless found")} />
+      </div>
+      <div className="card overflow-x-auto">
+        <h3 className="border-b border-slate-100 px-5 py-3 text-sm font-semibold">{t("Recent requests")}</h3>
+        {d.recent.length === 0 ? <p className="p-5 text-sm text-slate-500">{t("No requests yet.")}</p> : (
+          <table className="w-full"><thead className="bg-slate-50"><tr><th className="th">{t("Document")}</th><th className="th">{t("Status")}</th><th className="th text-right">{t("Charged")}</th><th className="th">{t("Date")}</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">{d.recent.map((o: any) => (
+              <tr key={o.id}><td className="td">{o.name}{o.is_mock && <span className="ml-1 text-xs text-orange-700">({t("sample")})</span>}</td>
+                <td className="td">{o.outcome || o.status}</td><td className="td text-right tabular-nums">{rupees(o.charged_paise)}</td><td className="td">{fmtDate(o.created_at)}</td></tr>
+            ))}</tbody></table>
+        )}
+      </div>
+    </div>
   );
 }

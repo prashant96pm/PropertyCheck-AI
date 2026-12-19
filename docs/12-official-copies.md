@@ -1,0 +1,104 @@
+# Official copies of land records (Landeed)
+
+Users can order a fresh copy of a land record (RTC, 7/12, patta, EC, court cases, mutation and
+others) straight from the state's own system, through the
+[Landeed Property API](https://web.landeed.com/developers/docs). Each copy is a PDF. It is stored
+with the property, read with our document intelligence (OCR, plus Gemini when it is on) and shown
+in the property's **Official copies** tab.
+
+## Cost
+
+| Call | Cost |
+|---|---|
+| Ordering a copy (`POST /document-requests`) | ₹100, refunded unless the record is found |
+| Catalogue, village search, pick-lists, reading a request, wallet | Free |
+
+Each of a company's first three Landeed accounts gets ₹1,000 of starting credit. The app never
+uses Landeed's paid Resolve call; it finds villages and survey numbers with the free lookups.
+
+Safeguards:
+
+- Nothing is ordered until the user ticks a box that states the price, and the server checks the
+  price the user saw (`confirm_price_paise`) against the current one.
+- `max_amount` is sent on every order, so Landeed refuses anything above `LANDEED_MAX_AMOUNT_PAISE`.
+- `LANDEED_DAILY_BUDGET_PAISE` stops new live orders for the day once charges plus open orders reach it.
+- Each user can place `LANDEED_USER_DAILY_ORDERS` orders a day (default 20).
+- Every order is saved with its own `search_log_uuid` before the paid call. A retry after a timeout
+  re-sends the same id, which Landeed treats as the same request, so it is never charged twice.
+
+## Modes
+
+| `LANDEED_MODE` | What happens |
+|---|---|
+| empty (default) | `live` when `LANDEED_API_KEY` is set, otherwise `mock` when sample data is on, otherwise `off` |
+| `live` | Real searches, charged when found. Needs `LANDEED_API_KEY`; without it the feature is off. |
+| `mock` | Practice mode: a local stand-in answers with the documentation's example responses. No network call, nothing charged. Files say "SAMPLE DOCUMENT - NOT A GOVERNMENT RECORD" and every order is marked as sample data. |
+| `off` | The tab says official copies are not turned on. |
+
+**Paid requests are blocked by default.** Until `LANDEED_ALLOW_PAID_REQUESTS=true`, no document
+request is ever sent to Landeed, even in live mode with a key. The offline stand-in answers instead,
+using the example responses copied from Landeed's documentation
+(`backend/app/connectors/data/landeed_doc_examples.json`), and the order is labelled as a sample
+with ₹0 charged. Only the free lookups (villages, pick-lists, wallet) reach Landeed.
+
+`LANDEED_STATES` (for example `KA,MH,TN`) limits which states offer copies. Empty means every
+mapped state.
+
+## Turning it on
+
+1. Create an account on the Landeed developer dashboard with a work email and make an API key.
+   It is shown once.
+2. Save it as the `LANDEED_API_KEY` environment variable (in the cloud environment settings, or in
+   `deploy/production.env`). Never commit it or paste it into chat.
+3. Restart the API. **Admin → Official copies** shows the mode, wallet balance and today's spend.
+4. When you are ready to pay for real copies, set `LANDEED_ALLOW_PAID_REQUESTS=true` and restart.
+5. Before opening it to everyone, order one copy per state yourself and check that it reads
+   correctly. Use `LANDEED_STATES` to open states one at a time.
+
+Orders usually settle within the 30-second wait. Slower ones are settled by the property page
+(it re-reads them every 10 seconds while open) and by the scheduled job
+(`python -m app.jobs.watch_runner` or `POST /api/internal/watch/run`), which also stores any found
+copy whose download failed.
+
+## States and products
+
+Mapped in `backend/app/connectors/landeed.py` (`PRODUCTS`). Field definitions come from the free
+catalogue, saved in `backend/app/connectors/data/landeed_products.json`.
+
+| State | Land record | EC | Court cases | Mutation / transactions |
+|---|---|---|---|---|
+| Karnataka | ka.rtc | ka.ec | ka.revenue_court_cases | ka.mutation_register |
+| Maharashtra | mh.seven_by_12 | | | mh.ferfar |
+| Tamil Nadu | tn.patta_by_survey | tn.ec_by_survey | | |
+| Telangana | | ts.ec_by_survey | | |
+| Andhra Pradesh | ap.adangal_by_survey | ap.ec_by_survey | ap.land_disputes | |
+| Gujarat | gj.satbar | | | gj.ferfar |
+| Rajasthan | rj.old_jamabandi_by_khasra | | | |
+| Uttar Pradesh | up.khasra_khatauni | | up.revenue_court_cases | |
+| Madhya Pradesh | mp.khasra | | | |
+| Haryana | hr.jamabandi_by_khewat | | | |
+| West Bengal | wb.ror_by_plot | | | |
+| Kerala | kl.tax_dues_ownership | | | kl.transaction_report |
+| Odisha | od.unique_plot_id | | | |
+| Bihar | bh.jamabandi_by_plot | | | |
+| Jharkhand | jh.ror | | jh.revenue_court_cases | |
+| Chhattisgarh | cg.khasra_detail | | | cg.mutation_status |
+| Uttarakhand | uk.ror_by_khasra | | | |
+| Goa | ga.property_register | | | |
+| Assam | as.jamabandi_by_dag | | | |
+| Delhi | | | dl.disputed_properties | |
+
+Punjab and Himachal Pradesh have no ready product yet.
+
+## What is not done yet
+
+- A copy is stored and read, but its contents do not yet replace the property's records or feed
+  the risk score automatically. Each state's document layout needs to be checked against a real
+  copy first (step 4 above).
+- Landeed returns files, not structured data. Ask them whether structured output, webhooks or a
+  free sandbox are available.
+
+## Tests
+
+`backend/tests/test_official_copies.py` runs only against the mock. It fails if any request leaves
+the process.

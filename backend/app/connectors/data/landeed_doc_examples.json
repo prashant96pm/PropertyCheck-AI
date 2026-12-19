@@ -1,0 +1,235 @@
+{
+ "_source": "Example responses copied from the Landeed developer docs (https://web.landeed.com/developers/docs), 2026-12-19. Used only by the offline demo stand-in.",
+ "addresses": {
+  "match": "unique",
+  "address": {
+   "address_id": 7566337,
+   "display": "Wagholi, Haveli, Pune",
+   "list": "mh.digital_satbara",
+   "level": "village"
+  },
+  "candidates": [],
+  "message": null
+ },
+ "options": {
+  "options": [
+   {
+    "value": "12",
+    "label": "12"
+   },
+   {
+    "value": "12/1",
+    "label": "12/1"
+   },
+   {
+    "value": "12/2",
+    "label": "12/2"
+   }
+  ]
+ },
+ "wallet": {
+  "balance": 87500,
+  "unit": "paise",
+  "currency": "INR",
+  "price_per_document": 10000,
+  "price_per_resolve": 2500,
+  "documents_left": 8,
+  "charges": [
+   {
+    "kind": "document",
+    "amount": -10000,
+    "status": "refunded",
+    "reference": "0193a6cb-41f7-7a02-8d35-6b9e0c1f2a77",
+    "product": "mh.seven_by_12",
+    "at": "2026-11-28T10:40:57.083919Z"
+   },
+   {
+    "kind": "document",
+    "amount": -10000,
+    "status": "confirmed",
+    "reference": "0193a6c2-5b1e-7c44-9f0a-3d2b8e7a4c11",
+    "product": "mh.seven_by_12",
+    "at": "2026-11-28T10:31:14.039719Z"
+   },
+   {
+    "kind": "resolve",
+    "amount": -2500,
+    "status": "confirmed",
+    "reference": "res_e17e4acced3444b7b69b",
+    "product": null,
+    "at": "2026-11-28T10:29:46.010285Z"
+   },
+   {
+    "kind": "starting_credit",
+    "amount": 100000,
+    "status": "confirmed",
+    "reference": null,
+    "product": null,
+    "at": "2026-11-28T10:20:02.980718Z"
+   }
+  ],
+  "document_requests": {
+   "this_hour": 2,
+   "today": 2
+  },
+  "caps": {
+   "pulls_per_hour": 100,
+   "pulls_per_day": 500
+  }
+ },
+ "usage": {
+  "days": 2,
+  "by_day": [
+   {
+    "spent": 0,
+    "documents": 0,
+    "resolves": 0,
+    "requests": 0,
+    "day": "2026-11-27"
+   },
+   {
+    "spent": 12500,
+    "documents": 1,
+    "resolves": 1,
+    "requests": 2,
+    "day": "2026-11-28"
+   }
+  ],
+  "totals": {
+   "spent": 12500,
+   "documents": 1,
+   "resolves": 1,
+   "requests": 2
+  },
+  "outcomes": {
+   "processing": 0,
+   "timed_out": 0,
+   "not_started": 0,
+   "found": 1,
+   "no_record": 1,
+   "no_file": 0,
+   "invalid_input": 0,
+   "handed_off": 0,
+   "source_unavailable": 0
+  },
+  "by_product": [
+   {
+    "product": "mh.seven_by_12",
+    "requests": 2,
+    "documents": 1,
+    "spent": 10000
+   }
+  ]
+ },
+ "document_request_processing": {
+  "search_log_uuid": "0193a6c2-5b1e-7c44-9f0a-3d2b8e7a4c11",
+  "product": "mh.seven_by_12",
+  "address_id": 7566337,
+  "fields": {
+   "entered_survey_no": "12",
+   "selected_survey_no": "12"
+  },
+  "resolution_id": "res_e17e4acced3444b7b69b",
+  "status": "processing",
+  "outcome": null,
+  "failure": null,
+  "document": null,
+  "billing": {
+   "charged": 10000,
+   "price": 10000,
+   "currency": "INR",
+   "unit": "paise"
+  },
+  "created_at": "2026-11-28T10:31:14.039719Z",
+  "settled_at": null
+ },
+ "document_request_completed": {
+  "search_log_uuid": "0193a6c2-5b1e-7c44-9f0a-3d2b8e7a4c11",
+  "product": "mh.seven_by_12",
+  "address_id": 7566337,
+  "fields": {
+   "entered_survey_no": "12",
+   "selected_survey_no": "12"
+  },
+  "resolution_id": "res_e17e4acced3444b7b69b",
+  "status": "completed",
+  "outcome": "found",
+  "failure": null,
+  "document": {
+   "files": [
+    {
+     "url": "https://files.landeed.com/…signed link…",
+     "name": "7-12 extract.pdf",
+     "expires_in_seconds": 3600
+    }
+   ]
+  },
+  "billing": {
+   "charged": 10000,
+   "price": 10000,
+   "currency": "INR",
+   "unit": "paise"
+  },
+  "created_at": "2026-11-28T10:31:14.039719Z",
+  "settled_at": "2026-11-28T10:33:02.064780Z"
+ },
+ "document_requests": {
+  "document_requests": [
+   {
+    "search_log_uuid": "0193a6cb-41f7-7a02-8d35-6b9e0c1f2a77",
+    "product": "mh.seven_by_12",
+    "address_id": 7566337,
+    "fields": {
+     "entered_survey_no": "9999",
+     "selected_survey_no": "9999"
+    },
+    "resolution_id": null,
+    "status": "completed",
+    "outcome": "no_record",
+    "failure": {
+     "code": "no_record",
+     "message": "There is no record for these details."
+    },
+    "document": null,
+    "billing": {
+     "charged": 0,
+     "price": 10000,
+     "currency": "INR",
+     "unit": "paise"
+    },
+    "created_at": "2026-11-28T10:40:57.077412Z",
+    "settled_at": "2026-11-28T10:42:03.118448Z"
+   },
+   {
+    "search_log_uuid": "0193a6c2-5b1e-7c44-9f0a-3d2b8e7a4c11",
+    "product": "mh.seven_by_12",
+    "address_id": 7566337,
+    "fields": {
+     "entered_survey_no": "12",
+     "selected_survey_no": "12"
+    },
+    "resolution_id": "res_e17e4acced3444b7b69b",
+    "status": "completed",
+    "outcome": "found",
+    "failure": null,
+    "document": {
+     "files": [
+      {
+       "url": "https://files.landeed.com/…signed link…",
+       "name": "7-12 extract.pdf",
+       "expires_in_seconds": 3600
+      }
+     ]
+    },
+    "billing": {
+     "charged": 10000,
+     "price": 10000,
+     "currency": "INR",
+     "unit": "paise"
+    },
+    "created_at": "2026-11-28T10:31:14.039719Z",
+    "settled_at": "2026-11-28T10:33:02.064780Z"
+   }
+  ]
+ }
+}
